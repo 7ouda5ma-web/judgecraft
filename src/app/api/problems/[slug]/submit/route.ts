@@ -1,0 +1,94 @@
+import { randomUUID } from "node:crypto";
+import { NextResponse } from "next/server";
+import { getDb, getProblem, getTests } from "@/lib/db";
+import { judgeSubmission, releaseSlot, tryAcquireSlot, type Language } from "@/lib/judge";
+import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+interface Body {
+  language?: string;
+  code?: string;
+}
+
+export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const ip = clientIp(request);
+  const existingGuest = readGuestId(request.headers.get("cookie"));
+  const guestId = existingGuest ?? newGuestId();
+  const setCookie = existingGuest
+    ? undefined
+    : `${GUEST_COOKIE}=${guestId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${process.env.COOKIE_SECURE === "1" ? "; Secure" : ""}`;
+  const headers = setCookie ? { "set-cookie": setCookie } : undefined;
+
+  const fail = (status: number, error: string, retryAfter?: number) =>
+    NextResponse.json({ error, retryAfter }, { status, headers });
+
+  const limits = [
+    rateLimit(`submit:guest:${guestId}`, 5, 60_000),
+    rateLimit(`submit:ip:${ip}`, 15, 60_000),
+    rateLimit("submit:global", 60, 60_000),
+  ];
+  const blocked = limits.find((limit) => !limit.ok);
+  if (blocked) return fail(429, "تجاوزت عدد المحاولات المسموح. انتظر قليلًا ثم أعد الإرسال.", blocked.retryAfterSeconds);
+
+  let body: Body;
+  try {
+    body = (await request.json()) as Body;
+  } catch {
+    return fail(400, "طلب غير صالح.");
+  }
+
+  const language = body.language === "cpp" ? "cpp" : body.language === "python" ? "python" : null;
+  const code = typeof body.code === "string" ? body.code : "";
+  if (!language) return fail(400, "اللغة غير مدعومة. المتاح: python وcpp.");
+  if (code.trim().length === 0) return fail(400, "أرسل كودًا أولًا.");
+  if (code.length > 200_000) return fail(413, "الكود أطول من الحد المسموح.");
+
+  const problem = getProblem(slug);
+  if (!problem) return fail(404, "المسألة غير موجودة.");
+
+  if (!tryAcquireSlot()) return fail(429, "المصحّح مشغول الآن. أعد المحاولة بعد ثوانٍ قليلة.", 3);
+
+  const submissionId = randomUUID();
+  const startedAt = Date.now();
+  try {
+    const tests = getTests(problem.id).map((test) => ({ idx: test.idx, input: test.input, expected: test.expected }));
+    const result = await judgeSubmission({
+      language: language as Language,
+      code,
+      tests,
+      timeLimitMs: problem.time_limit_ms,
+      memoryMb: problem.memory_limit_mb,
+    });
+
+    getDb()
+      .prepare(
+        `INSERT INTO submissions (id, guest_id, problem_id, language, code, verdict, passed, total, runtime_ms, failed_idx, detail_ar, created_at, finished_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        submissionId,
+        guestId,
+        problem.id,
+        language,
+        code,
+        result.verdict,
+        result.passed,
+        result.total,
+        result.runtimeMs,
+        result.failedIdx,
+        result.detailAr,
+        startedAt,
+        Date.now(),
+      );
+
+    return NextResponse.json({ id: submissionId, ...result }, { headers });
+  } catch {
+    return fail(500, "حدث خطأ داخلي في المصحّح. أعد المحاولة.");
+  } finally {
+    releaseSlot();
+  }
+}

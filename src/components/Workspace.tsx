@@ -1,0 +1,381 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+
+export type Language = "python" | "cpp";
+
+export interface SampleTest {
+  idx: number;
+  input: string;
+  expected: string;
+}
+
+export interface SubmissionResult {
+  id: string | null;
+  verdict: string;
+  passed: number;
+  total: number;
+  runtimeMs: number;
+  failedIdx: number | null;
+  detailAr: string;
+  compileOutput?: string;
+  tests: { idx: number; verdict: string; runtimeMs: number }[];
+}
+
+const VERDICT_LABEL: Record<string, string> = {
+  AC: "مقبول",
+  WA: "إجابة خطأ",
+  TLE: "تجاوز الوقت",
+  RTE: "خطأ وقت التشغيل",
+  CE: "خطأ في الترجمة",
+  OLE: "مخرج أكبر من المسموح",
+  IE: "خطأ داخلي",
+  PENDING: "جارٍ التصحيح",
+};
+
+interface Props {
+  slug: string;
+  titleAr: string;
+  starterPy: string;
+  starterCpp: string;
+  samples: SampleTest[];
+  timeLimitMs: number;
+  memoryLimitMb: number;
+  testCount: number;
+}
+
+const STORAGE_PREFIX = "jc_code_";
+
+export default function Workspace(props: Props) {
+  const { slug, titleAr, starterPy, starterCpp, samples, timeLimitMs, memoryLimitMb, testCount } = props;
+  const [language, setLanguage] = useState<Language>("python");
+  const [code, setCode] = useState(starterPy);
+  const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [busy, setBusy] = useState<"submit" | "run" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [customInput, setCustomInput] = useState(samples[0]?.input ?? "");
+  const [runOutput, setRunOutput] = useState<string | null>(null);
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(`${STORAGE_PREFIX}${slug}_${language}`);
+    setCode(saved && saved.trim().length > 0 ? saved : language === "python" ? starterPy : starterCpp);
+  }, [slug, language, starterPy, starterCpp]);
+
+  const updateCode = useCallback(
+    (value: string) => {
+      setCode(value);
+      try {
+        window.localStorage.setItem(`${STORAGE_PREFIX}${slug}_${language}`, value);
+      } catch {
+        /* storage can be unavailable in private mode */
+      }
+    },
+    [slug, language],
+  );
+
+  const submit = useCallback(async () => {
+    setBusy("submit");
+    setError(null);
+    setRunOutput(null);
+    try {
+      const response = await fetch(`/api/problems/${slug}/submit`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ language, code }),
+      });
+      const data = (await response.json()) as SubmissionResult & { error?: string; retryAfter?: number };
+      if (!response.ok) {
+        setError(
+          data.error ??
+            (response.status === 429
+              ? `المصحّح مشغول أو تجاوزت الحد. أعد المحاولة بعد ${data.retryAfter ?? 20} ثانية.`
+              : "تعذّر إرسال الحل."),
+        );
+        setResult(null);
+        return;
+      }
+      setResult(data);
+    } catch {
+      setError("تعذّر الوصول إلى الخادم. تحقّق من الاتصال وأعد المحاولة.");
+    } finally {
+      setBusy(null);
+    }
+  }, [slug, language, code]);
+
+  const run = useCallback(async () => {
+    setBusy("run");
+    setError(null);
+    setRunOutput(null);
+    try {
+      const response = await fetch(`/api/problems/${slug}/run`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ language, code, input: customInput }),
+      });
+      const data = (await response.json()) as {
+        stdout?: string;
+        stderr?: string;
+        verdict?: string;
+        error?: string;
+        runtimeMs?: number;
+      };
+      if (!response.ok) {
+        setError(data.error ?? "تعذّر تشغيل الكود.");
+        return;
+      }
+      setRunOutput(
+        [
+          data.verdict ? `الحالة: ${VERDICT_LABEL[data.verdict] ?? data.verdict}` : "",
+          data.runtimeMs !== undefined ? `الزمن: ${data.runtimeMs} م.ث` : "",
+          "— المخرج —",
+          data.stdout?.trimEnd() ?? "",
+          data.stderr ? `— الأخطاء —\n${data.stderr.trimEnd()}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      );
+    } catch {
+      setError("تعذّر الوصول إلى الخادم.");
+    } finally {
+      setBusy(null);
+    }
+  }, [slug, language, code, customInput]);
+
+  const verdictClass = result ? `verdict-${result.verdict}` : "";
+  const progress = useMemo(() => (result ? Math.round((result.passed / Math.max(1, result.total)) * 100) : 0), [result]);
+
+  return (
+    <div className="stack" style={{ gap: 16 }}>
+      <section className="card stack" style={{ gap: 12 }}>
+        <div className="editor-head">
+          <div className="seg" role="tablist" aria-label="لغة البرمجة">
+            <button type="button" data-on={language === "python"} onClick={() => setLanguage("python")}>
+              Python 3
+            </button>
+            <button type="button" data-on={language === "cpp"} onClick={() => setLanguage("cpp")}>
+              C++ 17
+            </button>
+          </div>
+          <span className="spacer" />
+          <span className="chip tiny">حد {timeLimitMs} م.ث</span>
+          <span className="chip tiny">{memoryLimitMb} ميجابايت</span>
+          <span className="chip tiny">{testCount} اختبار</span>
+        </div>
+
+        <textarea
+          className="code-area"
+          value={code}
+          onChange={(event) => updateCode(event.target.value)}
+          spellCheck={false}
+          dir="ltr"
+          aria-label={`محرر الكود لمسألة ${titleAr}`}
+        />
+
+        <div className="row">
+          <button className="btn btn-gold" type="button" onClick={submit} disabled={busy !== null}>
+            {busy === "submit" ? <span className="spin" /> : null}
+            {busy === "submit" ? "جارٍ التصحيح…" : "إرسال الحل"}
+          </button>
+          <button className="btn" type="button" onClick={run} disabled={busy !== null}>
+            {busy === "run" ? <span className="spin" /> : null}
+            تشغيل بمدخل خاص
+          </button>
+          <span className="spacer" />
+          <button
+            className="btn btn-ghost btn-sm"
+            type="button"
+            onClick={() => updateCode(language === "python" ? starterPy : starterCpp)}
+          >
+            إعادة الكود الأصلي
+          </button>
+        </div>
+
+        {error ? <div className="alert">{error}</div> : null}
+
+        {result ? (
+          <div className={`card verdict ${verdictClass}`} style={{ padding: 14, background: "rgb(6 11 19 / 0.6)" }}>
+            <div className="verdict-head">
+              <span className="verdict-badge">{VERDICT_LABEL[result.verdict] ?? result.verdict}</span>
+              <span className="small">
+                {result.passed} من {result.total} اختبار
+              </span>
+              <span className="small muted">{result.runtimeMs} م.ث</span>
+              {result.failedIdx !== null ? (
+                <span className="small muted">أول اختبار فاشل: {result.failedIdx + 1}</span>
+              ) : null}
+            </div>
+            <p className="small" style={{ margin: 0 }}>
+              {result.detailAr}
+            </p>
+            {result.compileOutput ? (
+              <pre
+                className="mono"
+                style={{
+                  margin: 0,
+                  padding: 10,
+                  borderRadius: 10,
+                  background: "rgb(0 0 0 / 0.35)",
+                  overflowX: "auto",
+                  fontSize: 12.5,
+                  whiteSpace: "pre-wrap",
+                }}
+              >
+                {result.compileOutput}
+              </pre>
+            ) : null}
+            <div className="test-list">
+              {result.tests.map((test) => (
+                <span key={test.idx} className="test-line">
+                  <span className={`dot ${test.verdict === "AC" ? "dot-ok" : "dot-bad"}`} />
+                  اختبار {test.idx + 1}: {VERDICT_LABEL[test.verdict] ?? test.verdict} · {test.runtimeMs} م.ث
+                </span>
+              ))}
+            </div>
+            {result.verdict === "AC" ? (
+              <div className="tiny muted">تقدّم {progress}% — جرّب مسألة أخرى بنفس الموضوع.</div>
+            ) : null}
+          </div>
+        ) : null}
+
+        <details>
+          <summary className="small muted" style={{ cursor: "pointer" }}>
+            تشغيل بمدخل خاص
+          </summary>
+          <div className="stack" style={{ gap: 8, marginTop: 8 }}>
+            <textarea
+              className="code-area"
+              style={{ minHeight: 90, fontSize: 13 }}
+              value={customInput}
+              onChange={(event) => setCustomInput(event.target.value)}
+              dir="ltr"
+              aria-label="مدخل مخصص"
+            />
+            {runOutput ? (
+              <pre
+                className="mono"
+                style={{
+                  margin: 0,
+                  padding: 10,
+                  borderRadius: 10,
+                  background: "rgb(0 0 0 / 0.35)",
+                  overflowX: "auto",
+                  fontSize: 12.5,
+                  whiteSpace: "pre-wrap",
+                  maxHeight: 260,
+                }}
+              >
+                {runOutput}
+              </pre>
+            ) : null}
+          </div>
+        </details>
+      </section>
+
+      <CoachPanel slug={slug} submissionId={result?.id ?? null} verdict={result?.verdict ?? null} />
+    </div>
+  );
+}
+
+interface CoachMessage {
+  role: "user" | "coach";
+  content: string;
+  mode?: string;
+}
+
+function CoachPanel({ slug, submissionId, verdict }: { slug: string; submissionId: string | null; verdict: string | null }) {
+  const [messages, setMessages] = useState<CoachMessage[]>([]);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [mode, setMode] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMessages([]);
+    setMode(null);
+  }, [submissionId]);
+
+  const send = useCallback(async () => {
+    const question = draft.trim();
+    if (!question || busy) return;
+    setBusy(true);
+    setError(null);
+    const history = messages.map((message) => ({
+      role: message.role === "coach" ? ("assistant" as const) : ("user" as const),
+      content: message.content,
+    }));
+    setMessages((current) => [...current, { role: "user", content: question }]);
+    setDraft("");
+    try {
+      const response = await fetch("/api/socrates", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ slug, submissionId, question, history }),
+      });
+      const data = (await response.json()) as { reply?: string; mode?: string; error?: string };
+      if (!response.ok || !data.reply) {
+        setError(data.error ?? "سقراط غير متاح الآن. جرّب بعد قليل.");
+        return;
+      }
+      setMode(data.mode ?? null);
+      setMessages((current) => [...current, { role: "coach", content: data.reply as string, mode: data.mode }]);
+    } catch {
+      setError("تعذّر الوصول إلى سقراط.");
+    } finally {
+      setBusy(false);
+    }
+  }, [draft, busy, messages, slug, submissionId]);
+
+  return (
+    <section className="card coach">
+      <div className="row">
+        <h2 className="h3 gold">سقراط</h2>
+        <span className="chip tiny">لا يعطيك الحل</span>
+        <span className="spacer" />
+        {mode ? <span className="tiny muted">{mode === "model" ? "نموذج حقيقي" : "وضع احتياطي"}</span> : null}
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>
+        {verdict
+          ? `آخر نتيجة: ${VERDICT_LABEL[verdict] ?? verdict}. اسأل سقراط عن خطئك، وسيوجّهك بسؤال واحد.`
+          : "أرسل حلك أولًا، ثم اسأل سقراط عن خطئك."}
+      </p>
+
+      <div className="coach-log">
+        {messages.length === 0 ? (
+          <div className="bubble bubble-coach">
+            ابدأ بسؤالك: أين تظن أن كودك قد يخطئ في هذه المسألة؟
+          </div>
+        ) : null}
+        {messages.map((message, index) => (
+          <div key={index} className={`bubble ${message.role === "coach" ? "bubble-coach" : "bubble-user"}`}>
+            {message.content}
+          </div>
+        ))}
+        {busy ? (
+          <div className="bubble bubble-coach">
+            <span className="spin" /> سقراط يفكّر…
+          </div>
+        ) : null}
+      </div>
+
+      {error ? <div className="alert">{error}</div> : null}
+
+      <div className="coach-input">
+        <textarea
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          placeholder="اكتب سؤالك لسقراط…"
+          aria-label="سؤالك لسقراط"
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              void send();
+            }
+          }}
+        />
+        <button className="btn btn-gold" type="button" onClick={send} disabled={busy || draft.trim().length === 0}>
+          اسأل
+        </button>
+      </div>
+    </section>
+  );
+}

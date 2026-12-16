@@ -1,0 +1,162 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { allTopics, difficultyCounts, listProblems } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "المسائل",
+  description: "قائمة مسائل التدريب مع التصنيف والموضوعات، ومصحّح آلي لبايثون وC++.",
+  alternates: { canonical: "/problems" },
+};
+
+const DIFFICULTIES = [
+  { key: "easy", label: "سهل" },
+  { key: "medium", label: "متوسط" },
+  { key: "hard", label: "صعب" },
+];
+
+interface PageProps {
+  searchParams: Promise<{ q?: string; difficulty?: string; topic?: string }>;
+}
+
+function buildHref(params: { q?: string; difficulty?: string; topic?: string }) {
+  const search = new URLSearchParams();
+  if (params.q) search.set("q", params.q);
+  if (params.difficulty) search.set("difficulty", params.difficulty);
+  if (params.topic) search.set("topic", params.topic);
+  const qs = search.toString();
+  return qs ? `/problems?${qs}` : "/problems";
+}
+
+export default async function ProblemsPage({ searchParams }: PageProps) {
+  const params = await searchParams;
+  const q = params.q?.trim() || "";
+  const difficulty = params.difficulty || "";
+  const topic = params.topic || "";
+
+  const problems = listProblems({ q, difficulty, topic });
+  const topics = allTopics();
+  const counts = difficultyCounts();
+  const filtered = Boolean(q || difficulty || topic);
+
+  return (
+    <div className="stack" style={{ gap: 20 }}>
+      <header className="stack" style={{ gap: 8 }}>
+        <div className="row">
+          <h1 className="h2">المسائل</h1>
+          <span className="chip chip-gold">{problems.length} مسألة</span>
+          {filtered ? (
+            <Link href="/problems" className="btn btn-sm btn-ghost">
+              إزالة الفلاتر
+            </Link>
+          ) : null}
+        </div>
+        <p className="muted small" style={{ margin: 0 }}>
+          اختر مسألة، اكتب حلك، وأرسله ليصدر الحكم من المصحّح على كل اختباراتها.
+        </p>
+      </header>
+
+      <section className="card filters">
+        <form action="/problems" method="get" className="row" style={{ gap: 8 }}>
+          <input
+            className="search-input"
+            type="search"
+            name="q"
+            defaultValue={q}
+            placeholder="ابحث بالاسم أو بالمعرّف…"
+            aria-label="ابحث في المسائل"
+            style={{ flex: 1, minWidth: 200 }}
+          />
+          {difficulty ? <input type="hidden" name="difficulty" value={difficulty} /> : null}
+          {topic ? <input type="hidden" name="topic" value={topic} /> : null}
+          <button className="btn btn-gold" type="submit">
+            بحث
+          </button>
+        </form>
+
+        <div className="row" style={{ gap: 10 }}>
+          <span className="tiny muted">الصعوبة</span>
+          <div className="filter-group">
+            <Link href={buildHref({ q, topic })} className="filter-chip" data-on={!difficulty}>
+              الكل
+            </Link>
+            {DIFFICULTIES.map((item) => (
+              <Link
+                key={item.key}
+                href={buildHref({ q, topic, difficulty: item.key })}
+                className="filter-chip"
+                data-on={difficulty === item.key}
+              >
+                {item.label} · {counts[item.key] ?? 0}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="row" style={{ gap: 10, alignItems: "flex-start" }}>
+          <span className="tiny muted" style={{ paddingTop: 6 }}>
+            الموضوع
+          </span>
+          <div className="filter-group">
+            <Link href={buildHref({ q, difficulty })} className="filter-chip" data-on={!topic}>
+              الكل
+            </Link>
+            {topics.map((item) => (
+              <Link
+                key={item.topic}
+                href={buildHref({ q, difficulty, topic: item.topic })}
+                className="filter-chip"
+                data-on={topic === item.topic}
+              >
+                {item.topic} · {item.count}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="card" style={{ padding: 0 }}>
+        {problems.length === 0 ? (
+          <div className="empty">
+            لا توجد مسألة تطابق هذا البحث.
+            <div style={{ marginTop: 10 }}>
+              <Link href="/problems" className="btn btn-sm">
+                اعرض كل المسائل
+              </Link>
+            </div>
+          </div>
+        ) : (
+          <div className="problem-table">
+            {problems.map((problem) => (
+              <div key={problem.slug} className="problem-row">
+                <span className="problem-num">#{problem.position + 1}</span>
+                <div>
+                  <Link href={`/problems/${problem.slug}`} className="problem-title">
+                    {problem.title_ar}
+                  </Link>
+                  <div className="problem-topics">
+                    <span className="tiny muted">{problem.title_en}</span>
+                    {problem.topics.map((item) => (
+                      <span key={item} className="chip tiny">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <div className="problem-side">
+                  <span className="tiny muted" style={{ display: "none" }}>
+                    {problem.test_count} اختبار
+                  </span>
+                  <span className={`chip chip-${problem.difficulty}`}>
+                    {DIFFICULTIES.find((d) => d.key === problem.difficulty)?.label ?? problem.difficulty}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
