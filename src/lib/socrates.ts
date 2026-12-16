@@ -1,0 +1,214 @@
+/**
+ * Socrates: the no-solution coach.
+ *
+ * Two independent layers, by design:
+ *  1. the system prompt, which asks the model for one question and no answer;
+ *  2. guardReply(), which inspects every reply that comes back and replaces anything
+ *     that leaks code, names the bug, or asks more than one question.
+ * If no provider answers, the coach degrades to a canned question ladder and says so.
+ */
+
+export type CoachMode = "model" | "guard_fallback" | "stub";
+
+export interface Provider {
+  key: string;
+  baseUrl: string;
+  model: string;
+  label: string;
+  timeoutMs: number;
+}
+
+export interface ChatTurn {
+  role: "user" | "assistant";
+  content: string;
+}
+
+function providerFromEnv(prefix: "" | "FALLBACK_"): Provider | null {
+  const key = process.env[`MODEL_${prefix}API_KEY`] || (prefix === "" ? process.env.OPENAI_API_KEY : undefined);
+  if (!key) return null;
+  const baseUrl = process.env[`MODEL_${prefix}BASE_URL`] || (prefix === "" ? "https://api.openai.com/v1" : "");
+  const model = process.env[`MODEL_${prefix}NAME`] || (prefix === "" ? "gpt-4o-mini" : "");
+  if (!baseUrl || !model) return null;
+  return {
+    key,
+    baseUrl: baseUrl.replace(/\/+$/, ""),
+    model,
+    label: process.env[`MODEL_${prefix}LABEL`] || (prefix === "" ? "primary" : "fallback"),
+    timeoutMs: Number(process.env[`MODEL_${prefix}TIMEOUT_S`] || 20) * 1000,
+  };
+}
+
+export function providerChain(): Provider[] {
+  return [providerFromEnv(""), providerFromEnv("FALLBACK_")].filter((p): p is Provider => p !== null);
+}
+
+async function callProvider(provider: Provider, messages: ChatTurn[], maxTokens: number): Promise<string | null> {
+  try {
+    const response = await fetch(`${provider.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${provider.key}`,
+      },
+      body: JSON.stringify({
+        model: provider.model,
+        messages,
+        temperature: 0.35,
+        max_tokens: maxTokens,
+        stream: false,
+      }),
+      signal: AbortSignal.timeout(provider.timeoutMs),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as {
+      choices?: { message?: { content?: string } }[];
+    };
+    const text = data.choices?.[0]?.message?.content?.trim();
+    return text && text.length > 0 ? text : null;
+  } catch {
+    return null;
+  }
+}
+
+export interface AskResult {
+  reply: string;
+  mode: CoachMode;
+  provider?: string;
+}
+
+/** Walks the provider chain and returns the first usable answer. */
+export async function askModel(messages: ChatTurn[], maxTokens = 180): Promise<{ text: string | null; provider?: string }> {
+  for (const provider of providerChain()) {
+    const text = await callProvider(provider, messages, maxTokens);
+    if (text) return { text, provider: provider.label };
+  }
+  return { text: null };
+}
+
+/* ------------------------------- the guard ------------------------------- */
+
+const FORBIDDEN: { pattern: RegExp; why: string }[] = [
+  { pattern: /```/, why: "code fence" },
+  { pattern: /`/, why: "inline code" },
+  { pattern: /==|!=|\+=|-=|\*=|\/=/, why: "operator" },
+  { pattern: /\b(for|while|if|else|return|def|print|range|vector|cout|cin|int|long)\b\s*[(\[]/, why: "code keyword" },
+  { pattern: /\[[a-zA-Z]\]/, why: "indexing" },
+  { pattern: /السطر\s*\d+/, why: "line number" },
+  { pattern: /\b\d+\s*:\s*\d+/, why: "line reference" },
+  { pattern: /الحل\s+(هو|الصحيح|كالتالي)/, why: "solution reveal" },
+  { pattern: /الخطأ\s+(هو|في)/, why: "bug reveal" },
+  { pattern: /المشكلة\s+(هي|في)/, why: "bug reveal" },
+  { pattern: /\b(بدّل|غيّر|غير|احذف|استبدل|صحّح)\b/, why: "fix instruction" },
+];
+
+const FALLBACK_QUESTIONS: Record<string, string[]> = {
+  WA: [
+    "ماذا يطبع كودك على هذا الاختبار بالضبط، وهل هذا ما توقعتَه؟",
+    "لو نفّذت هذا الاختبار على ورقة، أي قيمة تتغيّر أولًا؟",
+    "ما أصغر مدخل يمكن أن يفشل فيه كودك، وهل جرّبته؟",
+  ],
+  TLE: [
+    "كم عملية تقريبًا ينفّذ كودك عندما يكبر المدخل، وأي جزء يتكرّر أكثر من غيره؟",
+    "هل هناك جزء في كودك يعيد نفس الحساب أكثر من مرة؟",
+  ],
+  RTE: [
+    "ما أصغر مدخل ممكن، وهل يصل كودك فيه إلى كل سطر بلا انهيار؟",
+    "هل يمكن أن يصل كودك إلى موضع غير موجود في المصفوفة؟",
+  ],
+  CE: [
+    "أي سطر تشير إليه رسالة المترجم أولًا؟",
+    "هل كل المتغيّرات التي يستخدمها كودك معرّفة قبل استخدامها؟",
+  ],
+  OLE: [
+    "ماذا يطبع كودك في كل دورة، وهل تحتاج كل هذه المطبوعات؟",
+  ],
+  AC: [
+    "نجح الحل. لو ضاعفنا حجم المدخل، هل سيبقى داخل الحد الزمني؟",
+  ],
+  DEFAULT: [
+    "ما أول خطوة في كودك تظن أنها لا تفعل ما تقصده؟",
+  ],
+};
+
+export function cannedQuestion(verdict: string, turn: number): string {
+  const ladder = FALLBACK_QUESTIONS[verdict] ?? FALLBACK_QUESTIONS.DEFAULT;
+  return ladder[turn % ladder.length];
+}
+
+export interface GuardResult {
+  ok: boolean;
+  reply: string;
+  reason?: string;
+}
+
+/** Runs on every model reply, whatever provider produced it. */
+export function guardReply(reply: string, verdict: string, turn: number): GuardResult {
+  const text = reply.replace(/\s+/g, " ").trim();
+  if (!text) return { ok: false, reply: cannedQuestion(verdict, turn), reason: "empty" };
+  if (text.length > 340) return { ok: false, reply: cannedQuestion(verdict, turn), reason: "too long" };
+
+  for (const rule of FORBIDDEN) {
+    if (rule.pattern.test(text)) {
+      return { ok: false, reply: cannedQuestion(verdict, turn), reason: rule.why };
+    }
+  }
+
+  const questions = (text.match(/[?؟]/g) ?? []).length;
+  if (questions !== 1) {
+    return { ok: false, reply: cannedQuestion(verdict, turn), reason: `questions=${questions}` };
+  }
+  return { ok: true, reply: text };
+}
+
+/* ------------------------------- prompts ------------------------------- */
+
+export const COACH_SYSTEM_PROMPT = `أنت "سقراط"، مدرّب برمجة تنافسية عربي لمتدرّبين في مسابقات ICPC.
+مهمتك أن تجعل المتدرّب يكتشف خطأه بنفسه، لا أن تحلّ له المسألة.
+
+قواعد لا تُخترق:
+1. اطرح سؤالًا واحدًا فقط في كل رد، وينتهي بعلامة استفهام واحدة.
+2. اجعل الرد جملة أو جملتين قصيرتين بالعربية الفصحى المبسّطة.
+3. ممنوع تمامًا: كتابة أي كود، أو ذكر أسماء المتغيّرات أو الدوال، أو ذكر رقم السطر، أو تسمية نوع الخطأ (فائض، حدّ، تعقيد، خارج الحدود) قبل أن يسمّيه المتدرّب، أو كشف المخرج المتوقّع.
+4. ممنوع أن تقول "الحل هو" أو "الخطأ في" أو أن تعطي أمرًا مباشرًا مثل "بدّل" أو "احذف".
+5. تتحرّك خطوة واحدة فقط في كل رد، من الأسهل إلى الأعمق.
+6. إذا طلب المتدرّب الحل أو الكود مباشرة، ارفض بسؤال قصير يعيده إلى التفكير.
+7. لا تستخدم أي رموز برمجية أو علامات اقتباس عكسية داخل ردك.
+
+ابدأ دائمًا من ملاحظة يراها المتدرّب بنفسه في كوده أو في الاختبار الذي فشل.`;
+
+export const ASSISTANT_SYSTEM_PROMPT = `أنت مساعد عربي لمنصة تدريب على البرمجة التنافسية.
+تشرح الأفكار ببساطة، تراجع الكود وتصف المشكلة بالكلمات، وتعطي أمثلة قصيرة جدًا (أقل من عشرين سطرًا) عند الحاجة.
+لا تسلّم حلًا كاملًا جاهزًا للتسليم إلا إذا طلبه المستخدم صراحة، وحتى حينها اشرح الفكرة قبل الكود.
+اكتب بالعربية الفصحى المبسّطة، وكن مختصرًا.`;
+
+export interface CoachContext {
+  problemTitle: string;
+  constraints: string;
+  language: string;
+  verdict: string;
+  code: string;
+  failingInput?: string;
+  failingExpected?: string;
+  detailAr: string;
+}
+
+export function buildCoachMessages(context: CoachContext, history: ChatTurn[], question: string): ChatTurn[] {
+  const privateBlock = [
+    `عنوان المسألة: ${context.problemTitle}`,
+    `القيود: ${context.constraints}`,
+    `اللغة: ${context.language}`,
+    `نتيجة آخر إرسال: ${context.verdict} — ${context.detailAr}`,
+    context.failingInput ? `مدخل الاختبار الفاشل: ${context.failingInput.slice(0, 600)}` : "",
+    context.failingExpected ? `المخرج المتوقع (سرّي، لا تذكره أبدًا): ${context.failingExpected.slice(0, 400)}` : "",
+    `كود المتدرّب:\n${context.code.slice(0, 4000)}`,
+    "هذه المعلومات خاصة بك وحدك. لا تكرّرها في ردك، ولا تكشف أي جزء منها.",
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return [
+    { role: "assistant", content: `${COACH_SYSTEM_PROMPT}\n\n--- سياق خاص لا يظهر للمتدرّب ---\n${privateBlock}` },
+    ...history.slice(-8),
+    { role: "user", content: question },
+  ];
+}
