@@ -34,4 +34,6 @@ RUN mkdir -p /data && chown -R node:node /data /app
 USER node
 EXPOSE 3000
 ENTRYPOINT ["/usr/bin/tini", "--"]
-CMD ["sh", "-c", "npx next start -p ${PORT:-3000}"]
+# The public domain targets 3000, so the server binds it directly instead of
+# following the platform-injected PORT.
+CMD ["npx", "next", "start", "-p", "3000", "-H", "0.0.0.0"]
