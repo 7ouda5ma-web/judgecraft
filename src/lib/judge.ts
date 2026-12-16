@@ -1,0 +1,358 @@
+import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
+import { mkdtemp, rm, writeFile, access } from "node:fs/promises";
+import { constants as fsConstants } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
+export type Verdict = "AC" | "WA" | "TLE" | "RTE" | "CE" | "OLE";
+export type Language = "python" | "cpp";
+
+export interface TestCase {
+  idx: number;
+  input: string;
+  expected: string;
+}
+
+export interface TestOutcome {
+  idx: number;
+  verdict: Verdict;
+  runtimeMs: number;
+}
+
+export interface JudgeResult {
+  verdict: Verdict;
+  passed: number;
+  total: number;
+  runtimeMs: number;
+  failedIdx: number | null;
+  detailAr: string;
+  tests: TestOutcome[];
+  compileOutput?: string;
+}
+
+const MAX_OUTPUT_BYTES = Number(process.env.JUDGE_MAX_OUTPUT_BYTES || 1_048_576);
+const COMPILE_TIMEOUT_MS = Number(process.env.JUDGE_COMPILE_TIMEOUT_S || 10) * 1000;
+const MAX_CONCURRENT = Math.max(1, Number(process.env.JUDGE_MAX_CONCURRENT || 2));
+const RUNNER_BIN = process.env.JUDGE_RUNNER_BIN || "/usr/local/bin/jcrun";
+
+interface RunOptions {
+  cwd: string;
+  input: string;
+  timeoutMs: number;
+  maxBytes?: number;
+}
+
+interface RunResult {
+  stdout: string;
+  stderr: string;
+  code: number | null;
+  timeMs: number;
+  timedOut: boolean;
+  overflow: boolean;
+}
+
+function spawnCollect(command: string, args: string[], opts: RunOptions): Promise<RunResult> {
+  return new Promise((resolve) => {
+    const started = performance.now();
+    const maxBytes = opts.maxBytes ?? MAX_OUTPUT_BYTES;
+    let stdout = "";
+    let stderr = "";
+    let overflow = false;
+    let timedOut = false;
+    let settled = false;
+
+    // A deliberately minimal environment: the judge must never hand the model key,
+    // the session secret or any other server variable to student code.
+    const child = spawn(command, args, {
+      cwd: opts.cwd,
+      env: {
+        PATH: "/usr/local/bin:/usr/bin:/bin",
+        LANG: "C.UTF-8",
+        LC_ALL: "C.UTF-8",
+        HOME: opts.cwd,
+        TMPDIR: opts.cwd,
+      } as unknown as NodeJS.ProcessEnv,
+      stdio: ["pipe", "pipe", "pipe"],
+    }) as ChildProcessWithoutNullStreams;
+
+    const finish = (code: number | null) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({
+        stdout,
+        stderr,
+        code,
+        timeMs: Math.round(performance.now() - started),
+        timedOut,
+        overflow,
+      });
+    };
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGKILL");
+    }, opts.timeoutMs);
+
+    child.stdout.on("data", (chunk: Buffer) => {
+      if (stdout.length + chunk.length > maxBytes) {
+        overflow = true;
+        child.kill("SIGKILL");
+        return;
+      }
+      stdout += chunk.toString("utf8");
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      if (stderr.length < 8192) stderr += chunk.toString("utf8");
+    });
+    child.on("error", () => finish(null));
+    child.on("close", (code) => finish(code));
+    child.stdin.on("error", () => {
+      /* the child may exit before reading all of its input */
+    });
+    child.stdin.end(opts.input);
+  });
+}
+
+let hardenedCache: boolean | null = null;
+
+/** The hardened runner (jcrun) blocks socket syscalls with seccomp and applies rlimits. */
+async function hasHardenedRunner(): Promise<boolean> {
+  if (hardenedCache !== null) return hardenedCache;
+  try {
+    await access(RUNNER_BIN, fsConstants.X_OK);
+    hardenedCache = true;
+  } catch {
+    hardenedCache = false;
+  }
+  return hardenedCache;
+}
+
+function buildInvocation(language: Language, execPath: string, memoryMb: number, timeoutMs: number, hardened: boolean) {
+  const memoryKb = String(Math.max(memoryMb, 64) * 1024);
+  const cpuSec = String(Math.max(1, Math.ceil(timeoutMs / 1000) + 1));
+  if (hardened) {
+    const target = language === "cpp" ? [execPath] : ["python3", execPath];
+    return { command: RUNNER_BIN, args: [memoryKb, cpuSec, ...target] };
+  }
+  const target = language === "cpp" ? [execPath] : ["python3", execPath];
+  return {
+    command: "/bin/bash",
+    args: [
+      "-c",
+      `ulimit -v ${memoryKb} 2>/dev/null; ulimit -t ${cpuSec} 2>/dev/null; ulimit -f 2048 2>/dev/null; exec "$@"`,
+      "jc",
+      ...target,
+    ],
+  };
+}
+
+function normalise(text: string): string {
+  return text
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .map((line) => line.replace(/[ \t]+$/g, ""))
+    .join("\n")
+    .replace(/\n+$/g, "");
+}
+
+export async function judgeSubmission(params: {
+  language: Language;
+  code: string;
+  tests: TestCase[];
+  timeLimitMs: number;
+  memoryMb: number;
+}): Promise<JudgeResult> {
+  const { language, code, tests, timeLimitMs, memoryMb } = params;
+  const total = tests.length;
+  const bail = (verdict: Verdict, detailAr: string, extra: Partial<JudgeResult> = {}): JudgeResult => ({
+    verdict,
+    passed: 0,
+    total,
+    runtimeMs: 0,
+    failedIdx: null,
+    detailAr,
+    tests: [],
+    ...extra,
+  });
+
+  if (!code.trim()) return bail("CE", "لم يُرسل أي كود.");
+  if (code.length > 200_000) return bail("CE", "الكود أطول من الحد المسموح (200 كيلوبايت).");
+  if (total === 0) return bail("CE", "لا توجد اختبارات لهذه المسألة.");
+
+  const hardened = await hasHardenedRunner();
+  const dir = await mkdtemp(path.join(tmpdir(), "jc-run-"));
+  try {
+    let execPath: string;
+    if (language === "cpp") {
+      await writeFile(path.join(dir, "main.cpp"), code);
+      const compile = await spawnCollect(
+        "g++",
+        ["-O2", "-std=c++17", "-pipe", "-o", "main", "main.cpp"],
+        { cwd: dir, input: "", timeoutMs: COMPILE_TIMEOUT_MS, maxBytes: 65_536 },
+      );
+      if (compile.code !== 0) {
+        return bail("CE", "لم يُترجم الكود. راجع رسالة المترجم بالأسفل.", {
+          compileOutput: (compile.stderr || compile.stdout).slice(0, 4000),
+        });
+      }
+      execPath = path.join(dir, "main");
+    } else {
+      await writeFile(path.join(dir, "main.py"), code);
+      execPath = path.join(dir, "main.py");
+    }
+
+    const outcomes: TestOutcome[] = [];
+    let passed = 0;
+    let firstFailure: { idx: number; verdict: Verdict } | null = null;
+    let worstRuntime = 0;
+
+    for (const test of tests) {
+      const effectiveMemory = language === "python" ? Math.max(memoryMb, 512) : memoryMb;
+      const { command, args } = buildInvocation(language, execPath, effectiveMemory, timeLimitMs, hardened);
+      const result = await spawnCollect(command, args, {
+        cwd: dir,
+        input: test.input,
+        timeoutMs: timeLimitMs,
+      });
+
+      worstRuntime = Math.max(worstRuntime, result.timeMs);
+      let verdict: Verdict;
+      if (result.timedOut) verdict = "TLE";
+      else if (result.overflow) verdict = "OLE";
+      else if (result.code !== 0) verdict = "RTE";
+      else if (normalise(result.stdout) !== normalise(test.expected)) verdict = "WA";
+      else verdict = "AC";
+
+      outcomes.push({ idx: test.idx, verdict, runtimeMs: result.timeMs });
+      if (verdict === "AC") {
+        passed += 1;
+        continue;
+      }
+      firstFailure = { idx: test.idx, verdict };
+      break;
+    }
+
+    if (!firstFailure) {
+      return {
+        verdict: "AC",
+        passed,
+        total,
+        runtimeMs: worstRuntime,
+        failedIdx: null,
+        detailAr: `نجح في كل الاختبارات (${total}/${total}).`,
+        tests: outcomes,
+      };
+    }
+
+    const detailByVerdict: Record<string, string> = {
+      WA: `الإجابة لا تطابق المتوقع في الاختبار رقم ${firstFailure.idx + 1}.`,
+      TLE: `الكود تجاوز الحد الزمني في الاختبار رقم ${firstFailure.idx + 1}.`,
+      RTE: `الكود توقف بخطأ أثناء التشغيل في الاختبار رقم ${firstFailure.idx + 1}.`,
+      OLE: `الكود طبع مخرجًا أكبر من المسموح في الاختبار رقم ${firstFailure.idx + 1}.`,
+    };
+    return {
+      verdict: firstFailure.verdict,
+      passed,
+      total,
+      runtimeMs: worstRuntime,
+      failedIdx: firstFailure.idx,
+      detailAr: detailByVerdict[firstFailure.verdict] ?? "فشل الاختبار.",
+      tests: outcomes,
+    };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+/* ------------------------- concurrency + judge readiness ------------------------- */
+
+let active = 0;
+
+export function judgeLoad() {
+  return { active, max: MAX_CONCURRENT };
+}
+
+export function tryAcquireSlot(): boolean {
+  if (active >= MAX_CONCURRENT) return false;
+  active += 1;
+  return true;
+}
+
+export function releaseSlot() {
+  active = Math.max(0, active - 1);
+}
+
+let readyCache: { at: number; value: boolean } | null = null;
+
+export async function judgeReady(): Promise<boolean> {
+  if (readyCache && Date.now() - readyCache.at < 60_000) return readyCache.value;
+  const probe = async (cmd: string, args: string[]) => {
+    const res = await spawnCollect(cmd, args, { cwd: tmpdir(), input: "", timeoutMs: 5000 });
+    return res.code === 0;
+  };
+  const [cpp, py] = await Promise.all([probe("g++", ["--version"]), probe("python3", ["--version"])]);
+  readyCache = { at: Date.now(), value: cpp && py };
+  return readyCache.value;
+}
+
+export async function runnerMode(): Promise<"seccomp" | "rlimit"> {
+  return (await hasHardenedRunner()) ? "seccomp" : "rlimit";
+}
+
+/** Runs the student's code once on custom input. No verdict, the output is shown back. */
+export async function runCustom(params: {
+  language: Language;
+  code: string;
+  input: string;
+  timeLimitMs: number;
+  memoryMb: number;
+}): Promise<{ verdict: Verdict; stdout: string; stderr: string; runtimeMs: number; compileOutput?: string }> {
+  const { language, code, input, timeLimitMs, memoryMb } = params;
+  if (!code.trim()) return { verdict: "CE", stdout: "", stderr: "", runtimeMs: 0 };
+  const hardened = await hasHardenedRunner();
+  const dir = await mkdtemp(path.join(tmpdir(), "jc-run-"));
+  try {
+    let execPath: string;
+    if (language === "cpp") {
+      await writeFile(path.join(dir, "main.cpp"), code);
+      const compile = await spawnCollect("g++", ["-O2", "-std=c++17", "-pipe", "-o", "main", "main.cpp"], {
+        cwd: dir,
+        input: "",
+        timeoutMs: COMPILE_TIMEOUT_MS,
+        maxBytes: 65_536,
+      });
+      if (compile.code !== 0) {
+        return {
+          verdict: "CE",
+          stdout: "",
+          stderr: "",
+          runtimeMs: 0,
+          compileOutput: (compile.stderr || compile.stdout).slice(0, 4000),
+        };
+      }
+      execPath = path.join(dir, "main");
+    } else {
+      await writeFile(path.join(dir, "main.py"), code);
+      execPath = path.join(dir, "main.py");
+    }
+    const effectiveMemory = language === "python" ? Math.max(memoryMb, 512) : memoryMb;
+    const { command, args } = buildInvocation(language, execPath, effectiveMemory, timeLimitMs, hardened);
+    const result = await spawnCollect(command, args, { cwd: dir, input, timeoutMs: timeLimitMs });
+    const verdict: Verdict = result.timedOut
+      ? "TLE"
+      : result.overflow
+        ? "OLE"
+        : result.code !== 0
+          ? "RTE"
+          : "AC";
+    return {
+      verdict,
+      stdout: result.stdout.slice(0, 20_000),
+      stderr: result.stderr.slice(0, 4000),
+      runtimeMs: result.timeMs,
+    };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
