@@ -1,0 +1,227 @@
+import Database from "better-sqlite3";
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import { PROBLEMS } from "./content/problems";
+import generatedTests from "./content/tests.generated.json";
+
+export type Difficulty = "easy" | "medium" | "hard";
+
+export interface ProblemRow {
+  id: number;
+  slug: string;
+  title_ar: string;
+  title_en: string;
+  difficulty: Difficulty;
+  topics: string[];
+  statement_md: string;
+  constraints_ar: string;
+  time_limit_ms: number;
+  memory_limit_mb: number;
+  starter_py: string;
+  starter_cpp: string;
+  reference_py: string;
+  reference_cpp: string;
+  position: number;
+}
+
+const SCHEMA = `
+CREATE TABLE IF NOT EXISTS problems (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  title_ar TEXT NOT NULL,
+  title_en TEXT NOT NULL,
+  difficulty TEXT NOT NULL,
+  topics TEXT NOT NULL,
+  statement_md TEXT NOT NULL,
+  constraints_ar TEXT NOT NULL DEFAULT '',
+  time_limit_ms INTEGER NOT NULL DEFAULT 2000,
+  memory_limit_mb INTEGER NOT NULL DEFAULT 256,
+  starter_py TEXT NOT NULL DEFAULT '',
+  starter_cpp TEXT NOT NULL DEFAULT '',
+  reference_py TEXT NOT NULL DEFAULT '',
+  reference_cpp TEXT NOT NULL DEFAULT '',
+  position INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS tests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+  idx INTEGER NOT NULL,
+  input TEXT NOT NULL,
+  expected TEXT NOT NULL,
+  visible INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_tests_problem ON tests(problem_id, idx);
+CREATE TABLE IF NOT EXISTS submissions (
+  id TEXT PRIMARY KEY,
+  guest_id TEXT NOT NULL,
+  problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
+  language TEXT NOT NULL,
+  code TEXT NOT NULL,
+  verdict TEXT NOT NULL,
+  passed INTEGER NOT NULL DEFAULT 0,
+  total INTEGER NOT NULL DEFAULT 0,
+  runtime_ms INTEGER NOT NULL DEFAULT 0,
+  failed_idx INTEGER,
+  detail_ar TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL,
+  finished_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_submissions_guest ON submissions(guest_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS coach_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  submission_id TEXT,
+  guest_id TEXT NOT NULL,
+  role TEXT NOT NULL,
+  content TEXT NOT NULL,
+  turn INTEGER NOT NULL DEFAULT 0,
+  mode TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_coach_sub ON coach_messages(submission_id, id);
+`;
+
+declare global {
+  // eslint-disable-next-line no-var
+  var __jcDb: Database.Database | undefined;
+}
+
+function dataDir(): string {
+  const dir = process.env.JUDGECRAFT_DATA_DIR || path.join(process.cwd(), "data");
+  mkdirSync(dir, { recursive: true });
+  return dir;
+}
+
+function open(): Database.Database {
+  const db = new Database(path.join(dataDir(), "judgecraft.db"));
+  db.pragma("journal_mode = WAL");
+  db.pragma("foreign_keys = ON");
+  db.exec(SCHEMA);
+  seedIfEmpty(db);
+  return db;
+}
+
+function seedIfEmpty(db: Database.Database) {
+  const row = db.prepare("SELECT COUNT(*) AS n FROM problems").get() as { n: number };
+  if (row.n > 0) return;
+  const expectedBySlug = generatedTests as Record<string, string[]>;
+  const insertProblem = db.prepare(`
+    INSERT INTO problems (slug, title_ar, title_en, difficulty, topics, statement_md, constraints_ar,
+      time_limit_ms, memory_limit_mb, starter_py, starter_cpp, reference_py, reference_cpp, position)
+    VALUES (@slug, @title_ar, @title_en, @difficulty, @topics, @statement_md, @constraints_ar,
+      @time_limit_ms, @memory_limit_mb, @starter_py, @starter_cpp, @reference_py, @reference_cpp, @position)
+  `);
+  const insertTest = db.prepare(
+    "INSERT INTO tests (problem_id, idx, input, expected, visible) VALUES (?, ?, ?, ?, ?)",
+  );
+  const seedAll = db.transaction(() => {
+    PROBLEMS.forEach((p, i) => {
+      const info = insertProblem.run({
+        slug: p.slug,
+        title_ar: p.titleAr,
+        title_en: p.titleEn,
+        difficulty: p.difficulty,
+        topics: JSON.stringify(p.topics),
+        statement_md: p.statementMd,
+        constraints_ar: p.constraintsAr,
+        time_limit_ms: p.timeLimitMs ?? 2000,
+        memory_limit_mb: p.memoryLimitMb ?? 256,
+        starter_py: p.starterPy,
+        starter_cpp: p.starterCpp,
+        reference_py: p.referencePy,
+        reference_cpp: p.referenceCpp,
+        position: i,
+      });
+      const problemId = Number(info.lastInsertRowid);
+      const expected = expectedBySlug[p.slug];
+      if (!expected || expected.length !== p.tests.length) {
+        throw new Error(`missing frozen expected outputs for ${p.slug}`);
+      }
+      p.tests.forEach((input, idx) => {
+        insertTest.run(problemId, idx, input, expected[idx], idx < (p.visibleTests ?? 1) ? 1 : 0);
+      });
+    });
+  });
+  seedAll();
+}
+
+export function getDb(): Database.Database {
+  if (!globalThis.__jcDb) globalThis.__jcDb = open();
+  return globalThis.__jcDb;
+}
+
+export interface ProblemSummary {
+  id: number;
+  slug: string;
+  title_ar: string;
+  title_en: string;
+  difficulty: Difficulty;
+  topics: string[];
+  position: number;
+  test_count: number;
+}
+
+const summarySelect = `
+  SELECT p.id, p.slug, p.title_ar, p.title_en, p.difficulty, p.topics, p.position,
+         (SELECT COUNT(*) FROM tests t WHERE t.problem_id = p.id) AS test_count
+  FROM problems p
+`;
+
+export function listProblems(opts: { q?: string; difficulty?: string; topic?: string } = {}): ProblemSummary[] {
+  const where: string[] = [];
+  const params: Record<string, string> = {};
+  if (opts.q) {
+    where.push("(p.title_ar LIKE @q OR p.title_en LIKE @q OR p.slug LIKE @q)");
+    params.q = `%${opts.q}%`;
+  }
+  if (opts.difficulty && ["easy", "medium", "hard"].includes(opts.difficulty)) {
+    where.push("p.difficulty = @difficulty");
+    params.difficulty = opts.difficulty;
+  }
+  if (opts.topic) {
+    where.push("p.topics LIKE @topic");
+    params.topic = `%"${opts.topic}"%`;
+  }
+  const sql = `${summarySelect} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY p.position ASC`;
+  const rows = getDb().prepare(sql).all(params) as (Omit<ProblemSummary, "topics"> & { topics: string })[];
+  return rows.map((r) => ({ ...r, topics: JSON.parse(r.topics) as string[] }));
+}
+
+export function allTopics(): { topic: string; count: number }[] {
+  const rows = getDb().prepare("SELECT topics FROM problems").all() as { topics: string }[];
+  const counter = new Map<string, number>();
+  for (const row of rows) for (const t of JSON.parse(row.topics) as string[]) counter.set(t, (counter.get(t) ?? 0) + 1);
+  return [...counter.entries()].map(([topic, count]) => ({ topic, count })).sort((a, b) => b.count - a.count);
+}
+
+export function difficultyCounts(): Record<string, number> {
+  const rows = getDb().prepare("SELECT difficulty, COUNT(*) AS n FROM problems GROUP BY difficulty").all() as {
+    difficulty: string;
+    n: number;
+  }[];
+  const out: Record<string, number> = { easy: 0, medium: 0, hard: 0 };
+  for (const r of rows) out[r.difficulty] = r.n;
+  return out;
+}
+
+export function getProblem(slug: string): ProblemRow | null {
+  const row = getDb().prepare("SELECT * FROM problems WHERE slug = ?").get(slug) as
+    | (Omit<ProblemRow, "topics"> & { topics: string })
+    | undefined;
+  if (!row) return null;
+  return { ...row, topics: JSON.parse(row.topics) as string[] };
+}
+
+export function getTests(problemId: number): { idx: number; input: string; expected: string; visible: number }[] {
+  return getDb()
+    .prepare("SELECT idx, input, expected, visible FROM tests WHERE problem_id = ? ORDER BY idx ASC")
+    .all(problemId) as { idx: number; input: string; expected: string; visible: number }[];
+}
+
+export function platformStats() {
+  const db = getDb();
+  const problems = (db.prepare("SELECT COUNT(*) AS n FROM problems").get() as { n: number }).n;
+  const tests = (db.prepare("SELECT COUNT(*) AS n FROM tests").get() as { n: number }).n;
+  const submissions = (db.prepare("SELECT COUNT(*) AS n FROM submissions").get() as { n: number }).n;
+  const accepted = (db.prepare("SELECT COUNT(*) AS n FROM submissions WHERE verdict = 'AC'").get() as { n: number }).n;
+  return { problems, tests, submissions, accepted };
+}
