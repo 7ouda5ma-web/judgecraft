@@ -1,0 +1,43 @@
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
+import { GUEST_COOKIE } from "@/lib/identity";
+import { getDb } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+/** The name a visitor gives us is remembered for a year, so the welcome can use it. */
+const NAME_COOKIE = "jc_guest_name";
+
+export async function POST(request: Request) {
+  let raw: unknown;
+  try {
+    raw = await request.json();
+  } catch {
+    return NextResponse.json({ error: "invalid body" }, { status: 400 });
+  }
+  const name = String((raw as { name?: unknown } | null)?.name ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 40);
+  if (name.length < 2) return NextResponse.json({ error: "name too short" }, { status: 400 });
+
+  const store = await cookies();
+  store.set(NAME_COOKIE, encodeURIComponent(name), {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.COOKIE_SECURE === "1",
+    path: "/",
+    maxAge: 365 * 86_400,
+  });
+
+  // The guest row gets the same name, so a later sign-in keeps the person attached.
+  const guestId = store.get(GUEST_COOKIE)?.value;
+  if (guestId) {
+    try {
+      getDb().prepare("UPDATE users SET display_name = ? WHERE email = ? AND role = 'guest'").run(name, guestId);
+    } catch {
+      /* the cookie is the source of truth for the greeting */
+    }
+  }
+  return NextResponse.json({ ok: true, name });
+}

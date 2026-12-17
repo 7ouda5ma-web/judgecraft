@@ -40,9 +40,12 @@ function pickLine(bucket: string, lines: string[]): string {
  * hour is read in the browser (Cairo time) so a cached page never shows the
  * wrong part of the day, and the banner slides away by itself.
  */
-export default function Greeting({ role, name }: { role?: string; name?: string }) {
+export default function Greeting({ role, name, guestName }: { role?: string; name?: string; guestName?: string }) {
   const [text, setText] = useState("");
   const [visible, setVisible] = useState(false);
+  const [asked, setAsked] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     try {
@@ -59,6 +62,9 @@ export default function Greeting({ role, name }: { role?: string; name?: string 
     if (role) {
       const label = name?.trim() || "بطل";
       setText(pickLine("student", STUDENT_LINES.map((line) => line(label))));
+    } else if (guestName?.trim()) {
+      // A visitor who told us their name is greeted by it, exactly like a member.
+      setText(pickLine("student", STUDENT_LINES.map((line) => line(guestName.trim()))));
     } else if (hour >= 4 && hour < 12) {
       setText(pickLine("morning", GUEST_MORNING));
     } else if (hour >= 12 && hour < 18) {
@@ -68,12 +74,37 @@ export default function Greeting({ role, name }: { role?: string; name?: string 
     }
 
     const show = window.setTimeout(() => setVisible(true), 350);
-    const hide = window.setTimeout(() => setVisible(false), 4800);
+    // With no name yet the banner stays put and asks for one instead of sliding away.
+    const anonymous = !role && !guestName?.trim();
+    const hide = anonymous ? 0 : window.setTimeout(() => setVisible(false), 4800);
+    if (anonymous) setAsked(true);
     return () => {
       window.clearTimeout(show);
-      window.clearTimeout(hide);
+      if (hide) window.clearTimeout(hide);
     };
-  }, [role, name]);
+  }, [role, name, guestName]);
+
+  async function saveName() {
+    const value = typed.trim();
+    if (value.length < 2 || saving) return;
+    setSaving(true);
+    try {
+      const response = await fetch("/api/guest/name", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: value }),
+      });
+      if (response.ok) {
+        setText(`أهلاً بيك يا ${value}`);
+        setAsked(false);
+        window.setTimeout(() => setVisible(false), 4000);
+      }
+    } catch {
+      /* the banner simply stays */
+    } finally {
+      setSaving(false);
+    }
+  }
 
   if (!text) return null;
 
@@ -96,13 +127,34 @@ export default function Greeting({ role, name }: { role?: string; name?: string 
         color: "rgb(var(--text-rgb))",
         fontSize: 14,
         fontWeight: 700,
-        pointerEvents: "none",
+        pointerEvents: asked ? "auto" : "none",
         opacity: visible ? 1 : 0,
         transform: visible ? "translateY(0)" : "translateY(-14px)",
         transition: "opacity 420ms ease, transform 420ms ease",
       }}
     >
-      {text}
+      <div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        <span>{text}</span>
+        {asked ? (
+          <>
+            <input
+              className="input"
+              style={{ width: 150, padding: "4px 8px", fontSize: 13 }}
+              value={typed}
+              onChange={(event) => setTyped(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void saveName();
+              }}
+              placeholder="اسمك إيه؟"
+              aria-label="اسمك عشان نرحب بيك"
+              maxLength={40}
+            />
+            <button type="button" className="btn btn-sm btn-gold" onClick={() => void saveName()} disabled={saving}>
+              {saving ? "…" : "تمام"}
+            </button>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }

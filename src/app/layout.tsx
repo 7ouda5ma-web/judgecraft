@@ -17,6 +17,7 @@ import { unreadCount } from "@/lib/notifications";
 import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
+import { cookies } from "next/headers";
 
 
 /**
@@ -142,10 +143,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     }
   }
   const user = await currentUser();
+  // A guest has no account, so the name they typed on their first visit is kept
+  // in a cookie and used to greet them by name, the same way a member is greeted.
+  const guestNameRaw = user ? "" : ((await cookies()).get("jc_guest_name")?.value ?? "");
+  let guestName: string | undefined;
+  try {
+    guestName = guestNameRaw ? decodeURIComponent(guestNameRaw) : undefined;
+  } catch {
+    guestName = undefined;
+  }
   return (
     <html lang="ar" dir="rtl" data-theme={tokens.mode} style={{ ...themeStyle(settings), colorScheme: tokens.mode }}>
       <body>
-        <Greeting role={user?.role} name={user?.display_name || undefined} />
+        <Greeting role={user?.role} name={user?.display_name || undefined} guestName={guestName} />
         <CardInteractions />
         {user ? null : (
           <GoogleOneTap clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""} nonce={head.get("x-nonce") || ""} />
