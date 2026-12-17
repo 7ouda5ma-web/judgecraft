@@ -12,6 +12,13 @@ function hexToRgbTriplet(hex: string): string {
   return `${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255}`;
 }
 
+/**
+ * Every page is rendered per request. The nonce in the Content-Security-Policy
+ * has to match the script tags Next writes, and a prerendered page would ship a
+ * nonce baked at build time, so the shell is dynamic on purpose.
+ */
+export const dynamic = "force-dynamic";
+
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
 export const metadata: Metadata = {

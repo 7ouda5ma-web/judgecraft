@@ -8,30 +8,39 @@ import type { NextRequest } from "next/server";
 const HIDDEN = [/^\/admin(\/|$)/, /^\/login(\/|$)/, /^\/register(\/|$)/];
 
 /**
- * Report-only CSP: the policy is sent with every response and violations are
- * reported to /api/csp-report, but nothing is blocked yet. Inline styles and
- * scripts are allowed because Next injects both.
+ * Enforced CSP. Scripts are allowed by nonce only (Next reads the nonce out of
+ * this header and stamps its own script tags with it), so an injected inline
+ * script has nothing to run under. Styles stay inline-allowed because the app
+ * ships its styling that way. Violations still report to /api/csp-report, which
+ * only writes a summary line to the server log.
  */
-const CSP = [
-  "default-src 'self'",
-  "img-src 'self' data: https:",
-  "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline'",
-  "connect-src 'self'",
-  "font-src 'self' data:",
-  "frame-ancestors 'self'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-].join("; ");
+const csp = (nonce: string) =>
+  [
+    "default-src 'self'",
+    "img-src 'self' data: https:",
+    "style-src 'self' 'unsafe-inline'",
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
+    "connect-src 'self'",
+    "font-src 'self' data:",
+    "frame-ancestors 'self'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "object-src 'none'",
+    "report-uri /api/csp-report",
+  ].join("; ");
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (HIDDEN.some((pattern) => pattern.test(pathname))) {
     return NextResponse.rewrite(new URL("/_hidden-not-found", request.url));
   }
-  const response = NextResponse.next();
-  response.headers.set("content-security-policy-report-only", `${CSP}; report-uri /api/csp-report`);
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const policy = csp(nonce);
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("content-security-policy", policy);
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("content-security-policy", policy);
   return response;
 }
 
