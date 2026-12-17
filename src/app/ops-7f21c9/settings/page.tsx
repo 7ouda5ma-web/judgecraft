@@ -60,6 +60,7 @@ export default async function AdminSettings() {
         <label className="stack small" style={{ gap: 4 }}>
           إعلان يظهر للزوار
           <textarea className="input" name="announcement" rows={2} defaultValue={settings.announcement ?? ""} />
+          <input className="input" name="announcement_url" dir="ltr" placeholder="/contests/batu-icpc-week-1" defaultValue={settings.announcement_url ?? ""} />
         </label>
         <label className="row small" style={{ gap: 8 }}>
           <input type="checkbox" name="registration_open" defaultChecked={(settings.registration_open ?? "1") === "1"} />

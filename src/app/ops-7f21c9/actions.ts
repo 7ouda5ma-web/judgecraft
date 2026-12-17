@@ -218,6 +218,7 @@ export async function saveSettings(form: FormData) {
     ["tagline", text(form, "tagline")],
     ["accent", text(form, "accent")],
     ["announcement", text(form, "announcement")],
+    ["announcement_url", text(form, "announcement_url")],
     ["registration_open", form.get("registration_open") ? "1" : "0"],
     ["socrates_limit", String(Math.min(60, Math.max(1, Number(text(form, "socrates_limit")) || 12)))],
   ];

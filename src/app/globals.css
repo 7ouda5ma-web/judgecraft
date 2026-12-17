@@ -649,3 +649,10 @@ html[data-theme="light"] input[type="file"] {
   color: #101a2b;
   border-color: rgb(16 26 43 / 0.18);
 }
+
+/* ---------- announcement strip ---------- */
+.announce { border-bottom: 1px solid rgb(var(--line-rgb) / 0.08); background: rgb(var(--accent-rgb) / 0.08); }
+.announce-inner {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  flex-wrap: wrap; padding: 7px 0; font-size: 12.5px; color: rgb(var(--text-soft-rgb));
+}

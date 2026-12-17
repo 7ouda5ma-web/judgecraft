@@ -120,7 +120,8 @@ function NavIcon({ name }: { name: keyof typeof ICON }) {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The owner's accent colour is applied as the site-wide CSS variable, so one
   // setting changes the whole palette instead of a preview that goes nowhere.
-  const accent = getSettings().accent || "#d9b45a";
+  const settings = getSettings();
+  const accent = settings.accent || "#d9b45a";
   const user = await currentUser();
   const accentStyle = { "--accent-rgb": hexToRgbTriplet(accent) } as React.CSSProperties;
   return (
@@ -188,6 +189,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </div>
             </div>
           </header>
+          {settings.announcement ? (
+            <div className="announce">
+              <div className="container announce-inner">
+                <span>{settings.announcement}</span>
+                {settings.announcement_url ? (
+                  <Link href={settings.announcement_url} className="gold tiny">التفاصيل</Link>
+                ) : null}
+              </div>
+            </div>
+          ) : null}
           <main className="main">
             <div className="container">{children}</div>
           </main>
