@@ -116,9 +116,6 @@ export default async function HomePage() {
             <Link href="/problems" className="btn btn-gold">
               ابدأ التدريب
             </Link>
-            <Link href="/problems?difficulty=medium" className="btn btn-ghost">
-              تحدّي متوسط
-            </Link>
           </div>
           <InteractiveLaptop />
         </div>
