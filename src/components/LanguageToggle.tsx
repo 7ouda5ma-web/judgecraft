@@ -135,7 +135,7 @@ export default function LanguageToggle() {
         const leading = raw.match(/^\s*/)?.[0] ?? "";
         const trailing = raw.match(/\s*$/)?.[0] ?? "";
         texts.current.push({ node, text: raw });
-        node.nodeValue = `${leading}${hit}${trailing}`;
+        node.nodeValue = `${leading}${isolate(hit)}${trailing}`;
       }
       for (const item of elements) {
         const hit = translated.get(item.value.trim());
@@ -158,16 +158,16 @@ export default function LanguageToggle() {
     attrs.current = [];
   }, []);
 
-  const setDirection = (english: boolean) => {
-    const html = document.documentElement;
-    html.lang = english ? "en" : "ar";
-    html.dir = english ? "ltr" : "rtl";
-  };
+  /**
+   * The layout never flips. The translated sentence is wrapped in Unicode
+   * isolates so it reads left-to-right inside the Arabic grid, while the page
+   * keeps its direction and every element keeps its place.
+   */
+  const isolate = (text: string) => `\u2066${text}\u2069`;
 
   const toggle = useCallback(() => {
     if (on) {
       restore();
-      setDirection(false);
       setOn(false);
       try {
         window.localStorage.setItem(FLAG, "ar");
@@ -177,7 +177,6 @@ export default function LanguageToggle() {
       return;
     }
     setOn(true);
-    setDirection(true);
     try {
       window.localStorage.setItem(FLAG, "en");
     } catch {
@@ -195,7 +194,6 @@ export default function LanguageToggle() {
     }
     if (!wanted) return;
     setOn(true);
-    setDirection(true);
     const timer = window.setTimeout(() => void translatePage(), 250);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps

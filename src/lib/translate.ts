@@ -243,10 +243,74 @@ export async function translateText(raw: string, target = "ar"): Promise<Transla
  * Translates a page's strings in parallel instead of one after another: the
  * toggle has to feel instant, and a page is a few dozen short labels.
  */
+/** One model call for a whole page's strings, numbered so the order survives. */
+async function modelBatch(items: string[], target: string): Promise<string[] | null> {
+  const key = (process.env.MODEL_API_KEY || "").trim();
+  const base = (process.env.MODEL_BASE_URL || "").trim().replace(/\/+$/, "");
+  const model = (process.env.MODEL_NAME || "").trim();
+  if (!key || !base || !model || items.length === 0) return null;
+  const language = target === "en" ? "English" : "Arabic";
+  const numbered = items.map((item, index) => `${index + 1}. ${item.replace(/\n/g, " ")}`).join("\n");
+  try {
+    const response = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      signal: AbortSignal.timeout(25_000),
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        max_tokens: 3000,
+        messages: [
+          {
+            role: "system",
+            content:
+              `Translate each numbered line into ${language}. Keep the same numbering, exactly one output line per input line, ` +
+              "no preamble and no notes. Keep code, numbers, variable names and URLs unchanged.",
+          },
+          { role: "user", content: numbered },
+        ],
+      }),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
+    const text = data.choices?.[0]?.message?.content;
+    if (typeof text !== "string") return null;
+    const lines = text.split("\n").map((line) => line.trim()).filter(Boolean);
+    const out: string[] = [];
+    for (const line of lines) {
+      const match = line.match(/^(\d+)[.)]\s*(.*)$/);
+      if (match) out[Number(match[1]) - 1] = match[2].trim();
+    }
+    if (out.filter(Boolean).length < Math.ceil(items.length * 0.7)) return null;
+    return items.map((item, index) => out[index] ?? "");
+  } catch {
+    return null;
+  }
+}
+
 export async function translateBatch(items: string[], target = "ar"): Promise<TranslationResult[]> {
   const list = items.slice(0, 120);
   const out: TranslationResult[] = new Array(list.length);
-  const queue = list.map((item, index) => ({ item, index }));
+
+  const keyOf = (item: string) => `${target}:${item.replace(/\s+/g, " ").trim().slice(0, 4000)}`;
+  const pending: number[] = [];
+  list.forEach((item, index) => {
+    const cached = cacheGet(keyOf(item));
+    if (cached) out[index] = { text: cached, engine: "cache" };
+    else pending.push(index);
+  });
+  if (pending.length > 1) {
+    const asked = await modelBatch(pending.map((index) => list[index]), target);
+    if (asked) {
+      pending.forEach((index, position) => {
+        const value = asked[position];
+        if (!value) return;
+        out[index] = { text: value, engine: "model" };
+        cacheSet(keyOf(list[index]), value);
+      });
+    }
+  }
+  const queue = list.map((item, index) => ({ item, index })).filter((job) => !out[job.index]);
   const worker = async () => {
     for (;;) {
       const job = queue.shift();
