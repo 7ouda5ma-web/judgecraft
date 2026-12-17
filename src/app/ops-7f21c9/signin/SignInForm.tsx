@@ -25,8 +25,15 @@ export default function SignInForm() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(payload),
       });
-      const data = (await response.json()) as { ok?: boolean; error?: string; password?: string; email?: string };
+      const data = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+        code?: string;
+        password?: string;
+        email?: string;
+      };
       if (!response.ok || !data.ok) {
+        if (data.code === "exists") setMode("login");
         setError(data.error ?? "تعذّر إكمال الطلب.");
         return;
       }

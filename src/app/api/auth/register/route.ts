@@ -32,9 +32,13 @@ function generatePassword(length = 14): string {
 export async function POST(request: Request) {
   const ip = clientIp(request);
   // Three accounts per address per hour, so nobody can fill the database from one place.
-  const limited = rateLimit(`register:ip:${ip}`, 3, 60 * 60_000);
+  const limited = rateLimit(`register:ip:${ip}`, 10, 60 * 60_000);
   if (!limited.ok) {
-    return NextResponse.json({ error: "٣ حسابات كتير من نفس الجهاز في الساعة. جرّب بعد شوية." }, { status: 429 });
+    const minutes = Math.max(1, Math.ceil(limited.retryAfterSeconds / 60));
+    return NextResponse.json(
+      { error: `عملت حسابات كتير من الجهاز ده. جرّب بعد ${minutes} دقيقة.` },
+      { status: 429 },
+    );
   }
 
   let body: { email?: string };
@@ -54,7 +58,7 @@ export async function POST(request: Request) {
 
   const db = getDb();
   if (db.prepare("SELECT id FROM users WHERE email = ?").get(email)) {
-    return NextResponse.json({ error: "هذا البريد مسجّل بالفعل. سجّل دخولك." }, { status: 409 });
+    return NextResponse.json({ error: "الإيميل ده عليه حساب، سجّل دخول", code: "exists" }, { status: 409 });
   }
   if ((getSettings().registration_open ?? "1") !== "1") {
     return NextResponse.json({ error: "التسجيل مغلق حاليًا. تواصل مع مسؤول المنصة." }, { status: 403 });
