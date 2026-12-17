@@ -1,17 +1,10 @@
 import Link from "next/link";
 import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } from "@/lib/db";
-import { HeroEmblem, LaurelArc, SocratesBust } from "@/components/HeroArt";
+import { HeroLaptop, SocratesBust } from "@/components/HeroArt";
 
 export const dynamic = "force-dynamic";
 
 const DIFFICULTY_LABEL: Record<string, string> = { easy: "سهل", medium: "متوسط", hard: "صعب" };
-
-const ANNOS = [
-  { ar: "التحكم الفوري", en: "Live Judge", cls: "anno-a" },
-  { ar: "الذكاء الاصطناعي", en: "AI Coach", cls: "anno-b" },
-  { ar: "خريطة نقاط الضعف", en: "Weakness Map", cls: "anno-c" },
-  { ar: "المنصة الأصلية", en: "Live Demo", cls: "anno-d" },
-];
 
 const PILLS = [
   { ar: "التحكيم الفوري", en: "Live Judge" },
@@ -29,6 +22,51 @@ const BOOKS = [
 ];
 
 
+function ProductPreview() {
+  return (
+    <div className="preview-wrap">
+      <span className="preview-tag tag-a">التحكيم الفوري<span>Live Judge</span></span>
+      <span className="preview-tag tag-b">الذكاء الاصطناعي<span>AI Coach</span></span>
+      <span className="preview-tag tag-c">خريطة نقاط الضعف<span>Weakness Map</span></span>
+      <div className="preview-frame">
+        <div className="preview-bar"><i /><i /><i /></div>
+        <div className="preview-body">
+          <div className="preview-panel">
+            <h4>مساحة الحل</h4>
+            <div className="preview-code">
+              {"n = int(input())"}
+              <br />
+              {"a = list(map(int, input().split()))"}
+              <br />
+              <b>{"print(sum(a))"}</b>
+            </div>
+            <div className="preview-line w85" />
+            <div className="preview-line w45" />
+            <div style={{ marginTop: 8 }} className="preview-verdict">
+              <span className="dot dot-ok" /> مقبول · 4/4 · 56 م.ث
+            </div>
+          </div>
+          <div className="preview-panel">
+            <h4>سقراط</h4>
+            <div className="preview-line w70" />
+            <div className="preview-line" />
+            <div className="preview-line w45" />
+            <div style={{ marginTop: 10 }}>
+              <h4>خريطة الأخطاء</h4>
+              <div className="preview-graph">
+                <span className="preview-node">WA</span>
+                <span className="preview-edge" />
+                <span className="preview-node">TLE</span>
+                <span className="preview-edge" />
+                <span className="preview-node">RTE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function HomePage() {
   const stats = platformStats();
@@ -46,66 +84,63 @@ export default function HomePage() {
         <span className="glyph glyph-4">O(n log n)</span>
         <span className="glyph glyph-5">{"{ }"}</span>
         <span className="glyph glyph-6">{"// graph"}</span>
-        <span className="glyph glyph-7">{"</>"}</span>
 
         <div className="poster-inner">
-          <div className="poster-brand">
-            <HeroEmblem />
-            <span className="poster-word">JudgeCraft</span>
-          </div>
+          <span className="poster-word">JudgeCraft</span>
           <div className="poster-tag">
-            <strong>BATU ICPC</strong>
-            <span className="dot-sep" />
             <span>منصة تدريب سقراط الذكي للبرمجة التنافسية</span>
+            <span className="dot-sep" />
+            <span>BATU ICPC</span>
           </div>
-          <h1 className="poster-pill">منظومة التدريب والتأهيل المتكاملة للمسابقات البرمجية</h1>
-
-          <div className="poster-stage">
-            <span className="poster-glow" aria-hidden="true" />
-            <img
-              className="poster-laptop"
-              src="/art/laptop.png"
-              alt="واجهة منصة JudgeCraft على حاسوب محمول"
-              width={1302}
-              height={660}
-              decoding="async"
-            />
-            {ANNOS.map((anno) => (
-              <div key={anno.cls} className={`hero-anno ${anno.cls}`}>
-                <span className="anno-ar">{anno.ar}</span>
-                <span className="anno-en">{anno.en}</span>
-                <span className="anno-line" aria-hidden="true" />
-              </div>
-            ))}
-
-            <div className="hero-bust-group">
-              <LaurelArc />
-              <SocratesBust />
-            </div>
-          </div>
-
-          <div className="poster-anno-grid">
-            {ANNOS.map((anno) => (
-              <div key={anno.cls} className="hero-anno">
-                <span className="anno-ar">{anno.ar}</span>
-                <span className="anno-en">{anno.en}</span>
+          <h1 className="poster-head">منظومة التدريب والتأهيل المتكاملة للمسابقات البرمجية</h1>
+          <div className="poster-pills">
+            {PILLS.map((pill) => (
+              <div key={pill.en} className="pill">
+                <span className="pill-ar">{pill.ar}</span>
+                <span className="pill-en">{pill.en}</span>
               </div>
             ))}
           </div>
-
-          <div className="row" style={{ justifyContent: "center", marginTop: 10 }}>
+          <div className="row" style={{ justifyContent: "center", marginTop: 6 }}>
             <Link href="/problems" className="btn btn-gold">
               ابدأ التدريب
             </Link>
-            <Link href="/weakness" className="btn btn-ghost">
-              خريطة أخطائي
+            <Link href="/problems?difficulty=medium" className="btn btn-ghost">
+              تحدّي متوسط
             </Link>
           </div>
+          <HeroLaptop />
+        </div>
+        <SocratesBust />
+      </section>
+
+      <section className="stat-row">
+        <div className="stat">
+          <div className="stat-num">{stats.problems}</div>
+          <div className="stat-label">مسألة في المصحّح</div>
+        </div>
+        <div className="stat">
+          <div className="stat-num">{stats.tests}</div>
+          <div className="stat-label">اختبار آلي</div>
+        </div>
+        <div className="stat">
+          <div className="stat-num">{curriculum.materials}</div>
+          <div className="stat-label">مادة منهجية</div>
+        </div>
+        <div className="stat">
+          <div className="stat-num">2</div>
+          <div className="stat-label">بايثون وC++</div>
         </div>
       </section>
 
-
-      
+      <section className="stack" style={{ gap: 12 }}>
+        <div className="section-head">
+          <h2 className="h2">لقطة من المنصة</h2>
+          <span className="spacer" />
+          <span className="tiny muted">هذه هي الواجهة الحقيقية، لا صورة</span>
+        </div>
+        <ProductPreview />
+      </section>
 
       <section className="stack" style={{ gap: 12 }}>
         <div className="section-head">
@@ -138,12 +173,79 @@ export default function HomePage() {
         </div>
       </section>
 
-      <p className="community-strip">BATU ICPC Community · جامعة برج العرب التكنولوجية · منصة JudgeCraft التعليمية</p>
+      <section className="tiles">
+        <article className="tile">
+          <div className="tile-num">01</div>
+          <h3>تحكيم فوري حقيقي</h3>
+          <p>
+            كودك يُترجم ويُشغّل على كل اختبارات المسألة داخل بيئة معزولة، ويصدر الحكم في أقل من ثانية:
+            مقبول، إجابة خطأ، تجاوز وقت، خطأ تشغيل، أو خطأ ترجمة.
+          </p>
+        </article>
+        <article className="tile">
+          <div className="tile-num">02</div>
+          <h3>سقراط لا يعطيك الحل</h3>
+          <p>
+            يرى كودك ونتيجة إرسالك، ويسألك سؤالًا واحدًا في كل مرة حتى تكتشف الخطأ بنفسك. كل رد يمر على
+            فلتر يمنع تسريب الكود أو الحل.
+          </p>
+        </article>
+        <article className="tile">
+          <div className="tile-num">03</div>
+          <h3>بلا تسجيل للبدء</h3>
+          <p>اقرأ المسائل وأرسل الحلول مباشرة. لا حساب ولا انتظار، والتصحيح يعمل من أول دقيقة.</p>
+        </article>
+      </section>
+
+      <section className="stack" style={{ gap: 12 }}>
+        <div className="section-head">
+          <h2 className="h2">مسائل للبدء الآن</h2>
+          <span className="spacer" />
+          <Link href="/problems" className="btn btn-sm btn-ghost">
+            كل المسائل
+          </Link>
+        </div>
+        <div className="card" style={{ padding: 0 }}>
+          <div className="problem-table">
+            {featured.map((problem) => (
+              <div key={problem.slug} className="problem-row">
+                <span className="problem-num">#{problem.position + 1}</span>
+                <div>
+                  <Link href={`/problems/${problem.slug}`} className="problem-title">
+                    {problem.title_ar}
+                  </Link>
+                  <div className="problem-topics">
+                    {problem.topics.slice(0, 3).map((topic) => (
+                      <span key={topic} className="chip tiny">
+                        {topic}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+                <span className={`chip chip-${problem.difficulty}`}>{DIFFICULTY_LABEL[problem.difficulty]}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="stack" style={{ gap: 10 }}>
+        <h2 className="h2">الموضوعات</h2>
+        <div className="filter-group">
+          {topics.map((topic) => (
+            <Link key={topic.topic} href={`/problems?topic=${encodeURIComponent(topic.topic)}`} className="filter-chip">
+              {topic.topic} · {topic.count}
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <p className="poster-footer">
-        JudgeCraft
+        BATU ICPC Community
         <span className="dot-sep" />
-        منصة تدريب للمسابقات البرمجية
+        جامعة برج العرب التكنولوجية
+        <span className="dot-sep" />
+        منصة JudgeCraft
       </p>
     </div>
   );
