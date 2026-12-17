@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { gradeQuiz } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
+import { recordQuizAttempt, touchActivity } from "@/lib/progress";
 
 export const dynamic = "force-dynamic";
 
@@ -24,5 +26,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   const grade = gradeQuiz(materialId, answers);
   if (!grade) return NextResponse.json({ error: "not found" }, { status: 404 });
-  return NextResponse.json(grade);
+  // The attempt belongs to the account, not the browser: the same email sees it on any device.
+  const user = await currentUser();
+  if (user) {
+    recordQuizAttempt(user.id, materialId, grade.score, grade.passed, answers);
+    touchActivity(user.id, "quiz", `/materials/${materialId}#quiz`, `كويز — ${grade.score}%`);
+  }
+  return NextResponse.json({ ...grade, saved: Boolean(user) });
 }

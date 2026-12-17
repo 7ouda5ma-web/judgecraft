@@ -1048,3 +1048,19 @@ a:hover { opacity: 0.92; }
 .code-editor .tok-str { color: #b7e08a; }
 .code-editor .tok-num { color: #e5b46a; }
 .code-editor .tok-kw { color: #7cc4ff; font-weight: 700; }
+
+/* Progress bar for a curriculum box: how much of the track is finished. */
+.progress-track {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+}
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #d8b25a, #f0d27a);
+  transition: width 0.3s ease;
+}

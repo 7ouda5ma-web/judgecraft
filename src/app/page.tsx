@@ -3,6 +3,7 @@ import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } fr
 import { SocratesBust } from "@/components/HeroArt";
 import InteractiveLaptop from "@/components/InteractiveLaptop";
 import { currentUser } from "@/lib/auth";
+import { lastActivity, progressOverview } from "@/lib/progress";
 
 export const dynamic = "force-dynamic";
 
@@ -97,6 +98,9 @@ export default async function HomePage() {
   const featured = listProblems().slice(0, 6);
   const boxes = listBoxes();
   const curriculum = curriculumStats();
+  const resume = lastActivity(user?.id ?? null);
+  const overview = progressOverview(user?.id ?? null);
+  const RESUME_KIND: Record<string, string> = { material: "درس", quiz: "كويز", problem: "مسألة" };
 
   return (
     <div className="stack" style={{ gap: 30 }}>
@@ -142,6 +146,37 @@ export default async function HomePage() {
         </div>
         <SocratesBust />
       </section>
+
+      {user && resume ? (
+        <section className="card card-gold stack" style={{ gap: 10 }}>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <h2 className="h3" style={{ margin: 0 }}>
+              كمّل من هنا
+            </h2>
+            <span className="spacer" />
+            <span className="chip tiny">
+              {overview.lessonsDone} درس خلصته · {overview.quizzesTaken} محاولة كويز · {overview.quizzesPassed} كويز ناجح
+            </span>
+          </div>
+          <p className="small" style={{ margin: 0 }}>
+            آخر حاجة وقفت عندها ({RESUME_KIND[resume.kind] ?? "صفحة"}): <b className="gold">{resume.label}</b>
+          </p>
+          <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+            <Link href={resume.href} className="btn btn-gold btn-sm">
+              كمّل من هنا
+            </Link>
+            <Link href="/weakness" className="btn btn-ghost btn-sm">
+              خريطة أخطائي
+            </Link>
+            <Link href="/submissions" className="btn btn-ghost btn-sm">
+              محاولاتي
+            </Link>
+            <Link href="/daily" className="btn btn-ghost btn-sm">
+              تحدي اليوم
+            </Link>
+          </div>
+        </section>
+      ) : null}
 
       <section className="stat-row">
         <div className="stat">

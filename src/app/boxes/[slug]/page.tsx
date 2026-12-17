@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { getBox, listMaterials, videosForBox } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
 import { embedUrl, watchUrl } from "@/lib/videos";
+import { currentUser } from "@/lib/auth";
+import { boxProgress, doneMaterialIds } from "@/lib/progress";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,10 @@ export default async function BoxPage({ params }: PageProps) {
   if (!box) notFound();
   const materials = listMaterials(box.id);
   const videos = videosForBox(box.slug);
+  const user = await currentUser();
+  const progress = boxProgress(user?.id ?? null, box.id);
+  const finished = doneMaterialIds(user?.id ?? null, box.id);
+  const pct = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -51,10 +57,16 @@ export default async function BoxPage({ params }: PageProps) {
             {box.title_ar}
           </h1>
           <span className="chip chip-gold">{materials.length} مادة</span>
+          {user ? <span className="chip tiny">خلصت {progress.done} من {progress.total}</span> : null}
         </div>
         {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{box.subtitle_ar}</p> : null}
         {box.description_ar ? (
           <div className="statement" dangerouslySetInnerHTML={{ __html: renderMarkdown(box.description_ar) }} />
+        ) : null}
+        {user && progress.total > 0 ? (
+          <div className="progress-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="تقدّمك في المسار">
+            <span className="progress-fill" style={{ width: `${pct}%` }} />
+          </div>
         ) : null}
       </section>
 
@@ -92,7 +104,7 @@ export default async function BoxPage({ params }: PageProps) {
 
           {materials.map((material, index) => (
             <div key={material.id} className="problem-row">
-              <span className="problem-num">{index + 1}</span>
+              <span className="problem-num">{finished.has(material.id) ? "✓" : index + 1}</span>
               <div>
                 <Link href={`/materials/${material.id}`} className="problem-title">
                   {material.title_ar}
@@ -100,6 +112,7 @@ export default async function BoxPage({ params }: PageProps) {
                 <div className="problem-topics">
                   <span className="chip tiny">{KIND_LABEL[material.kind] ?? material.kind}</span>
                   {material.problem_slug ? <span className="chip tiny">مسألة مرتبطة</span> : null}
+                  {finished.has(material.id) ? <span className="chip tiny chip-gold">خلصتها</span> : null}
                 </div>
               </div>
               <span className="tiny muted">{material.body_md ? "محتوى كامل" : "—"}</span>

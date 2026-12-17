@@ -5,6 +5,8 @@ import Workspace from "@/components/Workspace";
 import { getProblem, getTests, listProblems } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
 import StatementText from "@/components/StatementText";
+import { currentUser } from "@/lib/auth";
+import { touchActivity } from "@/lib/progress";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +37,9 @@ export default async function ProblemPage({ params }: PageProps) {
   const { slug } = await params;
   const problem = getProblem(slug);
   if (!problem) notFound();
+
+  const viewer = await currentUser();
+  if (viewer) touchActivity(viewer.id, "problem", `/problems/${problem.slug}`, problem.title_ar);
 
   const tests = getTests(problem.id);
   const samples = tests.filter((test) => test.visible === 1);

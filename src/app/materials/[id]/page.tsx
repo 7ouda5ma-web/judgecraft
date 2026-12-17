@@ -5,6 +5,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMaterial, getQuizForMaterial, getUpload } from "@/lib/db";
 import QuizRunner from "@/components/QuizRunner";
+import MaterialDone from "@/components/MaterialDone";
+import { currentUser } from "@/lib/auth";
+import { bestQuizScore, isMaterialDone, touchActivity } from "@/lib/progress";
 import { renderMarkdown } from "@/lib/markdown";
 import { embedUrl, watchUrl, youtubeIdFrom } from "@/lib/videos";
 
@@ -44,6 +47,10 @@ export default async function MaterialPage({ params }: PageProps) {
   const quiz = getQuizForMaterial(material.id);
   const upload = material.upload_id ? getUpload(Number(material.upload_id)) : null;
   const videoId = material.kind === "video" ? youtubeIdFrom(material.body_md || "") : null;
+  const user = await currentUser();
+  const done = isMaterialDone(user?.id ?? null, material.id);
+  const best = bestQuizScore(user?.id ?? null, material.id);
+  touchActivity(user?.id ?? null, "material", `/materials/${material.id}`, material.title_ar);
 
   return (
     <>
@@ -95,6 +102,10 @@ export default async function MaterialPage({ params }: PageProps) {
             </a>
           </div>
         ) : null}
+        <div className="row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+          <MaterialDone materialId={material.id} initialDone={done} signedIn={Boolean(user)} />
+          {best !== null ? <span className="chip tiny chip-gold">أعلى نتيجة في الكويز: {best}%</span> : null}
+        </div>
         {material.problem_slug ? (
           <div className="row">
             <Link href={`/problems/${material.problem_slug}`} className="btn btn-gold btn-sm">
