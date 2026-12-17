@@ -108,18 +108,18 @@ export const UI_EN: Record<string, string> = {
   "كل المسائل": "All problems",
   "الموضوعات": "Topics",
   "جامعة برج العرب التكنولوجية": "Borg El Arab Technological University",
-  "المدرب الذكي": "The AI coach",
-  "المواد المنهجية": "Curriculum",
+  "المدرب الذكي": "Socratic coach",
+  "المواد المنهجية": "Study tracks",
   "أساسيات البرمجة التأسيسية": "Programming fundamentals",
   "الخوارزميات والمهارات البرمجية": "Algorithms and problem-solving",
   "هيكل البيانات المتقدم": "Advanced data structures",
   "الرياضيات والبرمجة": "Mathematics for programming",
   "البرمجة الديناميكية والرسوم البيانية": "Dynamic programming and graphs",
-  "خريطة نقاط الضعف": "Weakness map",
+  "خريطة نقاط الضعف": "Skill gaps",
   "الذكاء الاصطناعي": "AI",
   "مساحة الحل": "Solution area",
   "خريطة الأخطاء": "Mistake map",
-  "المواد والكتب المنهجية": "Curriculum and books",
+  "المواد والكتب المنهجية": "Tracks and books",
   "المتدرب": "Member",
   "التقييم": "Rating",
   "إغلاق": "Close",
@@ -148,7 +148,7 @@ export const UI_EN: Record<string, string> = {
   "فيديوهات المسار": "Track videos",
   "مسألة مرتبطة": "Linked problem",
   "مسار التنقل": "Breadcrumb",
-  "التحكيم الفوري": "Live judge",
+  "التحكيم الفوري": "Instant judging",
   "مقبول · 4/4 · 56 م.ث": "Accepted · 4/4 · 56 ms",
   // notifications and misc
   "مفيش إشعارات لسه. أول ما يحصل حاجة على المنصة هتظهر هنا فورًا.": "No notifications yet. Anything that happens on the platform shows up here right away.",
@@ -191,7 +191,10 @@ export function localizeNumbers(raw: string): string {
   const text = latinDigits(raw);
   if (!/[0-9]/.test(text)) return text;
   return text
-    .replace(/\s*ص\s*$/, " AM")
-    .replace(/\s*م\s*$/, " PM")
-    .replace(/\u066B/g, ".");
+    .replace(/\s*ص\s*/g, " AM ")
+    .replace(/\s*م\s*(?=[0-9]|$)/g, " PM ")
+    .replace(/\u060C/g, ",")
+    .replace(/\u066B/g, ".")
+    .replace(/\s{2,}/g, " ")
+    .trim();
 }

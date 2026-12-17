@@ -60,7 +60,8 @@ export default function LanguageToggle() {
     const attributeNames = ["placeholder", "title", "aria-label"];
     const elements: SavedAttr[] = [];
     document.body.querySelectorAll("*").forEach((el) => {
-      if (el.closest(SKIP_SELECTOR) || SKIP_TAGS.has(el.tagName)) return;
+      if (el.closest(SKIP_SELECTOR)) return;
+      if (SKIP_TAGS.has(el.tagName) && !["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return;
       for (const name of attributeNames) {
         const value = el.getAttribute(name);
         if (value && ARABIC.test(value)) elements.push({ el, name, value });
@@ -144,7 +145,16 @@ export default function LanguageToggle() {
         const leading = raw.match(/^\s*/)?.[0] ?? "";
         const trailing = raw.match(/\s*$/)?.[0] ?? "";
         texts.current.push({ node, text: raw });
-        node.nodeValue = `${leading}${isolate(localizeNumbers(hit))}${trailing}`;
+        node.nodeValue = `${leading}${localizeNumbers(hit)}${trailing}`;
+        const parent = node.parentElement;
+        if (parent && parent !== document.body && parent.childElementCount <= 2 && !parent.dataset.jcBidi) {
+          // A chip like "Time limit 2000 ms" must read in that order even inside
+          // the Arabic grid: isolate the element's own text direction, not the
+          // page's, so nothing moves.
+          parent.dataset.jcBidi = parent.getAttribute("style") ?? "";
+          parent.style.direction = "ltr";
+          parent.style.unicodeBidi = "isolate";
+        }
       }
       for (const item of elements) {
         const hit = translated.get(item.value.trim());
@@ -161,6 +171,12 @@ export default function LanguageToggle() {
   }, [collect]);
 
   const restore = useCallback(() => {
+    document.querySelectorAll<HTMLElement>("[data-jc-bidi]").forEach((el) => {
+      const previous = el.dataset.jcBidi ?? "";
+      if (previous) el.setAttribute("style", previous);
+      else el.removeAttribute("style");
+      delete el.dataset.jcBidi;
+    });
     for (const item of texts.current) item.node.nodeValue = item.text;
     for (const item of attrs.current) item.el.setAttribute(item.name, item.value);
     texts.current = [];
