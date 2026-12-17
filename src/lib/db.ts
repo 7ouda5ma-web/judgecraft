@@ -263,7 +263,7 @@ function open(): Database.Database {
   db.exec(SCHEMA);
   ensureColumns(db);
   syncContent(db);
-  syncTrackVideos(TRACK_VIDEOS);
+  syncTrackVideos(db, TRACK_VIDEOS);
   return db;
 }
 
@@ -1363,8 +1363,10 @@ export function videosForBox(boxSlug: string): TrackVideoRow[] {
 }
 
 /** Writes the curated list into the table so pages can query it like any other content. */
-export function syncTrackVideos(list: { boxSlug: string; youtubeId: string; title: string; channel: string }[]): void {
-  const db = getDb();
+export function syncTrackVideos(
+  db: Database.Database,
+  list: { boxSlug: string; youtubeId: string; title: string; channel: string }[],
+): void {
   const insert = db.prepare(
     `INSERT INTO track_videos (box_slug, youtube_id, title, channel, position) VALUES (?, ?, ?, ?, ?)
      ON CONFLICT(box_slug, youtube_id) DO UPDATE SET title = excluded.title, channel = excluded.channel, position = excluded.position`,
