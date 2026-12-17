@@ -38,6 +38,20 @@ export const metadata: Metadata = {
     title: "JudgeCraft — منصة سقراط الذكي للبرمجة التنافسية",
     description: "تدرّب على مسائل ICPC بالعربية، مع مصحّح آلي حقيقي ومدرب لا يعطيك الحل.",
     url: SITE_URL,
+    images: [
+      {
+        url: "/og.png",
+        width: 1200,
+        height: 630,
+        alt: "JudgeCraft — منصة تدريب للمسابقات البرمجية",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "JudgeCraft — منصة سقراط الذكي للبرمجة التنافسية",
+    description: "تدرّب على مسائل ICPC بالعربية، مع مصحّح آلي حقيقي ومدرب لا يعطيك الحل.",
+    images: ["/og.png"],
   },
   robots: { index: true, follow: true },
 };
