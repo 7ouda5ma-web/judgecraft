@@ -11,6 +11,29 @@ const VARIANTS = {
 type Mode = "light" | "dark";
 const KEY = "jc_view";
 
+/**
+ * سلّم الدرجات اللي شريط السطوع بيمشي عليه. كل ما تنزّل السطوع تروح ناحية
+ * الدافي (طيني/أحمر ثم ورقي/أصفر) في الوضع الفاتح، وناحية البنفسجي والأزرق
+ * الغامق في الوضع الداكن؛ وكل ما ترفعه ترجع ناحية الافتراضي ثم الأبرد.
+ * عند ١٠٠٪ مفيش تغيير خالص، فالدرجة الافتراضية بتفضل زي ما هي.
+ */
+const LADDERS: Record<Mode, string[]> = {
+  dark: ["midnight-rose", "royal-ice", "ink-teal", "navy-gold", "graphite-amber"],
+  light: ["sand-terracotta", "paper-gold", "white-green", "mint-plum", "mist-blue", "plain-slate"],
+};
+
+/** الدرجة اللي شريط السطوع بيختارها، مع الاحتفاظ بزرار فاتح/داكن بيقلب بين الدرجات. */
+function resolvePalette(mode: Mode, brightness: number, variant: number) {
+  const list = VARIANTS[mode];
+  const fallback = list[variant % list.length];
+  if (brightness === 100) return fallback;
+  const ladder = LADDERS[mode];
+  const clamped = Math.min(130, Math.max(60, brightness));
+  const step = Math.round(((clamped - 60) / 70) * (ladder.length - 1));
+  const id = ladder[(step + variant) % ladder.length];
+  return list.find((entry) => entry.id === id) ?? fallback;
+}
+
 /** Per-visitor appearance: theme mode and brightness, stored in localStorage only. */
 export default function ViewControls() {
   const [mode, setMode] = useState<Mode>("dark");
@@ -36,10 +59,9 @@ export default function ViewControls() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = mode;
-    // The whole app reads these variables, so switching the mode or the palette
-    // here restyles every page, card, input and panel at once.
-    const list = VARIANTS[mode];
-    const chosen = list[variant % list.length];
+    // The whole app reads these variables, so switching the mode, the palette
+    // or the brightness tone here restyles every page, card, input and panel.
+    const chosen = resolvePalette(mode, brightness, variant);
     for (const [key, value] of Object.entries(chosen.vars)) root.style.setProperty(key, value);
     root.style.filter = brightness === 100 ? "" : `brightness(${brightness}%)`;
     try {
@@ -54,11 +76,13 @@ export default function ViewControls() {
     void fetch("/api/theme", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ mode, palette: VARIANTS[mode][variant % VARIANTS[mode].length].id }),
+      body: JSON.stringify({ mode, palette: chosen.id }),
     }).catch(() => {
       /* the choice still holds for this browser */
     });
   }, [mode, brightness, variant]);
+
+  const shown = resolvePalette(mode, brightness, variant);
 
   return (
     <div className="view-controls">
@@ -98,7 +122,7 @@ export default function ViewControls() {
               </button>
             ))}
           </div>
-          <span className="tiny muted">{VARIANTS[mode][variant % VARIANTS[mode].length].name}</span>
+          <span className="tiny muted">{shown.name}</span>
           <label className="tiny muted" htmlFor="jc-brightness">
             السطوع {brightness}%
           </label>
