@@ -569,3 +569,83 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
 @media (min-width: 720px) { .video-grid { grid-template-columns: 1fr 1fr; } }
 .video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); background: #000; }
 .video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* ---------- form controls ----------
+   Every panel form uses these classes; without this block the fields fall back
+   to the browser's white defaults and read as empty boxes on the dark theme. */
+.input,
+select,
+textarea,
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="datetime-local"],
+input[type="file"] {
+  width: 100%;
+  min-height: 38px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--line-rgb) / 0.18);
+  background: rgb(6 11 19 / 0.78);
+  color: rgb(var(--text-rgb));
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+textarea.input, textarea { min-height: 96px; resize: vertical; }
+.input:focus, select:focus, textarea:focus, input:focus-visible {
+  outline: none;
+  border-color: rgb(var(--accent-rgb) / 0.75);
+  box-shadow: 0 0 0 2px rgb(var(--accent-rgb) / 0.16);
+}
+.input::placeholder, textarea::placeholder { color: rgb(var(--muted-rgb) / 0.85); }
+select, select.input {
+  appearance: none;
+  padding-inline-start: 30px;
+  background-image: linear-gradient(45deg, transparent 50%, rgb(var(--muted-rgb)) 50%),
+    linear-gradient(135deg, rgb(var(--muted-rgb)) 50%, transparent 50%);
+  background-position: calc(0% + 14px) calc(50% + 2px), calc(0% + 19px) calc(50% + 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+select option { background: #0a1220; color: #e9eef7; }
+input[type="color"] {
+  padding: 2px;
+  min-height: 34px;
+  width: 44px;
+  background: rgb(6 11 19 / 0.78);
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  accent-color: rgb(var(--accent-rgb));
+  vertical-align: middle;
+}
+input[type="file"]::file-selector-button {
+  margin-inline-end: 10px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.45);
+  background: rgb(var(--accent-rgb) / 0.14);
+  color: rgb(var(--accent-soft-rgb));
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+input[type="datetime-local"] { color-scheme: dark; }
+html[data-theme="light"] .input,
+html[data-theme="light"] select,
+html[data-theme="light"] textarea,
+html[data-theme="light"] input[type="text"],
+html[data-theme="light"] input[type="number"],
+html[data-theme="light"] input[type="email"],
+html[data-theme="light"] input[type="password"],
+html[data-theme="light"] input[type="datetime-local"],
+html[data-theme="light"] input[type="file"] {
+  background: #fff;
+  color: #101a2b;
+  border-color: rgb(16 26 43 / 0.18);
+}
