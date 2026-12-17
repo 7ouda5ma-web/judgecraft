@@ -22,6 +22,7 @@ const csp = (nonce: string) =>
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
     "connect-src 'self'",
     "font-src 'self' data:",
+    "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
     "frame-ancestors 'self'",
     "base-uri 'self'",
     "form-action 'self'",

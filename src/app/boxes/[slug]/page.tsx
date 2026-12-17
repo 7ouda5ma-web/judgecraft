@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getBox, listMaterials } from "@/lib/db";
+import { getBox, listMaterials, videosForBox } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
+import { embedUrl, watchUrl } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,7 @@ export default async function BoxPage({ params }: PageProps) {
   const box = getBox(slug);
   if (!box) notFound();
   const materials = listMaterials(box.id);
+  const videos = videosForBox(box.slug);
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -58,6 +60,36 @@ export default async function BoxPage({ params }: PageProps) {
 
       <section className="card" style={{ padding: 0 }}>
         <div className="problem-table">
+          {videos.length > 0 ? (
+            <section className="card stack" style={{ gap: 12 }}>
+              <div className="row">
+                <h2 className="h3" style={{ margin: 0 }}>فيديوهات المسار</h2>
+                <span className="spacer" />
+                <span className="chip tiny">{videos.length} فيديو</span>
+              </div>
+              <div className="video-grid">
+                {videos.map((video) => (
+                  <div key={video.youtube_id} className="video-card">
+                    <div className="video-frame">
+                      <iframe
+                        src={embedUrl(video.youtube_id)}
+                        title={video.title}
+                        loading="lazy"
+                        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        allowFullScreen
+                      />
+                    </div>
+                    <div className="tiny" style={{ marginTop: 6 }}>{video.title}</div>
+                    <a className="tiny gold" href={watchUrl(video.youtube_id)} target="_blank" rel="noreferrer">
+                      افتح على يوتيوب · {video.channel}
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
+
           {materials.map((material, index) => (
             <div key={material.id} className="problem-row">
               <span className="problem-num">{index + 1}</span>

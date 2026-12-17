@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { getMaterial, getQuizForMaterial, getUpload } from "@/lib/db";
 import QuizRunner from "@/components/QuizRunner";
 import { renderMarkdown } from "@/lib/markdown";
+import { embedUrl, watchUrl, youtubeIdFrom } from "@/lib/videos";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ export default async function MaterialPage({ params }: PageProps) {
   if (!material) notFound();
   const quiz = getQuizForMaterial(material.id);
   const upload = material.upload_id ? getUpload(Number(material.upload_id)) : null;
+  const videoId = material.kind === "video" ? youtubeIdFrom(material.body_md || "") : null;
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -43,6 +45,23 @@ export default async function MaterialPage({ params }: PageProps) {
         <h1 className="h2" style={{ margin: 0 }}>
           {material.title_ar}
         </h1>
+        {videoId ? (
+          <div className="stack" style={{ gap: 8 }}>
+            <div className="video-frame">
+              <iframe
+                src={embedUrl(videoId)}
+                title={material.title_ar}
+                loading="lazy"
+                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+                referrerPolicy="strict-origin-when-cross-origin"
+                allowFullScreen
+              />
+            </div>
+            <a className="btn btn-sm btn-ghost" href={watchUrl(videoId)} target="_blank" rel="noreferrer">
+              افتح الفيديو على يوتيوب
+            </a>
+          </div>
+        ) : null}
         <div dangerouslySetInnerHTML={{ __html: renderMarkdown(material.body_md || (getQuizForMaterial(material.id) ? "" : "لا يوجد محتوى محفوظ لهذه المادة بعد.")) }} />
         {upload ? (
           <div className="row" style={{ gap: 10 }}>

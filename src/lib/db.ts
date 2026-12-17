@@ -1,4 +1,5 @@
 import Database from "better-sqlite3";
+import { TRACK_VIDEOS } from "./videos";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { PROBLEMS } from "./content/problems";
@@ -190,6 +191,15 @@ CREATE TABLE IF NOT EXISTS uploads (
   uploaded_by TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS track_videos (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  box_slug TEXT NOT NULL,
+  youtube_id TEXT NOT NULL,
+  title TEXT NOT NULL DEFAULT '',
+  channel TEXT NOT NULL DEFAULT '',
+  position INTEGER NOT NULL DEFAULT 0,
+  UNIQUE(box_slug, youtube_id)
+);
 CREATE TABLE IF NOT EXISTS mistakes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   submission_id TEXT NOT NULL DEFAULT '',
@@ -253,6 +263,7 @@ function open(): Database.Database {
   db.exec(SCHEMA);
   ensureColumns(db);
   syncContent(db);
+  syncTrackVideos(TRACK_VIDEOS);
   return db;
 }
 
@@ -1334,4 +1345,32 @@ export function curriculumStats() {
     boxes: (db.prepare("SELECT COUNT(*) AS n FROM boxes").get() as { n: number }).n,
     materials: (db.prepare("SELECT COUNT(*) AS n FROM materials").get() as { n: number }).n,
   };
+}
+
+export interface TrackVideoRow {
+  box_slug: string;
+  youtube_id: string;
+  title: string;
+  channel: string;
+  position: number;
+}
+
+/** The curated lessons for one track, in the order they were written down. */
+export function videosForBox(boxSlug: string): TrackVideoRow[] {
+  return getDb()
+    .prepare("SELECT box_slug, youtube_id, title, channel, position FROM track_videos WHERE box_slug = ? ORDER BY position ASC, id ASC")
+    .all(boxSlug) as TrackVideoRow[];
+}
+
+/** Writes the curated list into the table so pages can query it like any other content. */
+export function syncTrackVideos(list: { boxSlug: string; youtubeId: string; title: string; channel: string }[]): void {
+  const db = getDb();
+  const insert = db.prepare(
+    `INSERT INTO track_videos (box_slug, youtube_id, title, channel, position) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(box_slug, youtube_id) DO UPDATE SET title = excluded.title, channel = excluded.channel, position = excluded.position`,
+  );
+  const run = db.transaction(() => {
+    list.forEach((video, index) => insert.run(video.boxSlug, video.youtubeId, video.title, video.channel, index));
+  });
+  run();
 }
