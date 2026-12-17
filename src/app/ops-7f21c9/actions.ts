@@ -236,7 +236,7 @@ export async function saveSettings(form: FormData) {
     ["announcement", text(form, "announcement")],
     ["announcement_url", text(form, "announcement_url")],
     ["registration_open", form.get("registration_open") ? "1" : "0"],
-    ["socrates_limit", String(Math.min(60, Math.max(1, Number(text(form, "socrates_limit")) || 12)))],
+    ["socrates_limit", String(Math.min(500, Math.max(1, Number(text(form, "socrates_limit")) || 12)))],
   ];
   const statement = db.prepare(
     "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",

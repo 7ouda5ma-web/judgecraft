@@ -25,6 +25,7 @@ export default function InteractiveLaptop() {
   const [engaged, setEngaged] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [motion, setMotion] = useState(true);
   const boxRef = useRef<HTMLDivElement | null>(null);
   const drag = useRef<{ id: number; startX: number; startY: number; baseX: number; baseY: number; moved: boolean } | null>(null);
   const pointers = useRef(new Map<number, { x: number; y: number }>());
@@ -135,7 +136,7 @@ export default function InteractiveLaptop() {
   };
 
   const onMouseMove = (event: React.MouseEvent<HTMLDivElement>) => {
-    if (reduced || drag.current) return;
+    if (reduced || !motion || drag.current) return;
     const box = boxRef.current?.getBoundingClientRect();
     if (!box) return;
     const dx = (event.clientX - (box.left + box.width / 2)) / (box.width / 2);
@@ -150,9 +151,11 @@ export default function InteractiveLaptop() {
   };
 
   const scaleLabel = `${Math.round(pose.scale * 100)}%`;
+  const zoomBy = (step: number) =>
+    setPose((current) => ({ ...current, scale: clamp(current.scale + step, MIN_SCALE, MAX_SCALE) }));
 
   return (
-    <div className="laptop-stage">
+    <div className={`laptop-stage${motion && !reduced ? "" : " is-paused"}`}>
       <div
         ref={boxRef}
         className={`laptop-interactive${dragging ? " is-dragging" : ""}${reduced ? " is-still" : ""}`}
@@ -181,11 +184,31 @@ export default function InteractiveLaptop() {
           draggable={false}
         />
       </div>
-      <p className="laptop-hint" aria-live="polite">
-        اسحب اللابتوب · اضغط عليه وكبّر بعجلة الماوس أو بإصبعين · دبل كليك أو Esc يرجّعه
-        <span className="laptop-zoom" dir="ltr">
+      <div className="laptop-controls">
+        <button
+          type="button"
+          className="btn btn-sm btn-ghost"
+          onClick={() => setMotion((value) => !value)}
+          aria-pressed={motion}
+          title={motion ? "وقف الحركة" : "شغّل الحركة"}
+        >
+          {motion ? "⏸ الحركة" : "▶ الحركة"}
+        </button>
+        <button type="button" className="btn btn-sm btn-ghost" onClick={reset} title="إرجاع للحالة الأصلية">
+          ↺ إرجاع
+        </button>
+        <button type="button" className="btn btn-sm" onClick={() => zoomBy(-0.1)} aria-label="تصغير">
+          −
+        </button>
+        <span className="laptop-zoom" dir="ltr" aria-live="polite">
           {scaleLabel}
         </span>
+        <button type="button" className="btn btn-sm" onClick={() => zoomBy(0.1)} aria-label="تكبير">
+          +
+        </button>
+      </div>
+      <p className="laptop-hint">
+        اسحب اللابتوب · اضغط عليه وكبّر بعجلة الماوس أو بإصبعين · دبل كليك أو Esc يرجّعه
       </p>
     </div>
   );

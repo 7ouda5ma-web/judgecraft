@@ -43,7 +43,7 @@ export default async function AdminSettings() {
               name="socrates_limit"
               type="number"
               min={1}
-              max={60}
+              max={500}
               defaultValue={settings.socrates_limit ?? "12"}
               dir="ltr"
             />

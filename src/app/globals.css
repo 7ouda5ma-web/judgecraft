@@ -772,3 +772,70 @@ a:hover { opacity: 0.92; }
   .has-spot::before { display: none; }
   .info-pop { animation: none; }
 }
+
+/* ---------- continuous, quiet motion (home) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .poster-word {
+    position: relative;
+    animation: word-sway 11s ease-in-out infinite;
+    will-change: transform;
+  }
+  .poster-word::after {
+    content: "";
+    position: absolute;
+    inset: -6% -10%;
+    background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.22) 50%, transparent 62%);
+    background-size: 220% 100%;
+    animation: word-shine 7s linear infinite;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .glyph { animation: glyph-drift 26s ease-in-out infinite; }
+  .glyph-2 { animation-duration: 32s; animation-delay: -4s; }
+  .glyph-3 { animation-duration: 29s; animation-delay: -9s; }
+  .glyph-4 { animation-duration: 35s; animation-delay: -14s; }
+  .glyph-5 { animation-duration: 24s; animation-delay: -6s; }
+  .glyph-6 { animation-duration: 31s; animation-delay: -2s; }
+  .icon-btn svg { animation: icon-spin 14s linear infinite; }
+  .book { animation: book-float 9s ease-in-out infinite; }
+  .book:nth-child(2) { animation-duration: 10.5s; animation-delay: -1.4s; }
+  .book:nth-child(3) { animation-duration: 8.6s; animation-delay: -3.1s; }
+  .book:nth-child(4) { animation-duration: 11.4s; animation-delay: -2.2s; }
+  .book:nth-child(5) { animation-duration: 9.8s; animation-delay: -5s; }
+  .book:hover, .book:focus-within, .book:active { animation-play-state: paused; }
+  .book.has-spot {
+    transform: perspective(700px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
+    transition: transform 140ms ease-out;
+  }
+}
+@keyframes word-sway {
+  0%, 100% { transform: rotate(-0.8deg) translateY(0); }
+  50% { transform: rotate(0.8deg) translateY(-3px); }
+}
+@keyframes word-shine {
+  0% { background-position: 180% 0; }
+  100% { background-position: -80% 0; }
+}
+@keyframes glyph-drift {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  33% { translate: 6px -8px; rotate: 2deg; }
+  66% { translate: -5px 6px; rotate: -2deg; }
+}
+@keyframes icon-spin { to { rotate: 360deg; } }
+@keyframes book-float {
+  0%, 100% { translate: 0 0; rotate: -0.4deg; }
+  50% { translate: 0 -6px; rotate: 0.5deg; }
+}
+
+/* the laptop's own motion switch */
+.laptop-stage.is-paused { animation-play-state: paused; }
+.laptop-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.laptop-controls .btn { min-width: 38px; }
+.laptop-controls .laptop-zoom { padding: 4px 9px; font-size: 12px; }

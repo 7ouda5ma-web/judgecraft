@@ -37,6 +37,8 @@ export default function CardInteractions() {
         const box = target.getBoundingClientRect();
         target.style.setProperty("--mx", `${(((event.clientX - box.left) / box.width) * 100).toFixed(1)}%`);
         target.style.setProperty("--my", `${(((event.clientY - box.top) / box.height) * 100).toFixed(1)}%`);
+        target.style.setProperty("--tilt-x", `${(((event.clientY - box.top) / box.height - 0.5) * -7).toFixed(2)}deg`);
+        target.style.setProperty("--tilt-y", `${(((event.clientX - box.left) / box.width - 0.5) * 9).toFixed(2)}deg`);
         target.classList.add("has-spot");
       });
     };
