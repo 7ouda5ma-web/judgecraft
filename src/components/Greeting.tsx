@@ -7,19 +7,13 @@ const LAST_KEY = "jc_welcome_last";
 // so the welcome shows on every load and refresh, and never on a soft nav.
 let shownThisLoad = false;
 
-const STUDENT_MORNING = [
-  (name: string) => `صباح الخير يا ${name}`,
-  (name: string) => `صباح الفل يا ${name}، يلا نبدأ`,
-];
+const STUDENT_MORNING = [(name: string) => `صباح الخير يا ${name}`];
 const STUDENT_DAY = [
   (name: string) => `أهلاً بيك يا ${name}`,
   (name: string) => `يلا نبدأ يا ${name}`,
   (name: string) => `نوّرت يا ${name}، جاهز لمسألة؟`,
 ];
-const STUDENT_NIGHT = [
-  (name: string) => `مساء الخير يا ${name}`,
-  (name: string) => `مساء الفل يا ${name}، جاهز لمسألة؟`,
-];
+const STUDENT_NIGHT = [(name: string) => `مساء الخير يا ${name}`];
 
 const GUEST_MORNING = ["صباح الخير، أهلاً بيك في JudgeCraft", "صباح الفل، ابدأ من المسائل"];
 const GUEST_DAY = ["أهلاً بيك في JudgeCraft", "ابدأ التدريب من أول مسألة"];
