@@ -1104,8 +1104,8 @@ a:hover { opacity: 0.92; }
 .preview-turn-frame {
   transform-style: preserve-3d;
   transform-origin: 50% 50%;
-  /* One turn every six seconds, in the last 1.8s of the window, so it is
-     always visible within a few seconds of looking. */
+  /* A full 360-degree revolution every six seconds, in the last 2.6s of the
+     window, so the frame comes back to face front every time. */
   animation: previewFrameTurn 6s ease-in-out infinite;
   will-change: transform;
 }
@@ -1131,11 +1131,8 @@ a:hover { opacity: 0.92; }
 .preview-clip img.is-on { opacity: 1; }
 @keyframes previewFrameTurn {
   0%   { transform: rotateY(0deg); }
-  62%  { transform: rotateY(0deg); }
-  74%  { transform: rotateY(-26deg); }
-  80%  { transform: rotateY(-38deg); }
-  86%  { transform: rotateY(-38deg); }
-  100% { transform: rotateY(0deg); }
+  56%  { transform: rotateY(0deg); }
+  100% { transform: rotateY(-360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .preview-turn-frame { animation: none; transform: none; }
