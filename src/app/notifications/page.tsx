@@ -77,7 +77,11 @@ export default async function NotificationsPage() {
                 <div className="row" style={{ justifyContent: "space-between", gap: 10 }}>
                   <span className="notif-title">{release.title_ar}</span>
                   <span className="tiny muted">
-                    {new Date(release.created_at * 1000).toLocaleDateString("ar-EG", { day: "numeric", month: "long" })}
+                    {new Date(release.created_at * 1000).toLocaleDateString("ar-EG", {
+                      day: "numeric",
+                      month: "long",
+                      timeZone: "Africa/Cairo",
+                    })}
                   </span>
                 </div>
                 {release.body_ar ? (
