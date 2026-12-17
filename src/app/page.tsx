@@ -239,49 +239,6 @@ export default async function HomePage() {
         </article>
       </section>
 
-      <section className="stack" style={{ gap: 12 }}>
-        <div className="section-head">
-          <h2 className="h2">مسائل للبدء الآن</h2>
-          <span className="spacer" />
-          <Link href="/problems" className="btn btn-sm btn-ghost">
-            كل المسائل
-          </Link>
-        </div>
-        <div className="card" style={{ padding: 0 }}>
-          <div className="problem-table">
-            {featured.map((problem) => (
-              <div key={problem.slug} className="problem-row">
-                <span className="problem-num">#{problem.position + 1}</span>
-                <div>
-                  <Link href={`/problems/${problem.slug}`} className="problem-title">
-                    {problem.title_ar}
-                  </Link>
-                  <div className="problem-topics">
-                    {problem.topics.slice(0, 3).map((topic) => (
-                      <span key={topic} className="chip tiny">
-                        {topic}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                <span className={`chip chip-${problem.difficulty}`}>{DIFFICULTY_LABEL[problem.difficulty]}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="stack" style={{ gap: 10 }}>
-        <h2 className="h2">الموضوعات</h2>
-        <div className="filter-group">
-          {topics.map((topic) => (
-            <Link key={topic.topic} href={`/problems?topic=${encodeURIComponent(topic.topic)}`} className="filter-chip">
-              {topic.topic} · {topic.count}
-            </Link>
-          ))}
-        </div>
-      </section>
-
       <p className="poster-footer">
         BATU ICPC Community
         <span className="dot-sep" />
