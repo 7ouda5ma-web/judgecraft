@@ -923,3 +923,32 @@ a:hover { opacity: 0.92; }
   .logout-backdrop, .logout-dialog { animation: none; }
 }
 
+
+/* ---------- notifications ---------- */
+.bell-btn { position: relative; }
+.bell-count {
+  position: absolute;
+  top: -4px;
+  inset-inline-end: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: rgb(var(--accent-rgb));
+  color: #10151f;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+}
+.notif-row {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgb(var(--surface-rgb) / 0.7);
+  border: 1px solid rgb(var(--accent-rgb) / 0.16);
+}
+.notif-row.is-new {
+  border-color: rgb(var(--accent-rgb) / 0.55);
+  background: rgb(var(--accent-rgb) / 0.08);
+}
+.notif-title { font-weight: 700; font-size: 14px; }

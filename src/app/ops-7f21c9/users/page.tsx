@@ -4,7 +4,7 @@ import { currentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
 import AdminNav from "../AdminNav";
-import { addUser, deleteUser, saveUserRole, setUserActive, setUserPassword } from "../actions";
+import { addUser, approveUser, deleteUser, rejectUser, resendPassword, saveUserRole, setUserActive, setUserPassword } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "المستخدمون — لوحة التحكم", robots: { index: false, follow: false } };
@@ -17,6 +17,7 @@ interface Row {
   rating: number;
   created_at: number;
   active: number;
+  status: string;
   attempts: number;
 }
 
@@ -43,7 +44,7 @@ export default async function AdminUsers({
   const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
   const rows = getDb()
     .prepare(
-      `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at, COALESCE(u.active, 1) AS active,
+      `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at, COALESCE(u.active, 1) AS active, COALESCE(u.status, 'active') AS status,
         (SELECT COUNT(*) FROM submissions s WHERE s.guest_id = u.guest_id) AS attempts,
         u.guest_id, u.last_ip, u.ua, u.first_seen, u.last_seen, u.visits
        FROM users u ${where} ORDER BY u.id ASC LIMIT 400`,
@@ -125,6 +126,8 @@ export default async function AdminUsers({
                   <span className="tiny muted" dir="ltr">{row.email}</span>
                   <span className="chip tiny">{row.role === "owner" ? "أدمن" : "طالب"}</span>
                   <span className={`chip tiny${row.active ? " chip-gold" : ""}`}>{row.active ? "نشط" : "معطّل"}</span>
+                  {row.status === "pending" ? <span className="chip tiny chip-gold">بانتظار الموافقة</span> : null}
+                  {row.status === "rejected" ? <span className="chip tiny">مرفوض</span> : null}
                   <span className="spacer" />
                   <span className="tiny muted">تقييم {row.rating} · {row.attempts} محاولة · {new Date(row.created_at * 1000).toLocaleDateString("ar-EG")}</span>
                 </div>
@@ -133,6 +136,24 @@ export default async function AdminUsers({
                   <p className="tiny muted" style={{ margin: 0 }}>ده حسابك: الدور والتعطيل والحذف متاحين لباقي الحسابات فقط.</p>
                 ) : (
                   <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                    {row.status === "pending" ? (
+                      <>
+                        <form action={approveUser}>
+                          <input type="hidden" name="id" value={row.id} />
+                          <button type="submit" className="btn btn-sm btn-gold">وافق وابعت الباسورد</button>
+                        </form>
+                        <form action={rejectUser}>
+                          <input type="hidden" name="id" value={row.id} />
+                          <ConfirmSubmit message={`تأكيد رفض طلب ${row.email}؟ هيوصله إيميل بالرفض.`}>ارفض الطلب</ConfirmSubmit>
+                        </form>
+                      </>
+                    ) : null}
+                    {row.status === "active" ? (
+                      <form action={resendPassword}>
+                        <input type="hidden" name="id" value={row.id} />
+                        <button type="submit" className="btn btn-sm btn-ghost">ابعتله باسورده</button>
+                      </form>
+                    ) : null}
                     <form action={saveUserRole}>
                       <input type="hidden" name="id" value={row.id} />
                       <input type="hidden" name="role" value={row.role === "owner" ? "student" : "owner"} />

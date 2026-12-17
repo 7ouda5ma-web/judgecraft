@@ -4,6 +4,7 @@ import { createSession, sessionCookieOptions, SESSION_COOKIE, verifyPassword } f
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { readGuestId } from "@/lib/identity";
 import { adoptGuest } from "@/lib/visitors";
+import { notifyOwner } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ interface Row {
   password_hash: string;
   role: string;
   active: number;
+  status: string;
+  display_name: string;
 }
 
 export async function POST(request: Request) {
@@ -34,14 +37,29 @@ export async function POST(request: Request) {
     );
   }
 
-  const row = getDb().prepare("SELECT id, password_hash, role, active FROM users WHERE email = ?").get(email) as Row | undefined;
+  const row = getDb().prepare("SELECT id, password_hash, role, active, COALESCE(status, 'active') AS status, display_name FROM users WHERE email = ?").get(email) as Row | undefined;
   if (!row || !verifyPassword(password, row.password_hash)) {
     return NextResponse.json({ error: "البريد أو كلمة المرور غير صحيحة." }, { status: 401 });
+  }
+  if (row.status === "pending") {
+    return NextResponse.json(
+      { error: "حسابك مستني موافقة الإدارة. هنبعتلك الباسورد على إيميلك أول ما يتم الموافقة.", code: "pending" },
+      { status: 403 },
+    );
+  }
+  if (row.status === "rejected") {
+    return NextResponse.json({ error: "طلب حسابك اترفض. كلّم مسؤول المنصة لو في حاجة.", code: "rejected" }, { status: 403 });
   }
   if (row.active === 0) {
     return NextResponse.json({ error: "هذا الحساب معطّل. تواصل مع مسؤول المنصة." }, { status: 403 });
   }
 
+  notifyOwner(
+    "login",
+    `${row.display_name || email} دخل`,
+    `${email} سجّل دخول دلوقتي.`,
+    "/ops-7f21c9/users",
+  );
   adoptGuest(row.id, readGuestId(request.headers.get("cookie")));
   const { token } = createSession(row.id);
   const response = NextResponse.json({ ok: true, role: row.role });

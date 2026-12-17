@@ -1,11 +1,13 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { sendMail } from "@/lib/mail";
+import { sendMail, welcomeEmail } from "@/lib/mail";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { audit, getDb, saveUpload } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
+import { revealPassword, setStatus } from "@/lib/credentials";
+import { notifyOwner, notifyUser } from "@/lib/notifications";
 
 /** Only the configured primary owner may act on other owner accounts. */
 async function requirePrimaryOwner() {
@@ -479,4 +481,72 @@ export async function reorderMaterials(form: FormData) {
   log(owner.email, "materials.reorder", ids.join(","), "");
   revalidatePath("/boxes");
   revalidatePath("/ops-7f21c9/materials");
+}
+
+
+/* --------------------------- account approvals --------------------------- */
+
+/**
+ * Approving a request turns the account on and mails the member the password it
+ * was created with (never a fresh one, so a second approval cannot lock them
+ * out of a password they already saved).
+ */
+export async function approveUser(form: FormData) {
+  const owner = await requireOwner();
+  const id = Number(text(form, "id"));
+  if (!id) return;
+  const db = getDb();
+  const row = db.prepare("SELECT email, display_name FROM users WHERE id = ?").get(id) as
+    | { email: string; display_name: string }
+    | undefined;
+  if (!row) return;
+  setStatus(id, "active");
+  db.prepare("UPDATE users SET active = 1 WHERE id = ?").run(id);
+  const password = revealPassword(id);
+  if (password) {
+    const mail = welcomeEmail({ email: row.email, password });
+    await sendMail({ to: row.email, subject: mail.subject, html: mail.html, text: mail.text });
+  }
+  notifyUser(id, "approve", "تمت الموافقة على حسابك", "الباسورد اتبعت على إيميلك، تقدر تدخل دلوقتي.", "/ops-7f21c9/signin");
+  log(owner.email, "user.approve", row.email);
+  refreshAll();
+  revalidatePath("/ops-7f21c9/users");
+}
+
+/** A rejected request is told so, and gets no password. */
+export async function rejectUser(form: FormData) {
+  const owner = await requireOwner();
+  const id = Number(text(form, "id"));
+  if (!id) return;
+  const db = getDb();
+  const row = db.prepare("SELECT email FROM users WHERE id = ?").get(id) as { email: string } | undefined;
+  if (!row) return;
+  setStatus(id, "rejected");
+  db.prepare("UPDATE users SET active = 0 WHERE id = ?").run(id);
+  await sendMail({
+    to: row.email,
+    subject: "طلب حسابك على JudgeCraft",
+    text: "طلب إنشاء حسابك على JudgeCraft اترفض. لو في حاجة، كلّم مسؤول المنصة.",
+    html: "<p style=\"font-family:system-ui,sans-serif\">طلب إنشاء حسابك على JudgeCraft اترفض. لو في حاجة، كلّم مسؤول المنصة.</p>",
+  });
+  notifyUser(id, "reject", "طلب حسابك اترفض", "كلّم مسؤول المنصة لو في حاجة.");
+  log(owner.email, "user.reject", row.email);
+  refreshAll();
+  revalidatePath("/ops-7f21c9/users");
+}
+
+/** Sends the member the same password again, never a new one. */
+export async function resendPassword(form: FormData) {
+  const owner = await requireOwner();
+  const id = Number(text(form, "id"));
+  if (!id) return;
+  const row = getDb().prepare("SELECT email FROM users WHERE id = ?").get(id) as { email: string } | undefined;
+  if (!row) return;
+  const password = revealPassword(id);
+  if (password) {
+    const mail = welcomeEmail({ email: row.email, password });
+    await sendMail({ to: row.email, subject: "باسوردك على JudgeCraft", html: mail.html, text: mail.text });
+  }
+  log(owner.email, "user.resend_password", row.email);
+  revalidatePath("/ops-7f21c9/users");
 }

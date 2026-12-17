@@ -6,6 +6,8 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
 import { deliveryStatus, sendMail, welcomeEmail } from "@/lib/mail";
 import { readGuestId } from "@/lib/identity";
+import { saveEncryptedPassword } from "@/lib/credentials";
+import { notifyOwner } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
     );
   }
 
-  let body: { email?: string };
+  let body: { email?: string; name?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -71,29 +73,29 @@ export async function POST(request: Request) {
   }
 
   const password = generatePassword();
+  const displayName = (body.name ?? "").trim().slice(0, 60) || email.split("@")[0].slice(0, 40);
   const info = db
-    .prepare("INSERT INTO users (email, password_hash, display_name, role, created_at) VALUES (?, ?, ?, ?, ?)")
-    .run(email, hashPassword(password), email.split("@")[0].slice(0, 40), "student", Math.floor(Date.now() / 1000));
+    .prepare(
+      "INSERT INTO users (email, password_hash, display_name, role, created_at, status) VALUES (?, ?, ?, ?, ?, ?)",
+    )
+    .run(email, hashPassword(password), displayName, "student", Math.floor(Date.now() / 1000), "pending");
 
   const newId = Number(info.lastInsertRowid);
-  adoptGuest(newId, readGuestId(request.headers.get("cookie")));
-  const { token } = createSession(newId);
-  // The password goes to the student's inbox; only if the mail cannot be sent
-  // does it fall back to the screen, clearly marked as a fallback.
-  const mail = welcomeEmail({ email, password });
-  const sent = await sendMail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
-  // Resend accepting the message is not the same as it being delivered: a bounce
-  // must never be reported to the student as "sent".
-  const state = sent.ok && sent.id ? await deliveryStatus(sent.id) : sent.error ?? "failed";
-  const delivered = sent.ok && !["bounced", "failed", "complained"].includes(state);
-  const response = NextResponse.json({
+  // The password is generated once and kept encrypted so the same one can be sent
+  // again later; nothing goes out to the member before the owner approves.
+  saveEncryptedPassword(newId, password);
+  notifyOwner(
+    "signup",
+    `${displayName} طلب يدخل`,
+    `${email} سجّل حساب جديد ومستني موافقتك.`,
+    "/ops-7f21c9/users?status=pending",
+  );
+  // Nothing is handed over before the owner approves: no session, no password
+  // mail. The member is told the request is in, and that is all.
+  return NextResponse.json({
     ok: true,
+    pending: true,
     email,
-    role: "student",
-    emailSent: delivered,
-    mailStatus: state,
-    ...(delivered ? {} : { password, emailError: sent.ok ? `mail_${state}` : sent.error ?? "send_failed" }),
+    message: "طلبك وصل. هنبعتلك الباسورد على إيميلك أول ما يتم الموافقة عليه.",
   });
-  response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
-  return response;
 }

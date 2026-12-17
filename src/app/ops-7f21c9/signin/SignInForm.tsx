@@ -6,6 +6,7 @@ type Mode = "login" | "signup";
 
 export default function SignInForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const [mode, setMode] = useState<Mode>("login");
+  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +21,7 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
     setError(null);
     try {
       const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
-      const payload = mode === "login" ? { email, password } : { email };
+      const payload = mode === "login" ? { email, password } : { email, name };
       const response = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -33,14 +34,25 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
         password?: string;
         email?: string;
         emailSent?: boolean;
+        pending?: boolean;
+        message?: string;
       };
       if (!response.ok || !data.ok) {
         // Both "already registered" and "this is the owner's address" belong in the login tab.
         if (data.code === "exists" || data.code === "owner") setMode("login");
+        if (data.code === "pending") setNotice(data.error ?? null);
         setError(data.error ?? "تعذّر إكمال الطلب.");
         return;
       }
       if (mode === "signup") {
+        // A new account waits for approval: no password leaves the platform
+        // until the owner says yes, so the form only confirms the request.
+        if (data.pending) {
+          setMode("login");
+          setNotice(data.message ?? "طلبك وصل، مستني الموافقة.");
+          setPassword("");
+          return;
+        }
         if (data.emailSent) {
           setMode("login");
           setNotice("بعتنالك الباسورد على إيميلك. خده كوبي من الرسالة وحطه هنا.");
@@ -136,8 +148,19 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
       <p className="tiny muted" style={{ margin: 0, textAlign: "center" }}>
         {mode === "login"
           ? "ادخل بإيميلك وكلمة السر."
-          : "اكتب إيميلك بس، وإحنا نعمل الحساب ونطلعلك كلمة سر قوية."}
+          : "اكتب اسمك وإيميلك، وهنبعتلك الباسورد على الإيميل بعد الموافقة."}
       </p>
+      {mode === "signup" ? (
+        <input
+          className="search-input"
+          type="text"
+          placeholder="الاسم"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          autoComplete="name"
+          required
+        />
+      ) : null}
       <input
         className="search-input"
         type="email"
