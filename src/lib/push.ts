@@ -1,5 +1,17 @@
-import webpush from "web-push";
+import { createRequire } from "node:module";
 import { getDb } from "./db";
+
+// web-push ships CommonJS; a plain default import breaks the Turbopack build, so
+// it is required at runtime and typed through the package's own types.
+const requireCjs = createRequire(import.meta.url);
+type WebPush = typeof import("web-push");
+let webpush: WebPush | null = null;
+try {
+  const loaded = requireCjs("web-push") as WebPush & { default?: WebPush };
+  webpush = (loaded.default ?? loaded) as WebPush;
+} catch {
+  webpush = null;
+}
 
 /**
  * Web Push. The VAPID keys live in the environment (VAPID_PUBLIC_KEY,
@@ -26,7 +38,7 @@ function ensure() {
   const publicKey = (process.env.VAPID_PUBLIC_KEY || "").trim();
   const privateKey = (process.env.VAPID_PRIVATE_KEY || "").trim();
   const subject = (process.env.VAPID_SUBJECT || "mailto:no-reply@thejudgecraft.xyz").trim();
-  if (publicKey && privateKey) {
+  if (publicKey && privateKey && webpush) {
     try {
       webpush.setVapidDetails(subject, publicKey, privateKey);
       configured = true;
@@ -75,7 +87,7 @@ interface Payload {
 
 async function sendTo(userIds: number[], payload: Payload): Promise<void> {
   ensure();
-  if (!configured || userIds.length === 0) return;
+  if (!configured || !webpush || userIds.length === 0) return;
   const db = getDb();
   const rows = db
     .prepare(
