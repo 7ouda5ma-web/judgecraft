@@ -4,6 +4,7 @@ import path from "node:path";
 import { PROBLEMS } from "./content/problems";
 import generatedTests from "./content/tests.generated.json";
 import legacyBank from "./content/legacy-bank.json";
+import legacyCurriculum from "./content/legacy-curriculum.json";
 
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -76,6 +77,26 @@ CREATE TABLE IF NOT EXISTS submissions (
   finished_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_submissions_guest ON submissions(guest_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS boxes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  title_ar TEXT NOT NULL,
+  subtitle_ar TEXT NOT NULL DEFAULT '',
+  description_ar TEXT NOT NULL DEFAULT '',
+  color TEXT NOT NULL DEFAULT '',
+  icon TEXT NOT NULL DEFAULT '',
+  position INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS materials (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  box_id INTEGER NOT NULL REFERENCES boxes(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL,
+  title_ar TEXT NOT NULL,
+  body_md TEXT NOT NULL DEFAULT '',
+  problem_slug TEXT,
+  position INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS idx_materials_box ON materials(box_id, position);
 CREATE TABLE IF NOT EXISTS coach_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   submission_id TEXT,
@@ -209,7 +230,39 @@ function seedIfEmpty(db: Database.Database) {
       });
     });
   });
+  seedCurriculum(db);
   seedAll();
+}
+
+interface LegacyBox {
+  slug: string;
+  titleAr: string;
+  subtitleAr: string;
+  descriptionAr: string;
+  color: string;
+  icon: string;
+  materials: { kind: string; titleAr: string; position: number; problemSlug: string | null; bodyMd: string }[];
+}
+
+function seedCurriculum(db: Database.Database) {
+  const existing = db.prepare("SELECT COUNT(*) AS n FROM boxes").get() as { n: number };
+  if (existing.n > 0) return;
+  const insertBox = db.prepare(
+    "INSERT INTO boxes (slug, title_ar, subtitle_ar, description_ar, color, icon, position) VALUES (?, ?, ?, ?, ?, ?, ?)",
+  );
+  const insertMaterial = db.prepare(
+    "INSERT INTO materials (box_id, kind, title_ar, body_md, problem_slug, position) VALUES (?, ?, ?, ?, ?, ?)",
+  );
+  const run = db.transaction(() => {
+    (legacyCurriculum as LegacyBox[]).forEach((box, index) => {
+      const info = insertBox.run(box.slug, box.titleAr, box.subtitleAr, box.descriptionAr, box.color, box.icon, index);
+      const boxId = Number(info.lastInsertRowid);
+      box.materials.forEach((material, position) => {
+        insertMaterial.run(boxId, material.kind, material.titleAr, material.bodyMd, material.problemSlug, position);
+      });
+    });
+  });
+  run();
 }
 
 export function getDb(): Database.Database {
@@ -292,4 +345,69 @@ export function platformStats() {
   const submissions = (db.prepare("SELECT COUNT(*) AS n FROM submissions").get() as { n: number }).n;
   const accepted = (db.prepare("SELECT COUNT(*) AS n FROM submissions WHERE verdict = 'AC'").get() as { n: number }).n;
   return { problems, tests, submissions, accepted };
+}
+
+
+export interface BoxSummary {
+  id: number;
+  slug: string;
+  title_ar: string;
+  subtitle_ar: string;
+  description_ar: string;
+  color: string;
+  icon: string;
+  material_count: number;
+}
+
+export function listBoxes(): BoxSummary[] {
+  return getDb()
+    .prepare(
+      `SELECT b.*, (SELECT COUNT(*) FROM materials m WHERE m.box_id = b.id) AS material_count
+       FROM boxes b ORDER BY b.position ASC`,
+    )
+    .all() as BoxSummary[];
+}
+
+export function getBox(slug: string): BoxSummary | null {
+  const row = getDb()
+    .prepare(
+      `SELECT b.*, (SELECT COUNT(*) FROM materials m WHERE m.box_id = b.id) AS material_count
+       FROM boxes b WHERE b.slug = ?`,
+    )
+    .get(slug) as BoxSummary | undefined;
+  return row ?? null;
+}
+
+export interface MaterialRow {
+  id: number;
+  box_id: number;
+  kind: string;
+  title_ar: string;
+  body_md: string;
+  problem_slug: string | null;
+  position: number;
+}
+
+export function listMaterials(boxId: number): MaterialRow[] {
+  return getDb()
+    .prepare("SELECT * FROM materials WHERE box_id = ? ORDER BY position ASC")
+    .all(boxId) as MaterialRow[];
+}
+
+export function getMaterial(id: number): (MaterialRow & { box_slug: string; box_title: string }) | null {
+  const row = getDb()
+    .prepare(
+      `SELECT m.*, b.slug AS box_slug, b.title_ar AS box_title
+       FROM materials m JOIN boxes b ON b.id = m.box_id WHERE m.id = ?`,
+    )
+    .get(id) as (MaterialRow & { box_slug: string; box_title: string }) | undefined;
+  return row ?? null;
+}
+
+export function curriculumStats() {
+  const db = getDb();
+  return {
+    boxes: (db.prepare("SELECT COUNT(*) AS n FROM boxes").get() as { n: number }).n,
+    materials: (db.prepare("SELECT COUNT(*) AS n FROM materials").get() as { n: number }).n,
+  };
 }

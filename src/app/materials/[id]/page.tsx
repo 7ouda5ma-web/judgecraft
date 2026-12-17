@@ -1,0 +1,54 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getMaterial } from "@/lib/db";
+import { renderMarkdown } from "@/lib/markdown";
+
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ id: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { id } = await params;
+  const material = getMaterial(Number(id));
+  if (!material) return { title: "مادة غير موجودة" };
+  return {
+    title: material.title_ar,
+    description: `${material.title_ar} — ${material.box_title}`,
+    alternates: { canonical: `/materials/${material.id}` },
+  };
+}
+
+export default async function MaterialPage({ params }: PageProps) {
+  const { id } = await params;
+  const material = getMaterial(Number(id));
+  if (!material) notFound();
+
+  return (
+    <div className="stack" style={{ gap: 18 }}>
+      <nav className="row small muted" aria-label="مسار التنقل">
+        <Link href="/">الرئيسية</Link>
+        <span>/</span>
+        <Link href={`/boxes/${material.box_slug}`}>{material.box_title}</Link>
+        <span>/</span>
+        <span className="gold">{material.title_ar}</span>
+      </nav>
+
+      <article className="card statement stack" style={{ gap: 10 }}>
+        <h1 className="h2" style={{ margin: 0 }}>
+          {material.title_ar}
+        </h1>
+        <div dangerouslySetInnerHTML={{ __html: renderMarkdown(material.body_md || "لا يوجد محتوى محفوظ لهذه المادة بعد.") }} />
+        {material.problem_slug ? (
+          <div className="row">
+            <Link href={`/problems/${material.problem_slug}`} className="btn btn-gold btn-sm">
+              اذهب إلى المسألة
+            </Link>
+          </div>
+        ) : null}
+      </article>
+    </div>
+  );
+}

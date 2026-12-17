@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { allTopics, listProblems, platformStats } from "@/lib/db";
+import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -71,6 +71,8 @@ export default function HomePage() {
   const stats = platformStats();
   const topics = allTopics().slice(0, 8);
   const featured = listProblems().slice(0, 6);
+  const boxes = listBoxes();
+  const curriculum = curriculumStats();
 
   return (
     <div className="stack" style={{ gap: 30 }}>
@@ -120,8 +122,8 @@ export default function HomePage() {
           <div className="stat-label">اختبار آلي</div>
         </div>
         <div className="stat">
-          <div className="stat-num">{allTopics().length}</div>
-          <div className="stat-label">موضوعًا للتدريب</div>
+          <div className="stat-num">{curriculum.materials}</div>
+          <div className="stat-label">مادة منهجية</div>
         </div>
         <div className="stat">
           <div className="stat-num">2</div>
@@ -136,16 +138,18 @@ export default function HomePage() {
           <span className="tiny muted">خمس مسارات مرتبة من الأساسيات إلى الرسوم البيانية</span>
         </div>
         <div className="shelf">
-          {BOOKS.map((book, index) => (
-            <article key={book.title} className="book">
+          {boxes.map((book, index) => (
+            <article key={book.slug} className="book">
               <div className="book-cover">
                 <span className="book-num">{index + 1}</span>
               </div>
               <div className="book-body">
                 <span className="book-tag">المادة {index + 1}</span>
-                <span className="book-title">{book.title}</span>
-                <span className="book-sub">{book.sub}</span>
+                <span className="book-title">{book.title_ar}</span>
+                <span className="book-sub">{book.subtitle_ar}</span>
+                <span className="tiny muted">{book.material_count} مادة</span>
               </div>
+              <Link href={`/boxes/${book.slug}`} className="book-link" aria-label={book.title_ar} />
             </article>
           ))}
         </div>

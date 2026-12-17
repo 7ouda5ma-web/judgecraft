@@ -1,0 +1,80 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getBox, listMaterials } from "@/lib/db";
+import { renderMarkdown } from "@/lib/markdown";
+
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const box = getBox(slug);
+  if (!box) return { title: "مادة غير موجودة" };
+  return {
+    title: box.title_ar,
+    description: box.description_ar || box.subtitle_ar,
+    alternates: { canonical: `/boxes/${box.slug}` },
+  };
+}
+
+const KIND_LABEL: Record<string, string> = {
+  lesson: "درس",
+  page: "صفحة",
+  video: "فيديو",
+  problem: "مسألة",
+  file: "ملف",
+};
+
+export default async function BoxPage({ params }: PageProps) {
+  const { slug } = await params;
+  const box = getBox(slug);
+  if (!box) notFound();
+  const materials = listMaterials(box.id);
+
+  return (
+    <div className="stack" style={{ gap: 18 }}>
+      <nav className="row small muted" aria-label="مسار التنقل">
+        <Link href="/">الرئيسية</Link>
+        <span>/</span>
+        <span className="gold">{box.title_ar}</span>
+      </nav>
+
+      <section className="card card-gold stack" style={{ gap: 8 }}>
+        <div className="row">
+          <h1 className="h2" style={{ margin: 0 }}>
+            {box.title_ar}
+          </h1>
+          <span className="chip chip-gold">{materials.length} مادة</span>
+        </div>
+        {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{box.subtitle_ar}</p> : null}
+        {box.description_ar ? (
+          <div className="statement" dangerouslySetInnerHTML={{ __html: renderMarkdown(box.description_ar) }} />
+        ) : null}
+      </section>
+
+      <section className="card" style={{ padding: 0 }}>
+        <div className="problem-table">
+          {materials.map((material, index) => (
+            <div key={material.id} className="problem-row">
+              <span className="problem-num">{index + 1}</span>
+              <div>
+                <Link href={`/materials/${material.id}`} className="problem-title">
+                  {material.title_ar}
+                </Link>
+                <div className="problem-topics">
+                  <span className="chip tiny">{KIND_LABEL[material.kind] ?? material.kind}</span>
+                  {material.problem_slug ? <span className="chip tiny">مسألة مرتبطة</span> : null}
+                </div>
+              </div>
+              <span className="tiny muted">{material.body_md ? "محتوى كامل" : "—"}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
