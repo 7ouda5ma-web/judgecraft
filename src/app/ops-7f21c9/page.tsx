@@ -195,9 +195,6 @@ export default async function AdminDashboard() {
         )}
       </div>
 
-      <p className="tiny muted" style={{ margin: 0 }}>
-        داخل باسم {user.email}
-      </p>
     </div>
   );
 }

@@ -5,14 +5,6 @@ import { useEffect, useState } from "react";
 const SEEN_KEY = "jc_welcome_seen";
 const LAST_KEY = "jc_welcome_last";
 
-const ADMIN_LINES = [
-  "يوه يوه يوه، أهلاً بيك يا أدمن",
-  "نوّرت اللوحة يا أدمن",
-  "أهلاً يا زعيم، الدنيا مستنياك",
-  "جاهز نبني حاجة النهاردة يا أدمن؟",
-  "أهلاً بيك يا أدمن، كل حاجة تحت السيطرة",
-];
-
 const STUDENT_LINES = [
   (name: string) => `أهلاً بيك يا ${name}`,
   (name: string) => `يلا نبدأ يا ${name}`,
@@ -44,7 +36,7 @@ function pickLine(bucket: string, lines: string[]): string {
 
 /**
  * The welcome banner: once per visit, on whatever page the visitor lands on.
- * Admins, signed-in students and guests each get their own set of lines, the
+ * Signed-in users and guests each get their own set of lines, with no role label, the
  * hour is read in the browser (Cairo time) so a cached page never shows the
  * wrong part of the day, and the banner slides away by itself.
  */
@@ -64,9 +56,7 @@ export default function Greeting({ role, name }: { role?: string; name?: string 
       new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Africa/Cairo" }).format(new Date()),
     );
 
-    if (role === "owner") {
-      setText(pickLine("admin", ADMIN_LINES));
-    } else if (role) {
+    if (role) {
       const label = name?.trim() || "بطل";
       setText(pickLine("student", STUDENT_LINES.map((line) => line(label))));
     } else if (hour >= 4 && hour < 12) {
