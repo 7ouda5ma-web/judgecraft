@@ -964,8 +964,8 @@ a:hover { opacity: 0.92; }
    assistant dock and clear of it on a narrow phone. */
 .lang-btn {
   position: fixed;
-  inset-inline: 0;
-  margin-inline: auto;
+  left: 50%;
+  transform: translateX(-50%);
   bottom: 18px;
   z-index: 75;
   width: auto;
