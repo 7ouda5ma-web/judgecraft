@@ -12,14 +12,12 @@ interface MenuState {
  * Problem statement with a translate control.
  *
  * The statement arrives as rendered HTML from the server. Selecting part of it
- * offers copy and translate on the selection; the toolbar button translates the
- * whole statement into the other language and can switch back to the original.
+ * offers copy and "ask the assistant". The whole page is translated in place by
+ * the floating language button, so nothing here shows a second copy of the text.
  */
 export default function StatementText({ html, lang }: { html: string; lang: "ar" | "en" }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [menu, setMenu] = useState<MenuState | null>(null);
-  const [translated, setTranslated] = useState<{ text: string; engine: string } | null>(null);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
@@ -55,34 +53,6 @@ export default function StatementText({ html, lang }: { html: string; lang: "ar"
     };
   }, []);
 
-  async function ask(text: string) {
-    setBusy(true);
-    setError("");
-    try {
-      const response = await fetch("/api/translate", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ text, target }),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = (await response.json()) as { text: string; engine: string };
-      setTranslated(data);
-    } catch {
-      setError("الترجمة مش متاحة دلوقتي. جرّب تاني.");
-    } finally {
-      setBusy(false);
-      setMenu(null);
-    }
-  }
-
-  async function translateWhole() {
-    const container = containerRef.current;
-    if (!container) return;
-    const text = (container.innerText || "").trim().slice(0, 3500);
-    if (!text) return;
-    await ask(text);
-  }
-
   async function copySelection() {
     if (!menu) return;
     try {
@@ -97,29 +67,7 @@ export default function StatementText({ html, lang }: { html: string; lang: "ar"
 
   return (
     <div className="stack" style={{ gap: 10 }}>
-      <div className="row" style={{ gap: 8 }}>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={translateWhole} disabled={busy}>
-          {busy ? "بيترجم..." : translated ? "أعد الترجمة" : lang === "ar" ? "ترجم للإنجليزي" : "ترجم للعربي"}
-        </button>
-        {translated ? (
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => setTranslated(null)}>
-            إخفاء الترجمة
-          </button>
-        ) : null}
-      </div>
-
       <div ref={containerRef} dangerouslySetInnerHTML={{ __html: html }} />
-
-      {translated ? (
-        <div className="card stack" style={{ gap: 6, background: "rgba(var(--gold-rgb, 212 175 55), 0.06)" }}>
-          <div className="row">
-            <span className="small muted">الترجمة</span>
-            <span className="spacer" />
-            <span className="tiny muted">{translated.engine}</span>
-          </div>
-          <p style={{ margin: 0, whiteSpace: "pre-wrap", lineHeight: 1.9 }}>{translated.text}</p>
-        </div>
-      ) : null}
 
       {error ? <p className="small" style={{ color: "var(--danger, #c0392b)", margin: 0 }}>{error}</p> : null}
 
@@ -142,9 +90,6 @@ export default function StatementText({ html, lang }: { html: string; lang: "ar"
         >
           <button type="button" className="btn btn-sm btn-ghost" onClick={copySelection}>
             {copied ? "تم النسخ" : "نسخ"}
-          </button>
-          <button type="button" className="btn btn-sm btn-ghost" onClick={() => ask(menu.text)} disabled={busy}>
-            ترجمة
           </button>
           <button
             type="button"

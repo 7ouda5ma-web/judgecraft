@@ -7,7 +7,6 @@ import { getMaterial, getQuizForMaterial, getUpload } from "@/lib/db";
 import QuizRunner from "@/components/QuizRunner";
 import { renderMarkdown } from "@/lib/markdown";
 import { embedUrl, watchUrl, youtubeIdFrom } from "@/lib/videos";
-import TranslateBlock from "@/components/TranslateBlock";
 
 export const dynamic = "force-dynamic";
 
@@ -96,7 +95,6 @@ export default async function MaterialPage({ params }: PageProps) {
             </a>
           </div>
         ) : null}
-        {material.body_md && material.kind !== "video" ? <TranslateBlock text={material.body_md} /> : null}
         {material.problem_slug ? (
           <div className="row">
             <Link href={`/problems/${material.problem_slug}`} className="btn btn-gold btn-sm">

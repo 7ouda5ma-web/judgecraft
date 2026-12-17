@@ -202,7 +202,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <div className="header-icons">
                 {user ? <NotificationBell unread={unreadCount(user)} /> : null}
                 {user ? <NotificationVoice /> : null}
-                <LanguageToggle />
                 <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
                 <ViewControls />
                 {user && user.role === "owner" ? (
@@ -232,6 +231,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span>BATU ICPC Community · جامعة برج العرب التكنولوجية</span>
             </div>
           </footer>
+          <LanguageToggle />
           <AssistantDock />
         </div>
       </body>
