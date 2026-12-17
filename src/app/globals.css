@@ -295,13 +295,9 @@ code, pre, .mono {
   background: linear-gradient(180deg, rgb(var(--surface-rgb) / 0.9), rgb(var(--surface-rgb) / 0.55));
   border: 1px solid rgb(var(--line-rgb) / 0.07); transition: transform 180ms ease, border-color 180ms ease; }
 .book:hover { transform: translateY(-3px); border-color: rgb(var(--accent-rgb) / 0.35); }
-.book-cover { position: relative; width: 62px; flex: none; border-radius: 4px 8px 8px 4px;
-  background: linear-gradient(100deg, rgb(var(--accent-deep-rgb)) 0%, rgb(var(--accent-rgb)) 42%, rgb(var(--accent-soft-rgb)) 100%);
-  box-shadow: -6px 8px 18px -8px rgb(0 0 0 / 0.85), inset 0 0 0 1px rgb(255 255 255 / 0.14);
-  min-height: 92px; display: flex; align-items: center; justify-content: center; }
-.book-cover::before { content: ""; position: absolute; inset-inline-start: 6px; top: 0; bottom: 0; width: 3px;
-  background: rgb(0 0 0 / 0.22); border-radius: 2px; }
-.book-num { position: relative; font-size: 22px; font-weight: 900; color: rgb(var(--primary-rgb)); opacity: 0.85; }
+.book-cover { position: relative; width: 88px; flex: none; display: flex; align-items: center; justify-content: center; }
+.book-cover img { width: 100%; height: auto; display: block;
+  filter: drop-shadow(-6px 10px 16px rgb(0 0 0 / 0.55)); }
 .book-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .book-tag { display: inline-block; align-self: flex-start; padding: 1px 7px; border-radius: 6px; font-size: 10px; font-weight: 800;
   color: rgb(var(--accent-soft-rgb)); border: 1px solid rgb(var(--accent-rgb) / 0.45); background: rgb(var(--primary-rgb) / 0.8); }
@@ -452,10 +448,13 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
 }
 .hero-bust {
   position: absolute;
-  right: 26px;
-  bottom: 28px;
+  right: 30px;
+  bottom: 62px;
   width: clamp(120px, 15vw, 180px);
   height: auto;
+  padding: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 54%, rgba(212, 175, 55, 0.16), rgba(6, 11, 19, 0) 62%);
   pointer-events: none;
   opacity: 0.96;
   filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55));

@@ -152,7 +152,14 @@ export default function HomePage() {
           {boxes.map((book, index) => (
             <article key={book.slug} className="book">
               <div className="book-cover">
-                <span className="book-num">{index + 1}</span>
+                <img
+                  src={`/art/book3d-${(index % 5) + 1}.png`}
+                  alt=""
+                  width={420}
+                  height={534}
+                  loading="lazy"
+                  decoding="async"
+                />
               </div>
               <div className="book-body">
                 <span className="book-tag">المادة {index + 1}</span>
