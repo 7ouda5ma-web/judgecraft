@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Workspace from "@/components/Workspace";
 import { getProblem, getTests, listProblems } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
+import StatementText from "@/components/StatementText";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export default async function ProblemPage({ params }: PageProps) {
             ))}
           </div>
 
-          <div dangerouslySetInnerHTML={{ __html: renderMarkdown(problem.statement_md) }} />
+          <StatementText html={renderMarkdown(problem.statement_md)} lang="ar" />
 
           {problem.constraints_ar ? (
             <>
