@@ -234,6 +234,20 @@ CREATE TABLE IF NOT EXISTS admin_audit (
   detail TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS daily_activity (
+  user_id INTEGER NOT NULL,
+  day TEXT NOT NULL,
+  created_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
+CREATE TABLE IF NOT EXISTS daily_answers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  day TEXT NOT NULL,
+  question_id INTEGER NOT NULL,
+  correct INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS playground_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,
