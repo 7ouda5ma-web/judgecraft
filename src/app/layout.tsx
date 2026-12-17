@@ -9,7 +9,7 @@ import { headers } from "next/headers";
 import CardInteractions from "@/components/CardInteractions";
 import { trackVisitor } from "@/lib/visitors";
 import GoogleOneTap from "@/components/GoogleOneTap";
-import LogoutButton from "@/components/LogoutButton";
+import AccountMenu from "@/components/AccountMenu";
 import Greeting from "@/components/Greeting";
 import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
@@ -197,18 +197,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 ابدأ التدريب
               </Link>
               <div className="header-icons">
-                {user ? (
-                  <span className="header-user">
-                    <span className="header-user-name" title={user.email}>
-                      {user.display_name || user.email}
-                    </span>
-                    <LogoutButton variant="header" />
-                  </span>
-                ) : (
-                  <Link href="/ops-7f21c9/signin" className="btn btn-sm header-auth">
-                    دخول / إنشاء حساب
-                  </Link>
-                )}
+                {user ? <AccountMenu isOwner={user.role === "owner"} /> : null}
                 <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
                 <ViewControls />
                 {user && user.role === "owner" ? (
