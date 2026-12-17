@@ -71,9 +71,12 @@ export default function Greeting({
       const label = name?.trim() || "بطل";
       // A member who was somewhere gets the place they stopped at, so the card
       // picks up the thread instead of just saying hello.
+      // The place is cut short on purpose: the card is one line, not a banner
+      // that covers the header.
+      const place = resume?.label ? resume.label.trim().slice(0, 42) : "";
       setText(
-        resume?.label
-          ? `${pickLine("student", STUDENT_LINES.map((line) => line(label)))} — كنت واقف عند ${resume.label}`
+        place
+          ? `${pickLine("student", STUDENT_LINES.map((line) => line(label)))} — كنت واقف عند ${place}${resume && resume.label.trim().length > 42 ? "…" : ""}`
           : pickLine("student", STUDENT_LINES.map((line) => line(label))),
       );
     } else if (guestName?.trim()) {
@@ -131,7 +134,10 @@ export default function Greeting({
         top: 16,
         margin: "0 auto",
         width: "fit-content",
-        maxWidth: "calc(100vw - 32px)",
+        maxWidth: "min(620px, calc(100vw - 32px))",
+        whiteSpace: "nowrap",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
         zIndex: 90,
         padding: "10px 18px",
         borderRadius: 14,
