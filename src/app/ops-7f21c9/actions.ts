@@ -369,3 +369,26 @@ export async function setUserActive(form: FormData) {
   log(owner.email, active ? "user.enable" : "user.disable", target.email, "");
   revalidatePath("/ops-7f21c9/users");
 }
+
+/** Edits an existing contest: title, description and the window. */
+export async function updateContest(form: FormData) {
+  const owner = await requireOwner();
+  const slug = text(form, "slug");
+  const db = getDb();
+  const contest = db.prepare("SELECT id FROM contests WHERE slug = ?").get(slug) as { id: number } | undefined;
+  if (!contest) return;
+  const titleAr = text(form, "title_ar");
+  const startsAt = Date.parse(text(form, "starts_at"));
+  const endsAt = Date.parse(text(form, "ends_at"));
+  if (!titleAr || Number.isNaN(startsAt) || Number.isNaN(endsAt) || endsAt <= startsAt) return;
+  db.prepare("UPDATE contests SET title_ar = ?, description_ar = ?, starts_at = ?, ends_at = ? WHERE id = ?").run(
+    titleAr,
+    text(form, "description_ar"),
+    Math.floor(startsAt / 1000),
+    Math.floor(endsAt / 1000),
+    contest.id,
+  );
+  log(owner.email, "contest.update", slug, titleAr);
+  revalidatePath("/contests");
+  revalidatePath("/ops-7f21c9/contests");
+}

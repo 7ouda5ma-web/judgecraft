@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { contestProblems, contestStandings, contestState, getContest } from "@/lib/db";
+import { cookies } from "next/headers";
+import { contestParticipantCount, contestProblems, contestSolvedSlugs, contestStandings, contestState, getContest, isContestParticipant } from "@/lib/db";
+import { GUEST_COOKIE } from "@/lib/identity";
+import Countdown from "@/components/Countdown";
+import JoinContest from "@/components/JoinContest";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +45,10 @@ export default async function ContestPage({ params }: PageProps) {
   const state = contestState(contest);
   const problems = contestProblems(contest.id);
   const standings = contestStandings(contest);
+  const guestId = (await cookies()).get(GUEST_COOKIE)?.value ?? "";
+  const joined = isContestParticipant(contest.id, guestId);
+  const solvedSlugs = contestSolvedSlugs(contest, guestId);
+  const participants = contestParticipantCount(contest.id);
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -55,6 +63,11 @@ export default async function ContestPage({ params }: PageProps) {
           {contest.title_ar}
         </h1>
         <span className={`chip tiny${state === "running" ? " chip-gold" : ""}`}>{STATE_LABEL[state]}</span>
+        {state === "running" ? <Countdown target={contest.ends_at * 1000} label="باقي من الوقت" /> : null}
+        {state === "upcoming" ? <Countdown target={contest.starts_at * 1000} label="بتفتح بعد" /> : null}
+        <span className="chip tiny">{participants} مشارك</span>
+        <span className="spacer" />
+        <JoinContest slug={contest.slug} joined={joined} />
       </div>
       {contest.description_ar ? <p className="small muted" style={{ margin: 0 }}>{contest.description_ar}</p> : null}
       <p className="tiny muted mono" style={{ margin: 0 }}>
@@ -74,8 +87,14 @@ export default async function ContestPage({ params }: PageProps) {
             {problems.map((problem, index) => (
               <div key={problem.slug} className="row" style={{ gap: 10 }}>
                 <span className="problem-num">{String.fromCharCode(65 + index)}</span>
-                <Link href={`/problems/${problem.slug}`}>{problem.title_ar}</Link>
+                {state === "upcoming" ? (
+                  <span className="muted">{problem.title_ar}</span>
+                ) : (
+                  <Link href={`/problems/${problem.slug}`}>{problem.title_ar}</Link>
+                )}
                 <span className="spacer" />
+                {solvedSlugs.includes(problem.slug) ? <span className="chip chip-gold tiny">محلولة ✓</span> : null}
+                {state === "upcoming" ? <span className="chip tiny">بتفتح بعد</span> : null}
                 <span className="chip tiny">{problem.points} نقطة</span>
                 <span className="chip tiny">{problem.difficulty}</span>
               </div>
@@ -104,14 +123,20 @@ export default async function ContestPage({ params }: PageProps) {
               <span>حل</span>
               <span>نقاط</span>
               <span>جزاء</span>
+              <span>آخر حل</span>
+              <span>التقييم</span>
             </div>
             {standings.map((row, index) => (
               <div key={row.guest_id} className="problem-row">
                 <span className="problem-num">{index + 1}</span>
-                <div className="mono small">متدرب {row.guest_id.slice(-4)}</div>
+                <div className="small">{row.name}</div>
                 <span>{row.solved}</span>
                 <span className="mono">{row.points}</span>
                 <span>{row.penalty}</span>
+                <span className="tiny muted">
+                  {row.lastAcceptedAt ? new Date(row.lastAcceptedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" }) : "—"}
+                </span>
+                <span className="mono">{row.rating}</span>
               </div>
             ))}
           </div>

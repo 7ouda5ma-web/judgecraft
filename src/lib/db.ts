@@ -157,6 +157,12 @@ CREATE TABLE IF NOT EXISTS contests (
   ends_at INTEGER NOT NULL,
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS contest_participants (
+  contest_id INTEGER NOT NULL REFERENCES contests(id) ON DELETE CASCADE,
+  guest_id TEXT NOT NULL,
+  joined_at INTEGER NOT NULL,
+  PRIMARY KEY (contest_id, guest_id)
+);
 CREATE TABLE IF NOT EXISTS contest_problems (
   contest_id INTEGER NOT NULL REFERENCES contests(id) ON DELETE CASCADE,
   problem_slug TEXT NOT NULL,
@@ -1001,10 +1007,61 @@ export function contestProblems(
 
 export interface StandingRow {
   guest_id: string;
+  name: string;
+  rating: number;
   solved: number;
   points: number;
   penalty: number;
   lastAcceptedAt: number;
+}
+
+/** Joining is explicit: it records the visitor as a participant of the contest. */
+export function joinContest(contestId: number, guestId: string): void {
+  getDb()
+    .prepare("INSERT OR IGNORE INTO contest_participants (contest_id, guest_id, joined_at) VALUES (?, ?, ?)")
+    .run(contestId, guestId, Date.now());
+}
+
+export function isContestParticipant(contestId: number, guestId: string): boolean {
+  if (!guestId) return false;
+  return Boolean(
+    getDb()
+      .prepare("SELECT 1 AS yes FROM contest_participants WHERE contest_id = ? AND guest_id = ?")
+      .get(contestId, guestId),
+  );
+}
+
+export function contestParticipantCount(contestId: number): number {
+  return (
+    getDb()
+      .prepare(
+        `SELECT COUNT(*) AS n FROM (
+           SELECT guest_id FROM contest_participants WHERE contest_id = ?
+           UNION
+           SELECT s.guest_id FROM submissions s
+             JOIN problems p ON p.id = s.problem_id
+             JOIN contest_problems cp ON cp.problem_slug = p.slug
+             JOIN contests c ON c.id = cp.contest_id
+           WHERE cp.contest_id = ? AND s.created_at >= c.starts_at * 1000 AND s.created_at <= c.ends_at * 1000
+         )`,
+      )
+      .get(contestId, contestId) as { n: number }
+  ).n;
+}
+
+/** Which contest problems this visitor has already solved inside the window. */
+export function contestSolvedSlugs(contest: ContestRow, guestId: string): string[] {
+  if (!guestId) return [];
+  const rows = getDb()
+    .prepare(
+      `SELECT DISTINCT p.slug FROM submissions s
+       JOIN problems p ON p.id = s.problem_id
+       JOIN contest_problems cp ON cp.problem_slug = p.slug
+       WHERE cp.contest_id = ? AND s.guest_id = ? AND s.verdict = 'AC'
+         AND s.created_at >= ? AND s.created_at <= ?`,
+    )
+    .all(contest.id, guestId, contest.starts_at * 1000, contest.ends_at * 1000) as { slug: string }[];
+  return rows.map((row) => row.slug);
 }
 
 /**
@@ -1061,9 +1118,13 @@ export function contestStandings(contest: ContestRow): StandingRow[] {
     }
   }
 
+  const ratingFor = getDb().prepare("SELECT rating FROM ratings WHERE guest_id = ?");
+  const nameFor = getDb().prepare("SELECT display_name FROM users WHERE email = ?");
   return [...byGuest.entries()]
     .map(([guest_id, entry]) => ({
       guest_id,
+      name: (nameFor.get(guest_id) as { display_name: string } | undefined)?.display_name || guest_id.slice(0, 8),
+      rating: (ratingFor.get(guest_id) as { rating: number } | undefined)?.rating ?? 1200,
       solved: entry.solved.size,
       points: entry.points,
       penalty: entry.penalty,

@@ -3,12 +3,19 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { contestState, getDb } from "@/lib/db";
 import AdminNav from "../AdminNav";
-import { createContest, deleteContest } from "../actions";
+import { createContest, deleteContest, updateContest } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "المسابقات", robots: { index: false, follow: false } };
 
 const STATE_AR: Record<string, string> = { running: "جارية الآن", upcoming: "قادمة", ended: "منتهية" };
+
+/** The datetime-local input wants a local wall-clock value without a zone. */
+function toLocalInput(seconds: number): string {
+  const date = new Date(seconds * 1000);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
 
 function when(seconds: number): string {
   return new Date(seconds * 1000).toLocaleString("ar-EG", {
@@ -32,7 +39,7 @@ export default async function AdminContests() {
             AND s.created_at >= c.starts_at * 1000 AND s.created_at <= c.ends_at * 1000) AS participants
        FROM contests c ORDER BY c.starts_at DESC`,
     )
-    .all() as { id: number; slug: string; title_ar: string; starts_at: number; ends_at: number; problem_count: number; participants: number }[];
+    .all() as { id: number; slug: string; title_ar: string; description_ar: string; starts_at: number; ends_at: number; problem_count: number; participants: number }[];
 
   return (
     <div className="stack" style={{ gap: 16 }}>
@@ -59,6 +66,25 @@ export default async function AdminContests() {
                   <input type="hidden" name="slug" value={contest.slug} />
                   <button type="submit" className="btn btn-sm btn-ghost">حذف</button>
                 </form>
+                <details style={{ width: "100%" }}>
+                  <summary className="tiny" style={{ cursor: "pointer" }}>تعديل</summary>
+                  <form action={updateContest} className="stack" style={{ gap: 8, marginTop: 8 }}>
+                    <input type="hidden" name="slug" value={contest.slug} />
+                    <input className="input" name="title_ar" defaultValue={contest.title_ar} required />
+                    <input className="input" name="description_ar" defaultValue={contest.description_ar ?? ""} placeholder="الوصف" />
+                    <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                      <label className="tiny muted">البداية
+                        <input className="input" type="datetime-local" name="starts_at" defaultValue={toLocalInput(contest.starts_at)} required />
+                      </label>
+                      <label className="tiny muted">النهاية
+                        <input className="input" type="datetime-local" name="ends_at" defaultValue={toLocalInput(contest.ends_at)} required />
+                      </label>
+                    </div>
+                    <div className="row">
+                      <button type="submit" className="btn btn-gold btn-sm">حفظ التعديل</button>
+                    </div>
+                  </form>
+                </details>
               </div>
             );
           })
