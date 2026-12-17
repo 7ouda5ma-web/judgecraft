@@ -4,6 +4,7 @@ import { getDb, getSettings } from "@/lib/db";
 import { createSession, hashPassword, isOwnerEmail, sessionCookieOptions, SESSION_COOKIE } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
+import { sendMail, welcomeEmail } from "@/lib/mail";
 import { readGuestId } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
@@ -77,7 +78,17 @@ export async function POST(request: Request) {
   const newId = Number(info.lastInsertRowid);
   adoptGuest(newId, readGuestId(request.headers.get("cookie")));
   const { token } = createSession(newId);
-  const response = NextResponse.json({ ok: true, email, password, role: "student" });
+  // The password goes to the student's inbox; only if the mail cannot be sent
+  // does it fall back to the screen, clearly marked as a fallback.
+  const mail = welcomeEmail({ email, password });
+  const sent = await sendMail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
+  const response = NextResponse.json({
+    ok: true,
+    email,
+    role: "student",
+    emailSent: sent.ok,
+    ...(sent.ok ? {} : { password, emailError: sent.error ?? "send_failed" }),
+  });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
   return response;
 }

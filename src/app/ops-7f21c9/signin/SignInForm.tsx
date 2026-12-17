@@ -10,7 +10,7 @@ export default function SignInForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [issued, setIssued] = useState<{ email: string; password: string } | null>(null);
+  const [issued, setIssued] = useState<{ email: string; password: string; sent: boolean } | null>(null);
   const [copied, setCopied] = useState(false);
 
   async function submit(event: React.FormEvent) {
@@ -31,6 +31,7 @@ export default function SignInForm() {
         code?: string;
         password?: string;
         email?: string;
+        emailSent?: boolean;
       };
       if (!response.ok || !data.ok) {
         // Both "already registered" and "this is the owner's address" belong in the login tab.
@@ -38,8 +39,8 @@ export default function SignInForm() {
         setError(data.error ?? "تعذّر إكمال الطلب.");
         return;
       }
-      if (mode === "signup" && data.password) {
-        setIssued({ email: data.email ?? email, password: data.password });
+      if (mode === "signup") {
+        setIssued({ email: data.email ?? email, password: data.password ?? "", sent: Boolean(data.emailSent) });
         return;
       }
       window.location.href = "/ops-7f21c9";
@@ -51,13 +52,32 @@ export default function SignInForm() {
   }
 
   async function copy() {
-    if (!issued) return;
+    if (!issued || !issued.password) return;
     try {
       await navigator.clipboard.writeText(issued.password);
       setCopied(true);
     } catch {
       setCopied(false);
     }
+  }
+
+  if (issued?.sent) {
+    return (
+      <div className="card stack" style={{ gap: 12 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          حسابك جاهز
+        </h2>
+        <p className="small" style={{ margin: 0 }}>
+          بعتنا كلمة السر على <span dir="ltr">{issued.email}</span>. افتح الإيميل، خد كلمة السر، وادخل.
+        </p>
+        <p className="tiny muted" style={{ margin: 0 }}>
+          مش لاقي الرسالة؟ بص في مجلد الرسائل غير المرغوبة (Spam)، أو كلّم مسؤول المنصة يعملك كلمة سر جديدة.
+        </p>
+        <button type="button" className="btn btn-gold" onClick={() => (window.location.href = "/ops-7f21c9/signin")}>
+          دخول
+        </button>
+      </div>
+    );
   }
 
   if (issued) {
@@ -70,7 +90,7 @@ export default function SignInForm() {
           الإيميل: <span dir="ltr">{issued.email}</span>
         </p>
         <p className="small muted" style={{ margin: 0 }}>
-          دي كلمة السر بتاعتك. هتظهر مرة واحدة بس — انسخها واحفظها في مكان آمن.
+          الإيميل مبعوتش، فدي كلمة السر بتاعتك مرة واحدة بس — انسخها واحفظها في مكان آمن.
         </p>
         <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
           <code className="chip" dir="ltr" style={{ fontSize: 15, padding: "8px 12px" }}>
@@ -81,7 +101,7 @@ export default function SignInForm() {
           </button>
         </div>
         <p className="tiny" style={{ margin: 0, color: "#f0c36a" }}>
-          مؤقتًا لحد ما نربط خدمة إيميل: كلمة السر مش هتتبعت على بريدك، ولو ضاعت كلّم مسؤول المنصة يعملك واحدة جديدة.
+          لو ضاعت كلمة السر كلّم مسؤول المنصة يعملك واحدة جديدة.
         </p>
         <button type="button" className="btn btn-gold" onClick={() => (window.location.href = "/ops-7f21c9")}>
           دخول للوحة

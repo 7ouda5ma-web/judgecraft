@@ -5,7 +5,7 @@ import { contestProblems, getSettings, listContests } from "@/lib/db";
 import ContestProblemEditor from "@/components/ContestProblemEditor";
 import ThemeEditor from "@/components/ThemeEditor";
 import AdminNav from "../AdminNav";
-import { createContest, saveContestProblems, saveSettings } from "../actions";
+import { createContest, saveContestProblems, saveSettings, sendTestMail } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الإعدادات — لوحة التحكم", robots: { index: false, follow: false } };
@@ -66,6 +66,21 @@ export default async function AdminSettings() {
           <button className="btn btn-gold btn-sm" type="submit">
             حفظ الإعدادات
           </button>
+        </div>
+      </form>
+
+      <form action={sendTestMail} className="card stack" style={{ gap: 8 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          البريد
+        </h2>
+        <p className="tiny muted" style={{ margin: 0 }}>
+          رسايل الحسابات بتمشي على Resend. الزرار ده بيبعت رسالة تجريبية على إيميل المالك ويتأكد إن الإعدادات شغالة.
+        </p>
+        <div className="row">
+          <button className="btn btn-sm btn-gold" type="submit">
+            ابعت رسالة تجريبية
+          </button>
+          <span className="tiny muted">{process.env.RESEND_API_KEY ? "المفتاح متسجّل" : "المفتاح مش متسجّل"}</span>
         </div>
       </form>
 

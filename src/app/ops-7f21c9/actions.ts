@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { sendMail } from "@/lib/mail";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { audit, getDb, saveUpload } from "@/lib/db";
@@ -247,6 +248,20 @@ export async function saveSettings(form: FormData) {
     statement.run(key, value);
   }
   revalidatePath("/", "layout");
+  revalidatePath("/ops-7f21c9/settings");
+}
+
+/** Sends one real email to the owner's address so the mail setup can be proven. */
+export async function sendTestMail() {
+  const owner = await requireOwner();
+  const to = (process.env.ADMIN_EMAIL || owner.email).trim();
+  const result = await sendMail({
+    to,
+    subject: "تجربة إرسال من JudgeCraft",
+    html: `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif"><h2 style="color:#b8860b">الإرسال شغال ✅</h2><p>دي رسالة تجريبية من منصة JudgeCraft إلى ${to}.</p><p style="color:#666;font-size:12px">لو وصلتك، فإعدادات البريد مضبوطة.</p></div>`,
+    text: `الإرسال شغال. رسالة تجريبية من JudgeCraft إلى ${to}.`,
+  });
+  log(owner.email, "settings.mail_test", to, result.ok ? "sent" : result.error ?? "failed");
   revalidatePath("/ops-7f21c9/settings");
 }
 
