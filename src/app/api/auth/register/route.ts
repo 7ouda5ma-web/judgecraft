@@ -12,7 +12,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "محاولات كثيرة. انتظر قليلًا." }, { status: 429 });
   }
 
-  let body: { email?: string; password?: string; name?: string };
+  let body: { email?: string; password?: string; name?: string; setupCode?: string };
   try {
     body = (await request.json()) as typeof body;
   } catch {
@@ -33,7 +33,18 @@ export async function POST(request: Request) {
   const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
   if (existing) return NextResponse.json({ error: "هذا البريد مسجّل بالفعل." }, { status: 409 });
 
-  const role = isOwnerEmail(email) ? "owner" : "student";
+  // The owner role needs the configured address AND the one-time setup code from
+  // the environment. An address alone is not proof of anything: anyone can type it.
+  const setupCode = (process.env.ADMIN_SETUP_CODE || "").trim();
+  const suppliedCode = (body.setupCode ?? "").trim();
+  const wantsOwner = isOwnerEmail(email) || suppliedCode.length > 0;
+  if (wantsOwner && (setupCode.length === 0 || suppliedCode !== setupCode || !isOwnerEmail(email))) {
+    return NextResponse.json(
+      { error: "بيانات المالك غير صحيحة. تحقّق من البريد ورمز الإعداد." },
+      { status: 403 },
+    );
+  }
+  const role = wantsOwner ? "owner" : "student";
   const info = db
     .prepare("INSERT INTO users (email, password_hash, display_name, role, created_at) VALUES (?, ?, ?, ?, ?)")
     .run(email, hashPassword(password), name || email.split("@")[0], role, Math.floor(Date.now() / 1000));

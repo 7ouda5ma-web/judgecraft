@@ -7,6 +7,7 @@ export default function SignInForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
+  const [setupCode, setSetupCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -18,7 +19,7 @@ export default function SignInForm() {
       const response = await fetch(`/api/auth/${mode}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password, name }),
+        body: JSON.stringify({ email, password, name, setupCode }),
       });
       const data = (await response.json()) as { ok?: boolean; error?: string; role?: string };
       if (!response.ok || !data.ok) {
@@ -72,6 +73,15 @@ export default function SignInForm() {
         dir="ltr"
         required
       />
+      {mode === "register" ? (
+        <input
+          className="search-input"
+          placeholder="رمز إعداد المالك (اتركه فارغًا للحساب العادي)"
+          value={setupCode}
+          onChange={(event) => setSetupCode(event.target.value)}
+          dir="ltr"
+        />
+      ) : null}
       {error ? <div className="alert">{error}</div> : null}
       <button className="btn btn-gold" type="submit" disabled={busy}>
         {busy ? "جارٍ…" : mode === "login" ? "دخول" : "إنشاء الحساب"}
