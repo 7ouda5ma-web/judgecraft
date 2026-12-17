@@ -952,3 +952,5 @@ a:hover { opacity: 0.92; }
   background: rgb(var(--accent-rgb) / 0.08);
 }
 .notif-title { font-weight: 700; font-size: 14px; }
+
+.voice-btn.is-on { color: rgb(var(--accent-soft-rgb)); }

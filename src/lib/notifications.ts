@@ -16,6 +16,7 @@ export interface NotificationRow {
   user_id: number | null;
   kind: string;
   title_ar: string;
+  title_en: string;
   body_ar: string;
   href: string;
   read_at: number | null;
@@ -36,6 +37,7 @@ function ensure() {
       body_ar TEXT NOT NULL DEFAULT '',
       href TEXT NOT NULL DEFAULT '',
       read_at INTEGER,
+      title_en TEXT NOT NULL DEFAULT '',
       created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(audience, user_id, created_at DESC);
@@ -48,6 +50,7 @@ export function notify(input: {
   userId?: number | null;
   kind: string;
   title: string;
+  titleEn?: string;
   body?: string;
   href?: string;
 }): void {
@@ -55,13 +58,14 @@ export function notify(input: {
     ensure();
     getDb()
       .prepare(
-        "INSERT INTO notifications (audience, user_id, kind, title_ar, body_ar, href, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO notifications (audience, user_id, kind, title_ar, title_en, body_ar, href, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .run(
         input.audience,
         input.userId ?? null,
         input.kind,
         input.title,
+        input.titleEn ?? "",
         input.body ?? "",
         input.href ?? "",
         Math.floor(Date.now() / 1000),
@@ -71,8 +75,8 @@ export function notify(input: {
   }
 }
 
-export function notifyOwner(kind: string, title: string, body = "", href = ""): void {
-  notify({ audience: "owner", kind, title, body, href });
+export function notifyOwner(kind: string, title: string, body = "", href = "", titleEn = ""): void {
+  notify({ audience: "owner", kind, title, titleEn, body, href });
 }
 
 export function notifyUser(userId: number, kind: string, title: string, body = "", href = ""): void {

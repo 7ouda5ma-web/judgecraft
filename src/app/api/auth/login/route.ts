@@ -59,6 +59,7 @@ export async function POST(request: Request) {
     `${row.display_name || email} دخل`,
     `${email} سجّل دخول دلوقتي.`,
     "/ops-7f21c9/users",
+    `${row.display_name || email} signed in`,
   );
   adoptGuest(row.id, readGuestId(request.headers.get("cookie")));
   const { token } = createSession(row.id);

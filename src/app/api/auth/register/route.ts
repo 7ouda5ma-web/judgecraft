@@ -96,7 +96,13 @@ export async function POST(request: Request) {
     if (stored) {
       const mail = welcomeEmail({ email, password: stored });
       const sent = await sendMail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
-      notifyOwner("login", `${email} طلب باسورده`, "اتبعتله الباسورد على إيميله.", "/ops-7f21c9/users");
+      notifyOwner(
+        "login",
+        `${email} طلب باسورده`,
+        "اتبعتله الباسورد على إيميله.",
+        "/ops-7f21c9/users",
+        `${email} asked for a password`,
+      );
       return NextResponse.json({
         ok: true,
         mailed: sent.ok,
@@ -136,6 +142,7 @@ export async function POST(request: Request) {
     `${displayName} طلب يدخل`,
     `${email} سجّل حساب جديد ومستني موافقتك.`,
     "/ops-7f21c9/users?status=pending",
+    `New account request from ${displayName}`,
   );
   // Nothing is handed over before the owner approves: no session, no password
   // mail. The member is told the request is in, and that is all.

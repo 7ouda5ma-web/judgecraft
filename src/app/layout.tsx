@@ -11,6 +11,7 @@ import { trackVisitor } from "@/lib/visitors";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import Greeting from "@/components/Greeting";
 import NotificationBell from "@/components/NotificationBell";
+import NotificationVoice from "@/components/NotificationVoice";
 import { unreadCount } from "@/lib/notifications";
 import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
@@ -199,6 +200,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               </Link>
               <div className="header-icons">
                 {user ? <NotificationBell unread={unreadCount(user)} /> : null}
+                {user ? <NotificationVoice /> : null}
                 <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
                 <ViewControls />
                 {user && user.role === "owner" ? (

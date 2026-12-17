@@ -350,6 +350,7 @@ function ensureColumns(db: Database.Database) {
       user_id INTEGER,
       kind TEXT NOT NULL DEFAULT 'system',
       title_ar TEXT NOT NULL,
+      title_en TEXT NOT NULL DEFAULT '',
       body_ar TEXT NOT NULL DEFAULT '',
       href TEXT NOT NULL DEFAULT '',
       read_at INTEGER,
@@ -357,6 +358,9 @@ function ensureColumns(db: Database.Database) {
     );
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(audience, user_id, created_at DESC);
   `);
+  if (!columns("notifications").includes("title_en")) {
+    db.exec("ALTER TABLE notifications ADD COLUMN title_en TEXT NOT NULL DEFAULT ''");
+  }
   if (!columns("mistakes").includes("reflected_at")) {
     db.exec("ALTER TABLE mistakes ADD COLUMN reflected_at INTEGER NOT NULL DEFAULT 0");
   }
