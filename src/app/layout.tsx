@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import ViewControls from "@/components/ViewControls";
 import "./globals.css";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
@@ -52,11 +53,33 @@ function LaurelMark() {
   );
 }
 
+const ICON = {
+  home: "M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z",
+  problems: "M4 5h16M4 12h10M4 19h7",
+  contests: "M8 3h8v5a4 4 0 0 1-8 0zM5 4H3v2a3 3 0 0 0 3 3M19 4h2v2a3 3 0 0 1-3 3M9 21h6M12 12v9",
+  attempts: "M3 12a9 9 0 1 0 3-6.7M3 4v5h5",
+  board: "M4 20h16M7 20V10M12 20V4M17 20v-7",
+  exams: "M6 3h9l3 3v15H6zM9 12h6M9 16h6",
+  weakness: "M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2",
+};
+
 const NAV = [
-  { href: "/", label: "الرئيسية" },
-  { href: "/problems", label: "المسائل" },
-  { href: "/problems?difficulty=medium", label: "تدريب" },
-];
+  { href: "/", label: "الرئيسية", icon: "home" },
+  { href: "/problems", label: "المسائل", icon: "problems" },
+  { href: "/contests", label: "المسابقات", icon: "contests" },
+  { href: "/submissions", label: "محاولاتي", icon: "attempts" },
+  { href: "/leaderboard", label: "المتصدرين", icon: "board" },
+  { href: "/exams", label: "الامتحانات", icon: "exams" },
+  { href: "/weakness", label: "خريطة أخطائي", icon: "weakness" },
+] as const;
+
+function NavIcon({ name }: { name: keyof typeof ICON }) {
+  return (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
+      <path d={ICON[name]} />
+    </svg>
+  );
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -74,12 +97,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               </Link>
               <nav className="nav" aria-label="التنقل الرئيسي">
                 {NAV.map((item) => (
-                  <Link key={item.href + item.label} href={item.href}>
+                  <Link key={item.href} href={item.href}>
+                    <NavIcon name={item.icon} />
                     {item.label}
                   </Link>
                 ))}
               </nav>
               <span className="spacer" />
+              <ViewControls />
               <Link href="/problems" className="btn btn-gold btn-sm">
                 ابدأ التدريب
               </Link>

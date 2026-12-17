@@ -351,3 +351,39 @@ code, pre, .mono {
 .preview-tag span { display: block; font-size: 8px; color: rgb(var(--muted-rgb)); direction: ltr; text-align: left; }
 .tag-a { top: 6%; left: -6px; } .tag-b { bottom: 16%; left: -14px; } .tag-c { top: 34%; right: -10px; }
 @media (max-width: 820px) { .preview-tag { display: none; } .preview-frame { transform: none; } }
+
+/* ---------- per-visitor appearance ---------- */
+.view-controls { position: relative; }
+.view-panel { position: absolute; top: 44px; inset-inline-end: 0; z-index: 60; width: 232px; padding: 12px;
+  border-radius: 14px; background: rgb(var(--surface-rgb) / 0.98); border: 1px solid rgb(var(--line-rgb) / 0.12);
+  box-shadow: 0 24px 50px -24px rgb(0 0 0 / 0.9); display: flex; flex-direction: column; gap: 8px; }
+.view-panel input[type="range"] { width: 100%; accent-color: rgb(var(--accent-rgb)); }
+html[data-theme="light"] {
+  --bg-rgb: 246 247 250;
+  --surface-rgb: 255 255 255;
+  --surface2-rgb: 238 241 246;
+  --line-rgb: 6 11 19;
+  --text-rgb: 16 26 40;
+  --text-soft-rgb: 44 58 76;
+  --muted-rgb: 104 118 136;
+  --accent-rgb: 176 132 32;
+  --accent-soft-rgb: 148 108 20;
+  --accent-deep-rgb: 120 88 16;
+  --primary-rgb: 250 250 252;
+}
+html[data-theme="light"] .header { background: rgb(255 255 255 / 0.9); }
+html[data-theme="light"] .brand-name { color: rgb(var(--accent-rgb)); }
+html[data-theme="light"] .btn-gold { color: #1b1408; }
+
+/* ---------- nav with icons ---------- */
+.nav a { display: inline-flex; align-items: center; gap: 6px; }
+.nav svg { opacity: 0.85; }
+.nav-mobile { display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 0 0; }
+@media (min-width: 880px) { .nav-mobile { display: none; } }
+@media (max-width: 879px) { .nav-mobile { display: flex; } .header-inner { height: auto; padding-block: 10px; flex-wrap: wrap; } }
+
+/* ---------- empty state ---------- */
+.empty-card { text-align: center; padding: 44px 18px; border-radius: 18px; border: 1px dashed rgb(var(--accent-rgb) / 0.25);
+  background: rgb(var(--surface-rgb) / 0.5); }
+.empty-card h2 { margin: 0 0 6px; font-size: 18px; color: rgb(var(--accent-soft-rgb)); }
+.empty-card p { margin: 0 auto; max-width: 46ch; color: rgb(var(--muted-rgb)); font-size: 13.5px; }
