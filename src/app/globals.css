@@ -464,3 +464,19 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
 @media (max-width: 980px) {
   .hero-bust { display: none; }
 }
+
+/* The owner's gear sits beside the view controls and only exists for that role. */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  color: rgb(var(--accent-rgb));
+  background: rgb(6 11 19 / 0.6);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.icon-btn:hover { border-color: rgb(var(--accent-rgb) / 0.6); background: rgb(var(--accent-rgb) / 0.12); }
+.icon-btn svg { width: 16px; height: 16px; }

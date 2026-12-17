@@ -4,6 +4,7 @@ import ViewControls from "@/components/ViewControls";
 import AssistantDock from "@/components/AssistantDock";
 import "./globals.css";
 import { getSettings } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
 
 function hexToRgbTriplet(hex: string): string {
   const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
@@ -84,6 +85,7 @@ function LaurelMark() {
 }
 
 const ICON = {
+  gear: "M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3h.1A2 2 0 1 1 13 3v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9v.1a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.9z",
   home: "M3 11l9-8 9 8v9a2 2 0 0 1-2 2h-4v-6H9v6H5a2 2 0 0 1-2-2z",
   problems: "M4 5h16M4 12h10M4 19h7",
   contests: "M8 3h8v5a4 4 0 0 1-8 0zM5 4H3v2a3 3 0 0 0 3 3M19 4h2v2a3 3 0 0 1-3 3M9 21h6M12 12v9",
@@ -111,10 +113,11 @@ function NavIcon({ name }: { name: keyof typeof ICON }) {
   );
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The owner's accent colour is applied as the site-wide CSS variable, so one
   // setting changes the whole palette instead of a preview that goes nowhere.
   const accent = getSettings().accent || "#d9b45a";
+  const user = await currentUser();
   const accentStyle = { "--accent-rgb": hexToRgbTriplet(accent) } as React.CSSProperties;
   return (
     <html lang="ar" dir="rtl" style={accentStyle}>
@@ -141,6 +144,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 ))}
               </nav>
               <span className="spacer" />
+              {user && user.role === "owner" ? (
+                <Link href="/ops-7f21c9" className="icon-btn" aria-label="لوحة التحكم" title="لوحة التحكم">
+                  <NavIcon name="gear" />
+                </Link>
+              ) : null}
               <ViewControls />
               <Link href="/problems" className="btn btn-gold btn-sm">
                 ابدأ التدريب
