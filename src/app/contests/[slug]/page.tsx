@@ -100,6 +100,7 @@ export default async function ContestPage({ params }: PageProps) {
               </div>
             ))}
           </div>
+        )}
       </section>
 
       <section className="card stack" style={{ gap: 8 }}>
