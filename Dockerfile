@@ -14,7 +14,7 @@ ENV NODE_ENV=production \
     JUDGECRAFT_DATA_DIR=/data \
     JUDGE_RUNNER_BIN=/usr/local/bin/jcrun
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 g++ gcc ca-certificates tini \
+ && apt-get install -y --no-install-recommends python3 g++ gcc ca-certificates tini gosu \
  && rm -rf /var/lib/apt/lists/*
 
 # The launcher that confines student code (rlimits + seccomp, no sockets).
@@ -31,9 +31,11 @@ COPY --from=build /app/next.config.mjs ./next.config.mjs
 COPY --from=build /app/public ./public
 
 RUN mkdir -p /data && chown -R node:node /data /app
-USER node
+
+# A volume mounted at /data arrives owned by root, so the entrypoint takes
+# ownership and then runs the server as node.
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+RUN chmod 755 /usr/local/bin/docker-entrypoint.sh
+
 EXPOSE 3000
-ENTRYPOINT ["/usr/bin/tini", "--"]
-# The public domain targets 3000, so the server binds it directly instead of
-# following the platform-injected PORT.
-CMD ["npx", "next", "start", "-p", "3000", "-H", "0.0.0.0"]
+ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/docker-entrypoint.sh"]
