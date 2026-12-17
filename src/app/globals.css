@@ -1107,6 +1107,10 @@ a:hover { opacity: 0.92; }
 .preview-shots {
   perspective: 1600px;
   perspective-origin: 50% 50%;
+  /* The frame itself turns like a page of a book; the shots inside just swap. */
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  animation: previewFrameTurn 18s infinite;
 }
 .preview-shots img {
   position: absolute;
@@ -1115,22 +1119,28 @@ a:hover { opacity: 0.92; }
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  opacity: 1;
-  transform-origin: left center;
-  backface-visibility: hidden;
-  animation: previewPageFlip 18s infinite;
+  opacity: 0;
+  animation: previewShotSwap 18s infinite;
   box-shadow: 0 12px 30px -18px rgb(0 0 0 / 0.8);
 }
-/* The shots turn over like the pages of a book, one page at a time. */
-@keyframes previewPageFlip {
-  0%   { transform: rotateY(0deg); opacity: 1; }
-  28%  { transform: rotateY(0deg); opacity: 1; }
-  32%  { transform: rotateY(-88deg); opacity: 1; }
-  33%  { transform: rotateY(-90deg); opacity: 0; }
-  99%  { transform: rotateY(-90deg); opacity: 0; }
-  100% { transform: rotateY(0deg); opacity: 0; }
+/* The frame turns like a page, and while it is turned the shot inside swaps. */
+@keyframes previewFrameTurn {
+  0%   { transform: rotateY(0deg); }
+  26%  { transform: rotateY(0deg); }
+  31%  { transform: rotateY(-62deg); }
+  33%  { transform: rotateY(-62deg); }
+  38%  { transform: rotateY(0deg); }
+  100% { transform: rotateY(0deg); }
+}
+@keyframes previewShotSwap {
+  0%   { opacity: 0; }
+  4%   { opacity: 1; }
+  29%  { opacity: 1; }
+  32%  { opacity: 0; }
+  100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .preview-shots { animation: none; }
   .preview-shots img { animation: none; }
   .preview-shots img:first-child { opacity: 1; }
 }
