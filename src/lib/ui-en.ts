@@ -171,14 +171,27 @@ export function translateUiText(raw: string): string | null {
   if (!text) return null;
   const exact = UI_EN[text];
   if (exact) return exact;
-  const counter = text.match(/^([٠-٩0-9]+)\s*(اختبار|اختبارات|مسألة|مادة|مواد|ميجابايت|م\.ث)$/);
+  const counter =
+    text.match(/^([٠-٩0-9]+)\s*(اختبار|اختبارات|مسألة|مادة|مواد|ميجابايت|م\.ث)$/) ??
+    text.match(/^(اختبار|اختبارات|مسألة|مادة|مواد|ميجابايت|م\.ث)\s*([٠-٩0-9]+)$/);
   if (counter) {
-    const count = Number(latinDigits(counter[1]));
-    const unit = counter[2];
+    const numericFirst = /^[٠-٩0-9]/.test(counter[1]);
+    const count = Number(latinDigits(numericFirst ? counter[1] : counter[2]));
+    const unit = numericFirst ? counter[2] : counter[1];
     if (unit === "ميجابايت") return `${count} MB`;
     if (unit === "م.ث") return `${count} ms`;
     if (unit === "اختبار" || unit === "اختبارات") return `${count} ${count === 1 ? "test" : "tests"}`;
     return `${count} ${count === 1 ? "problem" : "problems"}`;
   }
   return null;
+}
+
+/** Dates and times written the way an English page writes them, digits included. */
+export function localizeNumbers(raw: string): string {
+  const text = latinDigits(raw);
+  if (!/[0-9]/.test(text)) return text;
+  return text
+    .replace(/\s*ص\s*$/, " AM")
+    .replace(/\s*م\s*$/, " PM")
+    .replace(/\u066B/g, ".");
 }

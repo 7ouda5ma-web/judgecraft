@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { translateUiText } from "@/lib/ui-en";
+import { localizeNumbers, translateUiText } from "@/lib/ui-en";
 
 const FLAG = "jc_lang";
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "INPUT", "SELECT", "OPTION", "SVG", "PATH", "KBD", "SAMP"]);
@@ -131,11 +131,20 @@ export default function LanguageToggle() {
         const raw = node.nodeValue ?? "";
         const key = raw.trim();
         const hit = translated.get(key);
-        if (!hit) continue;
+        if (!hit) {
+          // A date like "١٧/١٢/٢٠٢٦، ٦:٥٨ ص" is data: same value, written the
+          // way an English page writes it.
+          const localised = localizeNumbers(raw);
+          if (localised !== raw) {
+            texts.current.push({ node, text: raw });
+            node.nodeValue = localised;
+          }
+          continue;
+        }
         const leading = raw.match(/^\s*/)?.[0] ?? "";
         const trailing = raw.match(/\s*$/)?.[0] ?? "";
         texts.current.push({ node, text: raw });
-        node.nodeValue = `${leading}${isolate(hit)}${trailing}`;
+        node.nodeValue = `${leading}${isolate(localizeNumbers(hit))}${trailing}`;
       }
       for (const item of elements) {
         const hit = translated.get(item.value.trim());
