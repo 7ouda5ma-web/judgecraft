@@ -1,0 +1,229 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
+import { getDb } from "@/lib/db";
+
+async function requireOwner() {
+  const user = await currentUser();
+  if (!user) redirect("/ops-7f21c9/signin");
+  if (user.role !== "owner") redirect("/");
+  return user;
+}
+
+function text(form: FormData, key: string): string {
+  const value = form.get(key);
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function number(form: FormData, key: string, fallback: number): number {
+  const value = Number(text(form, key));
+  return Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
+}
+
+function refreshAll() {
+  revalidatePath("/ops-7f21c9");
+  revalidatePath("/problems");
+  revalidatePath("/boxes");
+  revalidatePath("/materials");
+  revalidatePath("/exams");
+  revalidatePath("/contests");
+}
+
+/* ------------------------------- problems ------------------------------- */
+
+export async function saveProblem(form: FormData) {
+  await requireOwner();
+  const db = getDb();
+  const id = Number(text(form, "id"));
+  const slug = text(form, "slug").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+  const titleAr = text(form, "title_ar");
+  if (!slug || !titleAr) return;
+  const fields = {
+    slug,
+    title_ar: titleAr,
+    title_en: text(form, "title_en") || slug,
+    difficulty: ["easy", "medium", "hard"].includes(text(form, "difficulty")) ? text(form, "difficulty") : "easy",
+    statement_md: text(form, "statement_md"),
+    constraints_ar: text(form, "constraints_ar"),
+    time_limit_ms: number(form, "time_limit_ms", 2000),
+    memory_limit_mb: number(form, "memory_limit_mb", 256),
+    starter_py: text(form, "starter_py"),
+    starter_cpp: text(form, "starter_cpp"),
+    topics: JSON.stringify(
+      text(form, "topics")
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  };
+  if (id > 0) {
+    db.prepare(
+      `UPDATE problems SET slug = @slug, title_ar = @title_ar, title_en = @title_en, difficulty = @difficulty,
+        statement_md = @statement_md, constraints_ar = @constraints_ar, time_limit_ms = @time_limit_ms,
+        memory_limit_mb = @memory_limit_mb, starter_py = @starter_py, starter_cpp = @starter_cpp, topics = @topics
+       WHERE id = @id`,
+    ).run({ ...fields, id });
+  } else {
+    const position = (db.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS n FROM problems").get() as { n: number }).n;
+    db.prepare(
+      `INSERT INTO problems (slug, title_ar, title_en, difficulty, topics, statement_md, statement_en,
+        constraints_ar, constraints_en, editorial_ar, editorial_en, time_limit_ms, memory_limit_mb,
+        starter_py, starter_cpp, reference_py, reference_cpp, position)
+       VALUES (@slug, @title_ar, @title_en, @difficulty, @topics, @statement_md, '', @constraints_ar, '', '', '',
+        @time_limit_ms, @memory_limit_mb, @starter_py, @starter_cpp, '', '', @position)`,
+    ).run({ ...fields, position });
+  }
+  refreshAll();
+  redirect("/ops-7f21c9/problems");
+}
+
+export async function deleteProblem(form: FormData) {
+  await requireOwner();
+  const id = Number(text(form, "id"));
+  if (id > 0) getDb().prepare("DELETE FROM problems WHERE id = ?").run(id);
+  refreshAll();
+  redirect("/ops-7f21c9/problems");
+}
+
+/* --------------------------------- boxes -------------------------------- */
+
+export async function saveBox(form: FormData) {
+  await requireOwner();
+  const db = getDb();
+  const id = Number(text(form, "id"));
+  const slug = text(form, "slug").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+  const titleAr = text(form, "title_ar");
+  if (!slug || !titleAr) return;
+  const fields = {
+    slug,
+    title_ar: titleAr,
+    subtitle_ar: text(form, "subtitle_ar"),
+    description_ar: text(form, "description_ar"),
+    color: text(form, "color") || "#4f7cff",
+    icon: text(form, "icon") || "book",
+  };
+  if (id > 0) {
+    db.prepare(
+      `UPDATE boxes SET slug = @slug, title_ar = @title_ar, subtitle_ar = @subtitle_ar,
+        description_ar = @description_ar, color = @color, icon = @icon WHERE id = @id`,
+    ).run({ ...fields, id });
+  } else {
+    const position = (db.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS n FROM boxes").get() as { n: number }).n;
+    db.prepare(
+      `INSERT INTO boxes (slug, title_ar, subtitle_ar, description_ar, color, icon, position)
+       VALUES (@slug, @title_ar, @subtitle_ar, @description_ar, @color, @icon, @position)`,
+    ).run({ ...fields, position });
+  }
+  refreshAll();
+  redirect("/ops-7f21c9/boxes");
+}
+
+/* ------------------------------- materials ------------------------------ */
+
+export async function saveMaterial(form: FormData) {
+  await requireOwner();
+  const db = getDb();
+  const id = Number(text(form, "id"));
+  const boxId = Number(text(form, "box_id"));
+  const titleAr = text(form, "title_ar");
+  if (!boxId || !titleAr) return;
+  const fields = {
+    box_id: boxId,
+    kind: text(form, "kind") || "lesson",
+    title_ar: titleAr,
+    body_md: text(form, "body_md"),
+    problem_slug: text(form, "problem_slug") || null,
+  };
+  if (id > 0) {
+    db.prepare(
+      `UPDATE materials SET box_id = @box_id, kind = @kind, title_ar = @title_ar, body_md = @body_md,
+        problem_slug = @problem_slug WHERE id = @id`,
+    ).run({ ...fields, id });
+  } else {
+    const position = (
+      db.prepare("SELECT COALESCE(MAX(position), 0) + 1 AS n FROM materials WHERE box_id = ?").get(boxId) as {
+        n: number;
+      }
+    ).n;
+    db.prepare(
+      `INSERT INTO materials (box_id, kind, title_ar, body_md, problem_slug, position)
+       VALUES (@box_id, @kind, @title_ar, @body_md, @problem_slug, @position)`,
+    ).run({ ...fields, position });
+  }
+  refreshAll();
+  redirect("/ops-7f21c9/materials");
+}
+
+export async function deleteMaterial(form: FormData) {
+  await requireOwner();
+  const id = Number(text(form, "id"));
+  if (id > 0) getDb().prepare("DELETE FROM materials WHERE id = ?").run(id);
+  refreshAll();
+  redirect("/ops-7f21c9/materials");
+}
+
+/* --------------------------------- users -------------------------------- */
+
+export async function saveUserRole(form: FormData) {
+  const owner = await requireOwner();
+  const id = Number(text(form, "id"));
+  const role = text(form, "role") === "owner" ? "owner" : "student";
+  if (id > 0 && id !== owner.id) getDb().prepare("UPDATE users SET role = ? WHERE id = ?").run(role, id);
+  revalidatePath("/ops-7f21c9/users");
+}
+
+export async function deleteUser(form: FormData) {
+  const owner = await requireOwner();
+  const id = Number(text(form, "id"));
+  if (id > 0 && id !== owner.id) getDb().prepare("DELETE FROM users WHERE id = ?").run(id);
+  revalidatePath("/ops-7f21c9/users");
+}
+
+/* -------------------------------- settings ------------------------------ */
+
+export async function saveSettings(form: FormData) {
+  await requireOwner();
+  const db = getDb();
+  const pairs: [string, string][] = [
+    ["site_name", text(form, "site_name")],
+    ["tagline", text(form, "tagline")],
+    ["accent", text(form, "accent")],
+    ["announcement", text(form, "announcement")],
+  ];
+  const statement = db.prepare(
+    "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+  );
+  for (const [key, value] of pairs) statement.run(key, value);
+  revalidatePath("/");
+  revalidatePath("/ops-7f21c9/settings");
+}
+
+/* -------------------------------- contests ------------------------------ */
+
+export async function createContest(form: FormData) {
+  await requireOwner();
+  const db = getDb();
+  const slug = text(form, "slug").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
+  const titleAr = text(form, "title_ar");
+  const startsAt = Date.parse(text(form, "starts_at"));
+  const endsAt = Date.parse(text(form, "ends_at"));
+  if (!slug || !titleAr || Number.isNaN(startsAt) || Number.isNaN(endsAt) || endsAt <= startsAt) return;
+  const now = Math.floor(Date.now() / 1000);
+  db.prepare(
+    `INSERT INTO contests (slug, title_ar, description_ar, starts_at, ends_at, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).run(slug, titleAr, text(form, "description_ar"), Math.floor(startsAt / 1000), Math.floor(endsAt / 1000), now);
+  const contestId = (
+    db.prepare("SELECT id FROM contests WHERE slug = ?").get(slug) as { id: number }
+  ).id;
+  const slugs = text(form, "problems")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const insert = db.prepare("INSERT OR REPLACE INTO contest_problems (contest_id, problem_slug, position) VALUES (?, ?, ?)");
+  slugs.forEach((problemSlug, index) => insert.run(contestId, problemSlug, index));
+  revalidatePath("/contests");
+  redirect("/contests");
+}

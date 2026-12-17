@@ -1,0 +1,112 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { currentUser } from "@/lib/auth";
+import { getSettings, listContests } from "@/lib/db";
+import AdminNav from "../AdminNav";
+import { createContest, saveSettings } from "../actions";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "الإعدادات — لوحة التحكم", robots: { index: false, follow: false } };
+
+export default async function AdminSettings() {
+  const user = await currentUser();
+  if (!user) redirect("/ops-7f21c9/signin");
+  if (user.role !== "owner") redirect("/");
+
+  const settings = getSettings();
+  const contests = listContests();
+
+  return (
+    <div className="stack" style={{ gap: 16 }}>
+      <div className="section-head">
+        <h1 className="h2">الإعدادات</h1>
+      </div>
+      <AdminNav active="/ops-7f21c9/settings" />
+
+      <form action={saveSettings} className="card stack" style={{ gap: 10 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          إعدادات الموقع
+        </h2>
+        <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+          <label className="stack small" style={{ gap: 4 }}>
+            اسم الموقع
+            <input className="input" name="site_name" defaultValue={settings.site_name ?? "JudgeCraft"} />
+          </label>
+          <label className="stack small" style={{ gap: 4 }}>
+            السطر التعريفي
+            <input className="input" name="tagline" defaultValue={settings.tagline ?? ""} />
+          </label>
+          <label className="stack small" style={{ gap: 4 }}>
+            اللون المميز
+            <input className="input" name="accent" dir="ltr" defaultValue={settings.accent ?? "#d4af37"} />
+          </label>
+        </div>
+        <label className="stack small" style={{ gap: 4 }}>
+          إعلان يظهر للزوار
+          <textarea className="input" name="announcement" rows={2} defaultValue={settings.announcement ?? ""} />
+        </label>
+        <div className="row">
+          <button className="btn btn-gold btn-sm" type="submit">
+            حفظ الإعدادات
+          </button>
+        </div>
+      </form>
+
+      <form action={createContest} className="card stack" style={{ gap: 10 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          مسابقة جديدة
+        </h2>
+        <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+          <label className="stack small" style={{ gap: 4 }}>
+            المعرّف
+            <input className="input" name="slug" dir="ltr" required />
+          </label>
+          <label className="stack small" style={{ gap: 4 }}>
+            العنوان
+            <input className="input" name="title_ar" required />
+          </label>
+          <label className="stack small" style={{ gap: 4 }}>
+            البداية
+            <input className="input" name="starts_at" type="datetime-local" required />
+          </label>
+          <label className="stack small" style={{ gap: 4 }}>
+            النهاية
+            <input className="input" name="ends_at" type="datetime-local" required />
+          </label>
+        </div>
+        <label className="stack small" style={{ gap: 4 }}>
+          الوصف
+          <textarea className="input" name="description_ar" rows={2} />
+        </label>
+        <label className="stack small" style={{ gap: 4 }}>
+          مسائل المسابقة (slug مفصولة بفاصلة)
+          <input className="input" name="problems" dir="ltr" placeholder="sum-numbers, count-evens" />
+        </label>
+        <div className="row">
+          <button className="btn btn-gold btn-sm" type="submit">
+            أنشئ المسابقة
+          </button>
+        </div>
+      </form>
+
+      <section className="card stack" style={{ gap: 8 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          المسابقات الحالية
+        </h2>
+        {contests.length === 0 ? (
+          <p className="small muted" style={{ margin: 0 }}>
+            لا توجد مسابقات بعد.
+          </p>
+        ) : (
+          contests.map((contest) => (
+            <div key={contest.id} className="row small">
+              <span>{contest.title_ar}</span>
+              <span className="spacer" />
+              <span className="tiny muted mono">{contest.problem_count} مسألة</span>
+            </div>
+          ))
+        )}
+      </section>
+    </div>
+  );
+}

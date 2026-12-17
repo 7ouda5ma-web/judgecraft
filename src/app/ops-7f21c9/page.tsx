@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { curriculumStats, getDb, platformStats } from "@/lib/db";
+import AdminNav from "./AdminNav";
 
 export const dynamic = "force-dynamic";
 
@@ -41,6 +42,8 @@ export default async function AdminDashboard() {
           </button>
         </form>
       </div>
+
+      <AdminNav active="/ops-7f21c9" />
 
       <section className="stat-row">
         <div className="stat">

@@ -177,6 +177,10 @@ CREATE TABLE IF NOT EXISTS rating_history (
 );
 CREATE INDEX IF NOT EXISTS idx_rating_history_guest ON rating_history(guest_id, id);
 CREATE INDEX IF NOT EXISTS idx_ratings_rating ON ratings(rating DESC, solved DESC);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL DEFAULT ''
+);
 CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -965,6 +969,11 @@ export function contestStandings(contest: ContestRow): StandingRow[] {
     }))
     .filter((row) => row.solved > 0)
     .sort((a, b) => b.solved - a.solved || a.penalty - b.penalty || a.lastAcceptedAt - b.lastAcceptedAt);
+}
+
+export function getSettings(): Record<string, string> {
+  const rows = getDb().prepare("SELECT key, value FROM settings").all() as { key: string; value: string }[];
+  return Object.fromEntries(rows.map((row) => [row.key, row.value]));
 }
 
 export function curriculumStats() {
