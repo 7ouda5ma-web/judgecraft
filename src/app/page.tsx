@@ -5,80 +5,132 @@ export const dynamic = "force-dynamic";
 
 const DIFFICULTY_LABEL: Record<string, string> = { easy: "سهل", medium: "متوسط", hard: "صعب" };
 
+const PILLS = [
+  { ar: "التحكيم الفوري", en: "Live Judge" },
+  { ar: "المدرب الذكي", en: "AI Coach" },
+  { ar: "خريطة نقاط الضعف", en: "Weakness Map" },
+  { ar: "المواد المنهجية", en: "Curriculum" },
+];
+
+const BOOKS = [
+  { title: "أساسيات البرمجة التأسيسية", sub: "Basics & OOP · Big O · Data Types · Vectors · Sets · Maps" },
+  { title: "الخوارزميات والمهارات البرمجية", sub: "Arrays & Prefix Sum · Two Pointers · Sliding Window" },
+  { title: "هيكل البيانات المتقدم", sub: "Complexity · Binary Search · Recursion · Iterative" },
+  { title: "الرياضيات والبرمجة", sub: "Number Theory · Primes · GCD · Combinatorics" },
+  { title: "البرمجة الديناميكية والرسوم البيانية", sub: "Greedy · DP · Graph Algorithms · Dijkstra" },
+];
+
 export default function HomePage() {
   const stats = platformStats();
   const counts = difficultyCounts();
-  const topics = allTopics().slice(0, 6);
-  const problems = listProblems().slice(0, 5);
+  const topics = allTopics().slice(0, 8);
+  const featured = listProblems().slice(0, 6);
 
   return (
-    <div className="stack" style={{ gap: 26 }}>
-      <section className="hero stack">
-        <span className="hero-eyebrow">● تدريب ICPC بالعربية</span>
-        <h1 className="h1">
-          تدرّب على المسائل،
-          <br />
-          ودع <span className="gold">سقراط</span> يرشدك إلى خطئك.
-        </h1>
-        <div className="rule" />
-        <p>
-          منصة تدريب عربية للبرمجة التنافسية. اكتب حلك بلغة بايثون أو C++، وسيصدر الحكم فورًا من مصحّح حقيقي
-          على كل اختبارات المسألة. وإن أخطأت، يسألك سقراط سؤالًا واحدًا في كل مرة حتى تكتشف الخطأ بنفسك،
-          دون أن يعطيك الحل أبدًا.
-        </p>
-        <div className="row">
-          <Link href="/problems" className="btn btn-gold">
-            ابدأ التدريب الآن
-          </Link>
-          <a href="/api/health" className="btn btn-ghost">
-            حالة المصحّح
-          </a>
+    <div className="stack" style={{ gap: 30 }}>
+      <section className="poster">
+        <span className="glyph glyph-1">a₁x + b₁y = c₁</span>
+        <span className="glyph glyph-2">π ≈ 3.14159</span>
+        <span className="glyph glyph-3">f(x) = ∫ x² dx</span>
+        <span className="glyph glyph-4">O(n log n)</span>
+        <span className="glyph glyph-5">{"{ }"}</span>
+        <span className="glyph glyph-6">{"// graph"}</span>
+
+        <div className="poster-inner">
+          <span className="poster-word">JudgeCraft</span>
+          <div className="poster-tag">
+            <span>منصة تدريب سقراط الذكي للبرمجة التنافسية</span>
+            <span className="dot-sep" />
+            <span>BATU ICPC</span>
+          </div>
+          <h1 className="poster-head">منظومة التدريب والتأهيل المتكاملة للمسابقات البرمجية</h1>
+          <div className="poster-pills">
+            {PILLS.map((pill) => (
+              <div key={pill.en} className="pill">
+                <span className="pill-ar">{pill.ar}</span>
+                <span className="pill-en">{pill.en}</span>
+              </div>
+            ))}
+          </div>
+          <div className="row" style={{ justifyContent: "center", marginTop: 6 }}>
+            <Link href="/problems" className="btn btn-gold">
+              ابدأ التدريب
+            </Link>
+            <Link href="/problems?difficulty=medium" className="btn btn-ghost">
+              تحدّي متوسط
+            </Link>
+          </div>
         </div>
       </section>
 
       <section className="stat-row">
         <div className="stat">
           <div className="stat-num">{stats.problems}</div>
-          <div className="stat-label">مسألة جاهزة</div>
+          <div className="stat-label">مسألة في المصحّح</div>
         </div>
         <div className="stat">
           <div className="stat-num">{stats.tests}</div>
-          <div className="stat-label">اختبار حقيقي</div>
+          <div className="stat-label">اختبار آلي</div>
         </div>
         <div className="stat">
-          <div className="stat-num">{counts.easy}</div>
-          <div className="stat-label">مسألة سهلة للبداية</div>
+          <div className="stat-num">{counts.easy + counts.medium + counts.hard}</div>
+          <div className="stat-label">مسألة مصنّفة</div>
         </div>
         <div className="stat">
           <div className="stat-num">2</div>
-          <div className="stat-label">لغات: بايثون وC++</div>
+          <div className="stat-label">بايثون وC++</div>
         </div>
       </section>
 
-      <section className="feature-grid">
-        <article className="card card-gold">
-          <h2 className="h3 gold">مصحّح حقيقي</h2>
-          <p className="soft small">
-            يُترجم كود C++ ويُشغّل بايثون داخل حدود زمنية وذاكرية، ويقارن مخرجك بالمتوقع على كل الاختبارات،
-            ثم يخبرك بأول اختبار فشل.
+      <section className="stack" style={{ gap: 12 }}>
+        <div className="section-head">
+          <h2 className="h2">المواد والكتب المنهجية الخمسة</h2>
+          <span className="spacer" />
+          <span className="tiny muted">خمس مسارات مرتبة من الأساسيات إلى الرسوم البيانية</span>
+        </div>
+        <div className="shelf">
+          {BOOKS.map((book, index) => (
+            <article key={book.title} className="book">
+              <div className="book-cover">
+                <span className="book-num">{index + 1}</span>
+              </div>
+              <div className="book-body">
+                <span className="book-tag">المادة {index + 1}</span>
+                <span className="book-title">{book.title}</span>
+                <span className="book-sub">{book.sub}</span>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="tiles">
+        <article className="tile">
+          <div className="tile-num">01</div>
+          <h3>تحكيم فوري حقيقي</h3>
+          <p>
+            كودك يُترجم ويُشغّل على كل اختبارات المسألة داخل بيئة معزولة، ويصدر الحكم في أقل من ثانية:
+            مقبول، إجابة خطأ، تجاوز وقت، خطأ تشغيل، أو خطأ ترجمة.
           </p>
         </article>
-        <article className="card">
-          <h2 className="h3">سقراط لا يعطيك الحل</h2>
-          <p className="soft small">
-            مدرب يرى كودك ونتيجة إرسالك، ويرد بسؤال واحد قصير في كل مرة. كل رد يمر على فلتر يمنع تسريب الكود
-            أو الحل.
+        <article className="tile">
+          <div className="tile-num">02</div>
+          <h3>سقراط لا يعطيك الحل</h3>
+          <p>
+            يرى كودك ونتيجة إرسالك، ويسألك سؤالًا واحدًا في كل مرة حتى تكتشف الخطأ بنفسك. كل رد يمر على
+            فلتر يمنع تسريب الكود أو الحل.
           </p>
         </article>
-        <article className="card">
-          <h2 className="h3">بدون تسجيل</h2>
-          <p className="soft small">اقرأ المسائل وأرسل الحلول مباشرة. لا حساب، لا بريد، ولا انتظار موافقة.</p>
+        <article className="tile">
+          <div className="tile-num">03</div>
+          <h3>بلا تسجيل للبدء</h3>
+          <p>اقرأ المسائل وأرسل الحلول مباشرة. لا حساب ولا انتظار، والتصحيح يعمل من أول دقيقة.</p>
         </article>
       </section>
 
-      <section className="stack">
-        <div className="row">
-          <h2 className="h2">أحدث المسائل</h2>
+      <section className="stack" style={{ gap: 12 }}>
+        <div className="section-head">
+          <h2 className="h2">مسائل للبدء الآن</h2>
           <span className="spacer" />
           <Link href="/problems" className="btn btn-sm btn-ghost">
             كل المسائل
@@ -86,7 +138,7 @@ export default function HomePage() {
         </div>
         <div className="card" style={{ padding: 0 }}>
           <div className="problem-table">
-            {problems.map((problem) => (
+            {featured.map((problem) => (
               <div key={problem.slug} className="problem-row">
                 <span className="problem-num">#{problem.position + 1}</span>
                 <div>
@@ -108,7 +160,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="stack">
+      <section className="stack" style={{ gap: 10 }}>
         <h2 className="h2">الموضوعات</h2>
         <div className="filter-group">
           {topics.map((topic) => (
@@ -118,6 +170,14 @@ export default function HomePage() {
           ))}
         </div>
       </section>
+
+      <p className="poster-footer">
+        BATU ICPC Community
+        <span className="dot-sep" />
+        جامعة برج العرب التكنولوجية
+        <span className="dot-sep" />
+        منصة JudgeCraft
+      </p>
     </div>
   );
 }
