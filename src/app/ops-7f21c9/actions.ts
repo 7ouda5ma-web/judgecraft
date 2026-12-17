@@ -6,6 +6,13 @@ import { currentUser } from "@/lib/auth";
 import { audit, getDb, saveUpload } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 
+/** Only the configured primary owner may act on other owner accounts. */
+async function requirePrimaryOwner() {
+  const owner = await currentUser();
+  const configured = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+  return Boolean(owner && configured && owner.email.toLowerCase() === configured);
+}
+
 async function requireOwner() {
   const user = await currentUser();
   if (!user) redirect("/ops-7f21c9/signin");
@@ -192,6 +199,9 @@ export async function deleteMaterial(form: FormData) {
 
 export async function saveUserRole(form: FormData) {
   const owner = await requireOwner();
+  const targetId = Number(text(form, "id"));
+  const target = getDb().prepare("SELECT role FROM users WHERE id = ?").get(targetId) as { role: string } | undefined;
+  if (target?.role === "owner" && !(await requirePrimaryOwner())) return;
   const id = Number(text(form, "id"));
   const role = text(form, "role") === "owner" ? "owner" : "student";
   log(owner.email, "user.role", String(id), role);
@@ -201,6 +211,12 @@ export async function saveUserRole(form: FormData) {
 
 export async function deleteUser(form: FormData) {
   const owner = await requireOwner();
+  const targetId = Number(text(form, "id"));
+  const target = getDb().prepare("SELECT role FROM users WHERE id = ?").get(targetId) as { role: string } | undefined;
+  if (target?.role === "owner") {
+    const owners = (getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'owner'").get() as { n: number }).n;
+    if (owners <= 1 || !(await requirePrimaryOwner())) return;
+  }
   const id = Number(text(form, "id"));
   log(owner.email, "user.delete", String(id));
   if (id > 0 && id !== owner.id) getDb().prepare("DELETE FROM users WHERE id = ?").run(id);
@@ -350,6 +366,9 @@ export async function addUser(form: FormData) {
 /** Sets a new password for a user without touching anything else. */
 export async function setUserPassword(form: FormData) {
   const owner = await requireOwner();
+  const targetId = Number(text(form, "id"));
+  const target = getDb().prepare("SELECT role FROM users WHERE id = ?").get(targetId) as { role: string } | undefined;
+  if (target?.role === "owner" && !(await requirePrimaryOwner())) return;
   const id = Number(text(form, "id"));
   const password = text(form, "password");
   if (!id || password.length < 8) return;
@@ -397,6 +416,7 @@ export async function updateContest(form: FormData) {
 /** Promotes an existing account to admin by email; the address must already exist. */
 export async function promoteAdmin(form: FormData) {
   const owner = await requireOwner();
+  if (!(await requirePrimaryOwner())) return;
   const email = text(form, "email").trim().toLowerCase();
   const db = getDb();
   const row = db.prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: number } | undefined;

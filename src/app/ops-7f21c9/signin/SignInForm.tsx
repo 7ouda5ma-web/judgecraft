@@ -36,14 +36,9 @@ export default function SignInForm() {
 
   return (
     <form className="card stack" style={{ gap: 10 }} onSubmit={submit}>
-      <div className="seg" style={{ alignSelf: "center" }}>
-        <button type="button" data-on={mode === "login"} onClick={() => setMode("login")}>
-          دخول
-        </button>
-        <button type="button" data-on={mode === "register"} onClick={() => setMode("register")}>
-          إنشاء حساب
-        </button>
-      </div>
+      <p className="tiny muted" style={{ margin: 0, textAlign: "center" }}>
+        الحسابات بتتضاف من لوحة التحكم. لو محتاج حساب، كلّم مسؤول المنصة.
+      </p>
       {mode === "register" ? (
         <input
           className="search-input"
