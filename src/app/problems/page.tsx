@@ -69,7 +69,7 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
             type="search"
             name="q"
             defaultValue={q}
-            placeholder="ابحث بالاسم أو بالمعرّف…"
+            placeholder="ابحث بالاسم أو الموضوع: ماث، مصفوفات، dp…"
             aria-label="ابحث في المسائل"
             style={{ flex: 1, minWidth: 200 }}
           />

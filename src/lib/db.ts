@@ -1,4 +1,5 @@
 import Database from "better-sqlite3";
+import { TOPIC_ALIASES, matchingTopics, textMatches } from "./search";
 import { TRACK_VIDEOS } from "./videos";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -614,10 +615,8 @@ const summarySelect = `
 export function listProblems(opts: { q?: string; difficulty?: string; topic?: string } = {}): ProblemSummary[] {
   const where: string[] = [];
   const params: Record<string, string> = {};
-  if (opts.q) {
-    where.push("(p.title_ar LIKE @q OR p.title_en LIKE @q OR p.slug LIKE @q)");
-    params.q = `%${opts.q}%`;
-  }
+  // The text search itself runs in JavaScript below: the bank is small, and a
+  // search has to understand Arabic spellings and topic names, which LIKE cannot.
   if (opts.difficulty && ["easy", "medium", "hard"].includes(opts.difficulty)) {
     where.push("p.difficulty = @difficulty");
     params.difficulty = opts.difficulty;
@@ -628,7 +627,15 @@ export function listProblems(opts: { q?: string; difficulty?: string; topic?: st
   }
   const sql = `${summarySelect} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY p.position ASC`;
   const rows = getDb().prepare(sql).all(params) as (Omit<ProblemSummary, "topics"> & { topics: string })[];
-  return rows.map((r) => ({ ...r, topics: JSON.parse(r.topics) as string[] }));
+  const list = rows.map((r) => ({ ...r, topics: JSON.parse(r.topics) as string[] }));
+  const q = opts.q?.trim();
+  if (!q) return list;
+  const everyTopic = [...new Set(list.flatMap((row) => row.topics))];
+  const topics = matchingTopics(q, everyTopic);
+  return list.filter((row) => {
+    if (textMatches(q, [row.title_ar, row.title_en, row.slug])) return true;
+    return row.topics.some((topic) => topics.includes(topic) || textMatches(q, [topic, ...(TOPIC_ALIASES[topic] ?? [])]));
+  });
 }
 
 export function allTopics(): { topic: string; count: number }[] {
