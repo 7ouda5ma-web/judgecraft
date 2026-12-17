@@ -1440,3 +1440,23 @@ export function syncTrackVideos(
   });
   run();
 }
+
+export interface WeaknessSummary {
+  classified: number;
+  kinds: number;
+  solved: number;
+}
+
+/** The three headline numbers above the weakness map. */
+export function weaknessSummary(guestId: string): WeaknessSummary {
+  if (!guestId) return { classified: 0, kinds: 0, solved: 0 };
+  const db = getDb();
+  const classified = (db.prepare("SELECT COUNT(*) AS n FROM mistakes WHERE guest_id = ?").get(guestId) as { n: number }).n;
+  const kinds = (
+    db.prepare("SELECT COUNT(DISTINCT category) AS n FROM mistakes WHERE guest_id = ?").get(guestId) as { n: number }
+  ).n;
+  const solved = (
+    db.prepare("SELECT COUNT(DISTINCT problem_id) AS n FROM submissions WHERE guest_id = ? AND verdict = 'AC'").get(guestId) as { n: number }
+  ).n;
+  return { classified, kinds, solved };
+}

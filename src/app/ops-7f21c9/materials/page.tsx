@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import AdminNav from "../AdminNav";
-import { deleteMaterial, saveMaterial } from "../actions";
+import ReorderList from "@/components/ReorderList";
+import { deleteMaterial, saveMaterial, reorderMaterials } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "المواد — لوحة التحكم", robots: { index: false, follow: false } };
@@ -49,6 +50,17 @@ export default async function AdminMaterials({ searchParams }: { searchParams: P
         <span className="chip chip-gold">{rows.length}</span>
       </div>
       <AdminNav active="/ops-7f21c9/materials" />
+
+      <details className="card">
+        <summary className="small" style={{ cursor: "pointer", fontWeight: 700 }}>ترتيب المواد بالسحب</summary>
+        <div style={{ marginTop: 10 }}>
+          <ReorderList
+            items={rows.map((row) => ({ id: row.id, label: row.title_ar, hint: row.box_title ?? "" }))}
+            action={reorderMaterials}
+            field="order"
+          />
+        </div>
+      </details>
 
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <Link href="/ops-7f21c9/materials" className={`btn btn-sm ${filterBox ? "btn-ghost" : "btn-gold"}`}>

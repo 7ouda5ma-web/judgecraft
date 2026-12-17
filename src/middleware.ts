@@ -5,7 +5,7 @@ import type { NextRequest } from "next/server";
  * There is no discoverable admin URL. Anything that guesses at the obvious
  * paths gets a real 404 instead of a redirect, so the panel cannot be probed.
  */
-const HIDDEN = [/^\/admin(\/|$)/, /^\/login(\/|$)/, /^\/register(\/|$)/];
+const HIDDEN = [/^\/admin(\/|$)/];
 
 /**
  * Enforced CSP. Scripts are allowed by nonce only (Next reads the nonce out of

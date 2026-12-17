@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import AdminNav from "../AdminNav";
-import { saveBox } from "../actions";
+import ReorderList from "@/components/ReorderList";
+import { reorderBoxes, saveBox } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الصناديق — لوحة التحكم", robots: { index: false, follow: false } };
@@ -34,6 +35,17 @@ export default async function AdminBoxes({ searchParams }: { searchParams: Promi
         <span className="chip chip-gold">{rows.length}</span>
       </div>
       <AdminNav active="/ops-7f21c9/boxes" />
+
+      <details className="card">
+        <summary className="small" style={{ cursor: "pointer", fontWeight: 700 }}>ترتيب الصناديق بالسحب</summary>
+        <div style={{ marginTop: 10 }}>
+          <ReorderList
+            items={rows.map((row) => ({ id: row.id, label: row.title_ar, hint: row.slug }))}
+            action={reorderBoxes}
+            field="order"
+          />
+        </div>
+      </details>
 
       <form action={saveBox} className="card stack" style={{ gap: 10 }}>
         <h2 className="h3" style={{ margin: 0 }}>

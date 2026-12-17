@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { recentDiagnoses, weaknessByCategory, weaknessByTopic } from "@/lib/db";
+import { recentDiagnoses, weaknessByCategory, weaknessByTopic, weaknessSummary } from "@/lib/db";
 import { GUEST_COOKIE } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +47,7 @@ export default async function WeaknessPage() {
   const guestId = cookieStore.get(GUEST_COOKIE)?.value ?? "";
   const topics = weaknessByTopic(guestId);
   const categories = weaknessByCategory(guestId);
+  const summary = weaknessSummary(guestId);
   const diagnoses = recentDiagnoses(guestId);
   const failures = topics.reduce((sum, topic) => sum + topic.failures, 0);
 
@@ -54,6 +55,9 @@ export default async function WeaknessPage() {
     <div className="stack" style={{ gap: 18 }}>
       <div className="section-head">
         <h1 className="h2">خريطة أخطائي</h1>
+        <span className="chip tiny">إجمالي الأخطاء المصنّفة: {summary.classified}</span>
+        <span className="chip tiny">أنواع مختلفة من الأخطاء: {summary.kinds}</span>
+        <span className="chip tiny">مسائل محلولة: {summary.solved}</span>
         {topics.length > 0 ? <span className="chip chip-gold">{topics.length} موضوع</span> : null}
       </div>
 

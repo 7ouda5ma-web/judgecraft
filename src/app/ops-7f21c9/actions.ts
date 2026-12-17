@@ -392,3 +392,40 @@ export async function updateContest(form: FormData) {
   revalidatePath("/contests");
   revalidatePath("/ops-7f21c9/contests");
 }
+
+/** Promotes an existing account to admin by email; the address must already exist. */
+export async function promoteAdmin(form: FormData) {
+  const owner = await requireOwner();
+  const email = text(form, "email").trim().toLowerCase();
+  const db = getDb();
+  const row = db.prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: number } | undefined;
+  if (!row) return;
+  db.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(row.id);
+  log(owner.email, "admin.promote", email, "");
+  revalidatePath("/ops-7f21c9/admins");
+  revalidatePath("/ops-7f21c9/users");
+}
+
+/** Saves the dragged order of the boxes. */
+export async function reorderBoxes(form: FormData) {
+  const owner = await requireOwner();
+  const ids = text(form, "order").split(",").map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0);
+  const db = getDb();
+  const update = db.prepare("UPDATE boxes SET position = ? WHERE id = ?");
+  db.transaction(() => ids.forEach((id, index) => update.run(index, id)))();
+  log(owner.email, "boxes.reorder", ids.join(","), "");
+  revalidatePath("/boxes");
+  revalidatePath("/ops-7f21c9/boxes");
+}
+
+/** Saves the dragged order of one box's materials. */
+export async function reorderMaterials(form: FormData) {
+  const owner = await requireOwner();
+  const ids = text(form, "order").split(",").map((value) => Number(value)).filter((value) => Number.isFinite(value) && value > 0);
+  const db = getDb();
+  const update = db.prepare("UPDATE materials SET position = ? WHERE id = ?");
+  db.transaction(() => ids.forEach((id, index) => update.run(index, id)))();
+  log(owner.email, "materials.reorder", ids.join(","), "");
+  revalidatePath("/boxes");
+  revalidatePath("/ops-7f21c9/materials");
+}

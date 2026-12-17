@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import AdminNav from "../AdminNav";
-import { saveUserRole } from "../actions";
+import { promoteAdmin, saveUserRole } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الأدمن — لوحة التحكم", robots: { index: false, follow: false } };
@@ -24,10 +24,11 @@ export default async function AdminAdmins() {
         <span className="chip chip-gold">{owners.length}</span>
       </div>
       <AdminNav active="/ops-7f21c9/admins" />
-      <p className="small muted" style={{ margin: 0 }}>
-        المالك يفتح لوحة التحكم ويعدّل المحتوى والحسابات. الترقية والتخفيض من تبويب الحسابات؛ هذه الصفحة تعرض
-        المالكين الحاليين فقط.
-      </p>
+      <form action={promoteAdmin} className="card row" style={{ gap: 8, flexWrap: "wrap" }}>
+        <input className="input" name="email" type="email" dir="ltr" placeholder="ايميل الحساب الموجود" required style={{ maxWidth: 280 }} />
+        <button type="submit" className="btn btn-gold btn-sm">أضف مشرف</button>
+        <span className="tiny muted">لازم يكون الحساب متسجل بالفعل — تقدر تنشئه من تبويب «المستخدمون».</span>
+      </form>
       <div className="card" style={{ padding: 0 }}>
         <div className="problem-table">
           {owners.map((row) => (
