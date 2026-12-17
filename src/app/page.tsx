@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } from "@/lib/db";
-import { HeroLaptop, SocratesBust } from "@/components/HeroArt";
+import { SocratesBust } from "@/components/HeroArt";
+import InteractiveLaptop from "@/components/InteractiveLaptop";
 import { currentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -8,10 +9,30 @@ export const dynamic = "force-dynamic";
 const DIFFICULTY_LABEL: Record<string, string> = { easy: "سهل", medium: "متوسط", hard: "صعب" };
 
 const PILLS = [
-  { ar: "التحكيم الفوري", en: "Live Judge" },
-  { ar: "المدرب الذكي", en: "AI Coach" },
-  { ar: "خريطة نقاط الضعف", en: "Weakness Map" },
-  { ar: "المواد المنهجية", en: "Curriculum" },
+  {
+    ar: "التحكيم الفوري",
+    en: "Live Judge",
+    desc: "بتكتب الحل وتشغّله على اختبارات المسألة في نفس الصفحة، والنتيجة بترجع لك فورًا.",
+    why: "بتستخدمه عشان تتأكد إن كودك صح قبل ما تدخل مسابقة أو امتحان.",
+  },
+  {
+    ar: "المدرب الذكي",
+    en: "AI Coach",
+    desc: "مساعد اسمه سقراط بيشرح الفكرة ويوجّهك من غير ما يديك الحل جاهز.",
+    why: "بتستخدمه لما تقف في مسألة وعايز تفهم الغلط بدل ما تدوّر على حل.",
+  },
+  {
+    ar: "خريطة نقاط الضعف",
+    en: "Weakness Map",
+    desc: "بتجمع أخطاءك على كل موضوع وتوريك أنهي نوع مسائل محتاج ترجع له.",
+    why: "بتستخدمها عشان تعرف تذاكر إيه بالظبط بدل ما تراجع كل حاجة.",
+  },
+  {
+    ar: "المواد المنهجية",
+    en: "Curriculum",
+    desc: "دروس ومسائل مرتبة في مسارات من الأساسيات لحد الخوارزميات المتقدمة.",
+    why: "بتستخدمها عشان تمشي بترتيب واضح من أول مسألة لحد المستوى اللي بعده.",
+  },
 ];
 
 const BOOKS = [
@@ -97,7 +118,13 @@ export default async function HomePage() {
           <h1 className="poster-head">منظومة التدريب والتأهيل المتكاملة للمسابقات البرمجية</h1>
           <div className="poster-pills">
             {PILLS.map((pill) => (
-              <div key={pill.en} className="pill">
+              <div
+                key={pill.en}
+                className="pill"
+                data-info-title={pill.ar}
+                data-info-desc={pill.desc}
+                data-info-why={pill.why}
+              >
                 <span className="pill-ar">{pill.ar}</span>
                 <span className="pill-en">{pill.en}</span>
               </div>
@@ -111,7 +138,7 @@ export default async function HomePage() {
               تحدّي متوسط
             </Link>
           </div>
-          <HeroLaptop />
+          <InteractiveLaptop />
         </div>
         <SocratesBust />
       </section>
