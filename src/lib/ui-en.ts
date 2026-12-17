@@ -229,8 +229,10 @@ export function localizeNumbers(raw: string): string {
   const text = latinDigits(raw);
   if (!/[0-9]/.test(text)) return text;
   return text
-    .replace(/\s*ص\s*/g, " AM ")
-    .replace(/\s*م\s*(?=[0-9]|$)/g, " PM ")
+    // Only a standalone ص/م is a time marker. Without the boundaries a word
+    // like «صفحة» turns into "AM فحة", which is exactly what happened.
+    .replace(/(^|[\s\d])ص(?=[\s,]|$)/g, "$1AM ")
+    .replace(/(^|[\s\d])م(?=[\s,]|$)/g, "$1PM ")
     .replace(/\u060C/g, ",")
     .replace(/\u066B/g, ".")
     .replace(/\s{2,}/g, " ")
