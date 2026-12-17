@@ -19,27 +19,35 @@ export type ThemeTokens = {
 export const THEME_PRESETS: { id: string; name_ar: string; tokens: ThemeTokens }[] = [
   {
     id: "navy-gold",
-    name_ar: "كحلي وذهبي (الافتراضي)",
+    name_ar: "داكن — كحلي وذهبي",
     tokens: { mode: "dark", primary: "#0a1420", accent: "#d9b45a", bg: "#060b13", surface: "#101f30", text: "#e8eef6" },
   },
   {
-    id: "black-red",
-    name_ar: "أسود وأحمر",
-    tokens: { mode: "dark", primary: "#141414", accent: "#e0483c", bg: "#0a0a0a", surface: "#181212", text: "#f7eded" },
-  },
-  {
     id: "white-green",
-    name_ar: "أبيض وأخضر",
+    name_ar: "فاتح — أبيض وأخضر",
     tokens: { mode: "light", primary: "#e8f2ec", accent: "#1f7a4d", bg: "#f5f8f6", surface: "#ffffff", text: "#0f1a14" },
-  },
-  {
-    id: "night-violet",
-    name_ar: "ليل بنفسجي",
-    tokens: { mode: "dark", primary: "#0d0b1c", accent: "#a78bfa", bg: "#080713", surface: "#161233", text: "#ece9ff" },
   },
 ];
 
 export const DEFAULT_TOKENS: ThemeTokens = THEME_PRESETS[0].tokens;
+
+/** The two modes the platform offers: داكن (navy/gold) and فاتح (white/green). */
+export const MODE_TOKENS: Record<ThemeMode, ThemeTokens> = {
+  dark: THEME_PRESETS.find((preset) => preset.id === "navy-gold")!.tokens,
+  light: THEME_PRESETS.find((preset) => preset.id === "white-green")!.tokens,
+};
+
+/**
+ * The palette as a stylesheet rule instead of inline styles. Inline custom
+ * properties on <html> outrank every stylesheet rule, which is why the light
+ * mode used to restyle only the header: the dark values stayed inline and won.
+ */
+export function themeCss(tokens: ThemeTokens): string {
+  const vars = themeVars(tokens);
+  return `:root{${Object.entries(vars)
+    .map(([key, value]) => `${key}:${value}`)
+    .join(";")}}`;
+}
 
 function clamp(value: number): number {
   return Math.max(0, Math.min(255, Math.round(value)));

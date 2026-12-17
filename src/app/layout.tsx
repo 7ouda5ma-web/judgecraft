@@ -14,8 +14,8 @@ import NotificationBell from "@/components/NotificationBell";
 import NotificationVoice from "@/components/NotificationVoice";
 import LanguageToggle from "@/components/LanguageToggle";
 import { unreadCount } from "@/lib/notifications";
-import { themeStyle, tokensFromSettings } from "@/lib/theme";
-import { getSettings } from "@/lib/db";
+import { MODE_TOKENS, themeCss, tokensFromSettings } from "@/lib/theme";
+import { getDb, getSettings } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { lastActivity } from "@/lib/progress";
@@ -153,8 +153,25 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {
     guestName = undefined;
   }
+  // The visitor's own choice wins over the site default: an account keeps its
+  // mode on every device, a guest keeps it in a cookie.
+  let accountMode: string | undefined;
+  if (user) {
+    try {
+      const row = getDb().prepare("SELECT theme_mode FROM users WHERE id = ?").get(user.id) as { theme_mode?: string } | undefined;
+      accountMode = row?.theme_mode || undefined;
+    } catch {
+      accountMode = undefined;
+    }
+  }
+  const cookieMode = (await cookies()).get("jc_theme")?.value;
+  const chosenMode = accountMode === "light" || accountMode === "dark" ? accountMode : cookieMode === "light" || cookieMode === "dark" ? cookieMode : tokens.mode;
+  const palette = chosenMode === tokens.mode ? tokens : MODE_TOKENS[chosenMode];
   return (
-    <html lang="ar" dir="rtl" data-theme={tokens.mode} style={{ ...themeStyle(settings), colorScheme: tokens.mode }}>
+    <html lang="ar" dir="rtl" data-theme={chosenMode} style={{ colorScheme: chosenMode }}>
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCss(palette) }} />
+      </head>
       <body>
         <Greeting
           role={user?.role}

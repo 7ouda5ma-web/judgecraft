@@ -1,35 +1,59 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { MODE_TOKENS, themeVars } from "@/lib/theme";
 
-type Mode = "auto" | "light" | "dark";
+const DARK_VARS = themeVars(MODE_TOKENS.dark);
+const LIGHT_VARS = themeVars(MODE_TOKENS.light);
+
+type Mode = "light" | "dark";
 const KEY = "jc_view";
 
 /** Per-visitor appearance: theme mode and brightness, stored in localStorage only. */
 export default function ViewControls() {
-  const [mode, setMode] = useState<Mode>("auto");
+  const [mode, setMode] = useState<Mode>("dark");
   const [brightness, setBrightness] = useState(100);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
     try {
       const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as { mode?: Mode; brightness?: number };
-      if (saved.mode) setMode(saved.mode);
+      // The server already picked the account's mode; this only fills in a
+      // visitor who switched earlier in this browser.
+      const server = document.documentElement.dataset.theme;
+      if (saved.mode === "light" || saved.mode === "dark") setMode(saved.mode);
+      else if (server === "light" || server === "dark") setMode(server);
       if (typeof saved.brightness === "number") setBrightness(saved.brightness);
     } catch {
       /* ignore malformed storage */
     }
   }, []);
 
+  const firstRun = useRef(true);
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = mode === "auto" ? "" : mode;
+    root.dataset.theme = mode;
+    // The whole app reads these variables, so switching the mode here restyles
+    // every page, card, input and panel at once.
+    const palette = mode === "light" ? LIGHT_VARS : DARK_VARS;
+    for (const [key, value] of Object.entries(palette)) root.style.setProperty(key, value);
     root.style.filter = brightness === 100 ? "" : `brightness(${brightness}%)`;
     try {
       window.localStorage.setItem(KEY, JSON.stringify({ mode, brightness }));
     } catch {
       /* storage can be unavailable */
     }
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
+    void fetch("/api/theme", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ mode }),
+    }).catch(() => {
+      /* the choice still holds for this browser */
+    });
   }, [mode, brightness]);
 
   return (
@@ -39,7 +63,7 @@ export default function ViewControls() {
         className="icon-btn"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        aria-label="السطوع"
+        aria-label="المظهر"
         title="السطوع"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -50,7 +74,7 @@ export default function ViewControls() {
       {open ? (
         <div className="view-panel">
           <div className="row" style={{ gap: 6 }}>
-            {(["auto", "light", "dark"] as Mode[]).map((item) => (
+            {(["light", "dark"] as Mode[]).map((item) => (
               <button
                 key={item}
                 type="button"
@@ -58,7 +82,7 @@ export default function ViewControls() {
                 data-on={mode === item}
                 onClick={() => setMode(item)}
               >
-                {item === "auto" ? "زي المنصة" : item === "light" ? "فاتح" : "داكن"}
+                {item === "light" ? "فاتح" : "داكن"}
               </button>
             ))}
           </div>
