@@ -6,7 +6,7 @@ import AdminNav from "../AdminNav";
 import { deleteUser, saveUserRole } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "الحسابات — لوحة التحكم", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "المستخدمون — لوحة التحكم", robots: { index: false, follow: false } };
 
 export default async function AdminUsers() {
   const user = await currentUser();
@@ -14,13 +14,17 @@ export default async function AdminUsers() {
   if (user.role !== "owner") redirect("/");
 
   const rows = getDb()
-    .prepare("SELECT id, email, display_name, role, rating, created_at FROM users ORDER BY id ASC LIMIT 400")
-    .all() as { id: number; email: string; display_name: string; role: string; rating: number; created_at: number }[];
+    .prepare(
+      `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at,
+        (SELECT COUNT(*) FROM submissions s WHERE s.guest_id = u.email) AS attempts
+       FROM users u ORDER BY u.id ASC LIMIT 400`,
+    )
+    .all() as { id: number; email: string; display_name: string; role: string; rating: number; created_at: number; attempts: number }[];
 
   return (
     <div className="stack" style={{ gap: 16 }}>
       <div className="section-head">
-        <h1 className="h2">الحسابات</h1>
+        <h1 className="h2">المستخدمون</h1>
         <span className="chip chip-gold">{rows.length}</span>
       </div>
       <AdminNav active="/ops-7f21c9/users" />
@@ -29,8 +33,11 @@ export default async function AdminUsers() {
         <div className="problem-table">
           <div className="problem-row" style={{ fontSize: 12, color: "rgb(var(--muted-rgb))" }}>
             <span className="problem-num">#</span>
-            <div>الحساب</div>
+            <div>الاسم والإيميل</div>
             <span>الدور</span>
+            <span>التقييم</span>
+            <span>المحاولات</span>
+            <span>تاريخ التسجيل</span>
             <span>إجراء</span>
           </div>
           {rows.map((row) => (
@@ -38,11 +45,12 @@ export default async function AdminUsers() {
               <span className="problem-num">{row.id}</span>
               <div>
                 <div dir="ltr">{row.email}</div>
-                <div className="tiny muted">
-                  {row.display_name || "بدون اسم"} · {new Date(row.created_at).toLocaleDateString("ar-EG")}
-                </div>
+                <div className="tiny muted">{row.display_name || "بدون اسم"}</div>
               </div>
               <span className="tiny">{row.role === "owner" ? "مالك" : "طالب"}</span>
+              <span className="tiny">{row.rating}</span>
+              <span className="tiny">{row.attempts}</span>
+              <span className="tiny">{new Date(row.created_at * 1000).toLocaleDateString("ar-EG")}</span>
               <span className="row" style={{ gap: 6 }}>
                 {row.id === user.id ? (
                   <span className="tiny muted">أنت</span>

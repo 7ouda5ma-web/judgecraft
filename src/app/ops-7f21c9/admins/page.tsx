@@ -6,7 +6,7 @@ import AdminNav from "../AdminNav";
 import { saveUserRole } from "../actions";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "المالكون — لوحة التحكم", robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: "الأدمن — لوحة التحكم", robots: { index: false, follow: false } };
 
 export default async function AdminAdmins() {
   const user = await currentUser();
@@ -20,7 +20,7 @@ export default async function AdminAdmins() {
   return (
     <div className="stack" style={{ gap: 16 }}>
       <div className="section-head">
-        <h1 className="h2">المالكون</h1>
+        <h1 className="h2">الأدمن</h1>
         <span className="chip chip-gold">{owners.length}</span>
       </div>
       <AdminNav active="/ops-7f21c9/admins" />
