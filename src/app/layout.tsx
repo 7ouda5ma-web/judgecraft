@@ -8,6 +8,7 @@ import "./globals.css";
 import { headers } from "next/headers";
 import CardInteractions from "@/components/CardInteractions";
 import { trackVisitor } from "@/lib/visitors";
+import GoogleOneTap from "@/components/GoogleOneTap";
 import Greeting from "@/components/Greeting";
 import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
@@ -140,6 +141,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <Greeting role={user?.role} name={user?.display_name || undefined} />
         <CardInteractions />
+        {user ? null : (
+          <GoogleOneTap clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""} nonce={head.get("x-nonce") || ""} />
+        )}
         <JsonLd
           data={{
             "@context": "https://schema.org",
