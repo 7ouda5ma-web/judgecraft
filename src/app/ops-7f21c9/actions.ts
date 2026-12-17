@@ -3,13 +3,18 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { getDb, saveUpload } from "@/lib/db";
+import { audit, getDb, saveUpload } from "@/lib/db";
 
 async function requireOwner() {
   const user = await currentUser();
   if (!user) redirect("/ops-7f21c9/signin");
   if (user.role !== "owner") redirect("/");
   return user;
+}
+
+/** Records who changed what. Every mutation below calls this before it returns. */
+function log(actor: string, action: string, target: string, detail = "") {
+  audit(actor, action, target, detail);
 }
 
 function text(form: FormData, key: string): string {
@@ -34,7 +39,7 @@ function refreshAll() {
 /* ------------------------------- problems ------------------------------- */
 
 export async function saveProblem(form: FormData) {
-  await requireOwner();
+  const owner = await requireOwner();
   const db = getDb();
   const id = Number(text(form, "id"));
   const slug = text(form, "slug").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
@@ -58,6 +63,7 @@ export async function saveProblem(form: FormData) {
         .filter(Boolean),
     ),
   };
+  log(owner.email, id > 0 ? "problem.update" : "problem.create", slug, titleAr);
   if (id > 0) {
     db.prepare(
       `UPDATE problems SET slug = @slug, title_ar = @title_ar, title_en = @title_en, difficulty = @difficulty,
@@ -80,8 +86,9 @@ export async function saveProblem(form: FormData) {
 }
 
 export async function deleteProblem(form: FormData) {
-  await requireOwner();
+  const owner = await requireOwner();
   const id = Number(text(form, "id"));
+  log(owner.email, "problem.delete", String(id));
   if (id > 0) getDb().prepare("DELETE FROM problems WHERE id = ?").run(id);
   refreshAll();
   redirect("/ops-7f21c9/problems");
@@ -90,7 +97,7 @@ export async function deleteProblem(form: FormData) {
 /* --------------------------------- boxes -------------------------------- */
 
 export async function saveBox(form: FormData) {
-  await requireOwner();
+  const owner = await requireOwner();
   const db = getDb();
   const id = Number(text(form, "id"));
   const slug = text(form, "slug").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
@@ -104,6 +111,7 @@ export async function saveBox(form: FormData) {
     color: text(form, "color") || "#4f7cff",
     icon: text(form, "icon") || "book",
   };
+  log(owner.email, id > 0 ? "box.update" : "box.create", slug, titleAr);
   if (id > 0) {
     db.prepare(
       `UPDATE boxes SET slug = @slug, title_ar = @title_ar, subtitle_ar = @subtitle_ar,
@@ -149,6 +157,7 @@ export async function saveMaterial(form: FormData) {
     problem_slug: text(form, "problem_slug") || null,
     upload_id: uploadId,
   };
+  log(ownerEmailForUpload, id > 0 ? "material.update" : "material.create", String(id || boxId), titleAr);
   if (id > 0) {
     db.prepare(
       `UPDATE materials SET box_id = @box_id, kind = @kind, title_ar = @title_ar, body_md = @body_md,
@@ -170,8 +179,9 @@ export async function saveMaterial(form: FormData) {
 }
 
 export async function deleteMaterial(form: FormData) {
-  await requireOwner();
+  const owner = await requireOwner();
   const id = Number(text(form, "id"));
+  log(owner.email, "material.delete", String(id));
   if (id > 0) getDb().prepare("DELETE FROM materials WHERE id = ?").run(id);
   refreshAll();
   redirect("/ops-7f21c9/materials");
@@ -183,6 +193,7 @@ export async function saveUserRole(form: FormData) {
   const owner = await requireOwner();
   const id = Number(text(form, "id"));
   const role = text(form, "role") === "owner" ? "owner" : "student";
+  log(owner.email, "user.role", String(id), role);
   if (id > 0 && id !== owner.id) getDb().prepare("UPDATE users SET role = ? WHERE id = ?").run(role, id);
   revalidatePath("/ops-7f21c9/users");
 }
@@ -190,6 +201,7 @@ export async function saveUserRole(form: FormData) {
 export async function deleteUser(form: FormData) {
   const owner = await requireOwner();
   const id = Number(text(form, "id"));
+  log(owner.email, "user.delete", String(id));
   if (id > 0 && id !== owner.id) getDb().prepare("DELETE FROM users WHERE id = ?").run(id);
   revalidatePath("/ops-7f21c9/users");
 }
@@ -197,13 +209,15 @@ export async function deleteUser(form: FormData) {
 /* -------------------------------- settings ------------------------------ */
 
 export async function saveSettings(form: FormData) {
-  await requireOwner();
+  const owner = await requireOwner();
+  log(owner.email, "settings.update", "site", settingsSummary(form));
   const db = getDb();
   const pairs: [string, string][] = [
     ["site_name", text(form, "site_name")],
     ["tagline", text(form, "tagline")],
     ["accent", text(form, "accent")],
     ["announcement", text(form, "announcement")],
+    ["registration_open", form.get("registration_open") ? "1" : "0"],
   ];
   const statement = db.prepare(
     "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -216,7 +230,8 @@ export async function saveSettings(form: FormData) {
 /* -------------------------------- contests ------------------------------ */
 
 export async function saveContestProblems(form: FormData) {
-  await requireOwner();
+  const owner = await requireOwner();
+  log(owner.email, "contest.problems", text(form, "contest_slug"), text(form, "order").slice(0, 200));
   const db = getDb();
   const slug = text(form, "contest_slug");
   const contest = db.prepare("SELECT id FROM contests WHERE slug = ?").get(slug) as { id: number } | undefined;
@@ -234,8 +249,15 @@ export async function saveContestProblems(form: FormData) {
   revalidatePath("/ops-7f21c9/settings");
 }
 
+function settingsSummary(form: FormData): string {
+  return ["site_name", "accent", "registration_open"]
+    .map((key) => `${key}=${text(form, key) || (form.get(key) ? "on" : "off")}`)
+    .join("; ");
+}
+
 export async function createContest(form: FormData) {
-  await requireOwner();
+  const owner = await requireOwner();
+  log(owner.email, "contest.create", text(form, "slug"), text(form, "title_ar"));
   const db = getDb();
   const slug = text(form, "slug").toLowerCase().replace(/[^a-z0-9-]+/g, "-");
   const titleAr = text(form, "title_ar");

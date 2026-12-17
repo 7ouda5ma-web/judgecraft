@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface Turn {
   role: "user" | "assistant";
@@ -14,6 +14,23 @@ export default function AssistantDock() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [help, setHelp] = useState(false);
+  const pending = useRef<string | null>(null);
+
+  // The statement's selection menu hands text over through this event.
+  useEffect(() => {
+    function onAsk(event: Event) {
+      const detail = (event as CustomEvent<{ text?: string }>).detail;
+      const text = detail?.text?.trim();
+      if (!text) return;
+      setOpen(true);
+      setHelp(false);
+      setDraft(text);
+      pending.current = text;
+    }
+    window.addEventListener("jc:assistant-ask", onAsk);
+    return () => window.removeEventListener("jc:assistant-ask", onAsk);
+  }, []);
 
   async function send() {
     const question = draft.trim();
@@ -44,6 +61,39 @@ export default function AssistantDock() {
 
   return (
     <div className="dock">
+      <button
+        type="button"
+        className="btn btn-sm btn-ghost"
+        style={{ marginInlineEnd: 8 }}
+        onClick={() => {
+          setHelp((value) => !value);
+          setOpen(false);
+        }}
+        aria-expanded={help}
+      >
+        مساعدة
+      </button>
+      {help ? (
+        <div className="dock-panel">
+          <div className="row">
+            <strong className="gold small">مساعدة سريعة</strong>
+            <span className="spacer" />
+            <button className="btn btn-sm btn-ghost" type="button" onClick={() => setHelp(false)} aria-label="إغلاق">
+              ✕
+            </button>
+          </div>
+          <div className="stack small" style={{ gap: 6 }}>
+            <a href="/problems">بنك المسائل والتحكيم الفوري</a>
+            <a href="/boxes">المواد والكتب المنهجية</a>
+            <a href="/exams">الامتحانات القصيرة</a>
+            <a href="/weakness">خريطة أخطائي</a>
+            <a href="/contests">المسابقات والترتيب</a>
+            <p className="tiny muted" style={{ margin: 0 }}>
+              لو محتاج شرح فكرة، افتح «المساعد» واسأل. ولو محتاج تفهم غلطة إرسال، افتح «سقراط» جوه صفحة المسألة.
+            </p>
+          </div>
+        </div>
+      ) : null}
       {open ? (
         <div className="dock-panel">
           <div className="row">

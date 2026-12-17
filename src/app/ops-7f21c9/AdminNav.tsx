@@ -6,6 +6,8 @@ const TABS = [
   { href: "/ops-7f21c9/materials", label: "المواد" },
   { href: "/ops-7f21c9/boxes", label: "الصناديق" },
   { href: "/ops-7f21c9/users", label: "الحسابات" },
+  { href: "/ops-7f21c9/admins", label: "المالكون" },
+  { href: "/ops-7f21c9/security", label: "الأمان" },
   { href: "/ops-7f21c9/settings", label: "الإعدادات" },
 ];
 

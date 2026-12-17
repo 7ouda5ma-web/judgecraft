@@ -3,6 +3,14 @@ import Link from "next/link";
 import ViewControls from "@/components/ViewControls";
 import AssistantDock from "@/components/AssistantDock";
 import "./globals.css";
+import { getSettings } from "@/lib/db";
+
+function hexToRgbTriplet(hex: string): string {
+  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
+  if (!match) return "217 180 90";
+  const value = parseInt(match[1], 16);
+  return `${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255}`;
+}
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
 
@@ -83,8 +91,12 @@ function NavIcon({ name }: { name: keyof typeof ICON }) {
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  // The owner's accent colour is applied as the site-wide CSS variable, so one
+  // setting changes the whole palette instead of a preview that goes nowhere.
+  const accent = getSettings().accent || "#d9b45a";
+  const accentStyle = { "--accent-rgb": hexToRgbTriplet(accent) } as React.CSSProperties;
   return (
-    <html lang="ar" dir="rtl">
+    <html lang="ar" dir="rtl" style={accentStyle}>
       <body>
         <div className="shell">
           <header className="header">

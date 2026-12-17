@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDb } from "@/lib/db";
+import { getDb, getSettings } from "@/lib/db";
 import { createSession, hashPassword, isOwnerEmail, sessionCookieOptions, SESSION_COOKIE } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
@@ -45,6 +45,12 @@ export async function POST(request: Request) {
     );
   }
   const role = wantsOwner ? "owner" : "student";
+  // Signups can be closed from the owner panel. The owner's own registration
+  // stays open, otherwise closing signups could lock the owner out for good.
+  const open = (getSettings().registration_open ?? "1") === "1";
+  if (role === "student" && !open) {
+    return NextResponse.json({ error: "التسجيل مغلق حاليًا. تواصل مع مسؤول المنصة." }, { status: 403 });
+  }
   const info = db
     .prepare("INSERT INTO users (email, password_hash, display_name, role, created_at) VALUES (?, ?, ?, ?, ?)")
     .run(email, hashPassword(password), name || email.split("@")[0], role, Math.floor(Date.now() / 1000));

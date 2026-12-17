@@ -146,6 +146,16 @@ export default function StatementText({ html, lang }: { html: string; lang: "ar"
           <button type="button" className="btn btn-sm btn-ghost" onClick={() => ask(menu.text)} disabled={busy}>
             ترجمة
           </button>
+          <button
+            type="button"
+            className="btn btn-sm btn-ghost"
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent("jc:assistant-ask", { detail: { text: menu.text } }));
+              setMenu(null);
+            }}
+          >
+            اسأل المساعد
+          </button>
         </div>
       ) : null}
     </div>

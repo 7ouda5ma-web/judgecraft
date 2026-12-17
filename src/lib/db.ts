@@ -198,6 +198,22 @@ CREATE TABLE IF NOT EXISTS mistakes (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_mistakes_guest ON mistakes(guest_id, created_at DESC);
+CREATE TABLE IF NOT EXISTS submission_flags (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  submission_id TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'duplicate',
+  detail TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_flags_sub ON submission_flags(submission_id);
+CREATE TABLE IF NOT EXISTS admin_audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  actor TEXT NOT NULL DEFAULT '',
+  action TEXT NOT NULL DEFAULT '',
+  target TEXT NOT NULL DEFAULT '',
+  detail TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL DEFAULT ''
@@ -242,6 +258,9 @@ function ensureColumns(db: Database.Database) {
     (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((row) => row.name);
   if (!columns("materials").includes("upload_id")) {
     db.exec("ALTER TABLE materials ADD COLUMN upload_id INTEGER");
+  }
+  if (!columns("submissions").includes("fingerprint")) {
+    db.exec("ALTER TABLE submissions ADD COLUMN fingerprint TEXT");
   }
   if (!columns("contest_problems").includes("points")) {
     db.exec("ALTER TABLE contest_problems ADD COLUMN points INTEGER NOT NULL DEFAULT 100");
@@ -1119,6 +1138,67 @@ export function recentDiagnoses(guestId: string, limit = 12): (MistakeRow & { sl
        WHERE m.guest_id = ? ORDER BY m.created_at DESC LIMIT ?`,
     )
     .all(guestId, limit) as (MistakeRow & { slug: string; title_ar: string })[];
+}
+
+export interface FlagRow {
+  id: number;
+  submission_id: string;
+  kind: string;
+  detail: string;
+  created_at: number;
+}
+
+/** Records a flag against a submission (duplicate body, suspicious similarity). */
+export function flagSubmission(submissionId: string, kind: string, detail: string) {
+  getDb()
+    .prepare("INSERT INTO submission_flags (submission_id, kind, detail, created_at) VALUES (?, ?, ?, ?)")
+    .run(submissionId, kind, detail, Date.now());
+}
+
+export function recentFlags(limit = 25): FlagRow[] {
+  return getDb()
+    .prepare("SELECT id, submission_id, kind, detail, created_at FROM submission_flags ORDER BY id DESC LIMIT ?")
+    .all(limit) as FlagRow[];
+}
+
+export function countFlags(): number {
+  return (getDb().prepare("SELECT COUNT(*) AS n FROM submission_flags").get() as { n: number }).n;
+}
+
+/**
+ * Looks for an earlier submission of the same problem with an identical code
+ * fingerprint. The first submission is not a duplicate; the second one is.
+ */
+export function findDuplicate(problemId: number, fingerprint: string, exceptId: string): { id: string; guest_id: string; created_at: number } | null {
+  const row = getDb()
+    .prepare(
+      `SELECT id, guest_id, created_at FROM submissions
+       WHERE problem_id = ? AND fingerprint = ? AND id != ? ORDER BY created_at ASC LIMIT 1`,
+    )
+    .get(problemId, fingerprint, exceptId) as { id: string; guest_id: string; created_at: number } | undefined;
+  return row ?? null;
+}
+
+export interface AuditRow {
+  id: number;
+  actor: string;
+  action: string;
+  target: string;
+  detail: string;
+  created_at: number;
+}
+
+/** Records an owner action. Called from every admin server action. */
+export function audit(actor: string, action: string, target = "", detail = "") {
+  getDb()
+    .prepare("INSERT INTO admin_audit (actor, action, target, detail, created_at) VALUES (?, ?, ?, ?, ?)")
+    .run(actor, action, target, detail.slice(0, 500), Date.now());
+}
+
+export function recentAudit(limit = 50): AuditRow[] {
+  return getDb()
+    .prepare("SELECT id, actor, action, target, detail, created_at FROM admin_audit ORDER BY id DESC LIMIT ?")
+    .all(limit) as AuditRow[];
 }
 
 export function getSettings(): Record<string, string> {

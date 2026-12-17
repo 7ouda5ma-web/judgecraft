@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { applyRating, getDb, getProblem, getTests, recordMistake } from "@/lib/db";
+import { createHash } from "node:crypto";
+import { applyRating, findDuplicate, flagSubmission, getDb, getProblem, getTests, recordMistake } from "@/lib/db";
 import { diagnoseMistake } from "@/lib/diagnose";
 import { judgeSubmission, releaseSlot, tryAcquireSlot, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
@@ -65,10 +66,19 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       memoryMb: problem.memory_limit_mb,
     });
 
+    // The fingerprint ignores formatting so a resubmitted body is caught even
+    // after re-indenting: comments, whitespace and blank lines are stripped.
+    const normalized = code
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/(^|\s)\/\/[^\n]*/g, "")
+      .replace(/(^|\s)#[^\n]*/g, "")
+      .replace(/\s+/g, "");
+    const fingerprint = createHash("sha256").update(`${language}:${normalized}`).digest("hex");
+
     getDb()
       .prepare(
-        `INSERT INTO submissions (id, guest_id, problem_id, language, code, verdict, passed, total, runtime_ms, failed_idx, detail_ar, created_at, finished_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO submissions (id, guest_id, problem_id, language, code, verdict, passed, total, runtime_ms, failed_idx, detail_ar, created_at, finished_at, fingerprint)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         submissionId,
@@ -84,7 +94,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         result.detailAr,
         startedAt,
         Date.now(),
+        fingerprint,
       );
+
+    const duplicate = findDuplicate(problem.id, fingerprint, submissionId);
+    if (duplicate) {
+      flagSubmission(submissionId, "duplicate", `same body as submission ${duplicate.id.slice(0, 8)} on this problem`);
+    }
 
     if (result.verdict !== "AC") {
       // The diagnosis is what the weakness map groups on, so it is stored with

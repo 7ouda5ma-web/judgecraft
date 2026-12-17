@@ -46,6 +46,10 @@ export default async function AdminSettings() {
           إعلان يظهر للزوار
           <textarea className="input" name="announcement" rows={2} defaultValue={settings.announcement ?? ""} />
         </label>
+        <label className="row small" style={{ gap: 8 }}>
+          <input type="checkbox" name="registration_open" defaultChecked={(settings.registration_open ?? "1") === "1"} />
+          <span>التسجيل مفتوح للطلاب الجدد</span>
+        </label>
         <div className="row">
           <button className="btn btn-gold btn-sm" type="submit">
             حفظ الإعدادات
