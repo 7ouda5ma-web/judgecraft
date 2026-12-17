@@ -5,7 +5,7 @@ import { hashPassword } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
 import { deliveryStatus, sendMail, welcomeEmail } from "@/lib/mail";
-import { revealPassword } from "@/lib/credentials";
+import { encryptPassword, revealPassword } from "@/lib/credentials";
 import { saveEncryptedPassword } from "@/lib/credentials";
 import { notifyOwner } from "@/lib/notifications";
 
@@ -81,7 +81,18 @@ export async function POST(request: Request) {
         message: "طلب حسابك اترفض. كلّم مسؤول المنصة لو في حاجة.",
       });
     }
-    const stored = revealPassword(existing.id);
+    // An account made before passwords were kept recoverably has no stored copy
+    // yet: it gets one now, hashed for sign-in and encrypted for later sends.
+    // From then on the same password answers every request.
+    let stored = revealPassword(existing.id);
+    if (!stored) {
+      stored = generatePassword();
+      db.prepare("UPDATE users SET password_hash = ?, password_enc = ? WHERE id = ?").run(
+        hashPassword(stored),
+        encryptPassword(stored),
+        existing.id,
+      );
+    }
     if (stored) {
       const mail = welcomeEmail({ email, password: stored });
       const sent = await sendMail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
@@ -95,6 +106,14 @@ export async function POST(request: Request) {
           : "معرفناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.",
       });
     }
+    // The stored copy could not be read (the key is missing on this deployment).
+    // Say so instead of falling through to a duplicate insert.
+    return NextResponse.json({
+      ok: true,
+      mailed: false,
+      email,
+      message: "الحساب موجود بس مقدرناش نجيب الباسورد دلوقتي. جرّب تاني بعد شوية.",
+    });
   }
   if ((getSettings().registration_open ?? "1") !== "1") {
     return NextResponse.json({ error: "التسجيل مغلق حاليًا. تواصل مع مسؤول المنصة." }, { status: 403 });
