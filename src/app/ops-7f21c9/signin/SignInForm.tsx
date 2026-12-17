@@ -12,6 +12,7 @@ export default function SignInForm() {
   const [busy, setBusy] = useState(false);
   const [issued, setIssued] = useState<{ email: string; password: string; sent: boolean } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -40,7 +41,13 @@ export default function SignInForm() {
         return;
       }
       if (mode === "signup") {
-        setIssued({ email: data.email ?? email, password: data.password ?? "", sent: Boolean(data.emailSent) });
+        if (data.emailSent) {
+          setMode("login");
+          setNotice("بعتنالك الباسورد على إيميلك. خده كوبي من الرسالة وحطه هنا.");
+          setPassword("");
+          return;
+        }
+        setIssued({ email: data.email ?? email, password: data.password ?? "", sent: false });
         return;
       }
       window.location.href = "/ops-7f21c9";
@@ -113,10 +120,16 @@ export default function SignInForm() {
   return (
     <form className="card stack" style={{ gap: 10 }} onSubmit={submit}>
       <div className="seg" style={{ alignSelf: "center" }}>
-        <button type="button" data-on={mode === "login"} onClick={() => setMode("login")}>
+        <button type="button" data-on={mode === "login"} onClick={() => {
+            setMode("login");
+            setNotice(null);
+          }}>
           دخول
         </button>
-        <button type="button" data-on={mode === "signup"} onClick={() => setMode("signup")}>
+        <button type="button" data-on={mode === "signup"} onClick={() => {
+            setMode("signup");
+            setNotice(null);
+          }}>
           إنشاء حساب
         </button>
       </div>
@@ -146,6 +159,11 @@ export default function SignInForm() {
           dir="ltr"
           required
         />
+      ) : null}
+      {notice ? (
+        <p className="small" style={{ margin: 0, color: "rgb(var(--ok-rgb))" }}>
+          {notice}
+        </p>
       ) : null}
       {error ? (
         <p className="small" style={{ margin: 0, color: "#ff9b9b" }}>
