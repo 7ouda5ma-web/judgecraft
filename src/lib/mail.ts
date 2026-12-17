@@ -1,3 +1,5 @@
+import { getDb } from "./db";
+
 const RESEND_ENDPOINT = "https://api.resend.com/emails";
 
 export interface MailInput {
@@ -50,6 +52,72 @@ export async function sendMail(input: MailInput): Promise<MailResult> {
     return { ok: true, id: data.id, status: "accepted" };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "network" };
+  }
+}
+
+/* ------------------------------ idempotency ------------------------------ */
+
+const WINDOW_SECONDS = 300;
+const inflight = new Set<string>();
+
+function ensureLog() {
+  getDb().exec(`
+    CREATE TABLE IF NOT EXISTS mail_log (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      kind TEXT NOT NULL,
+      recipient TEXT NOT NULL,
+      sent_at INTEGER NOT NULL,
+      ok INTEGER NOT NULL DEFAULT 1
+    );
+    CREATE INDEX IF NOT EXISTS idx_mail_log ON mail_log(kind, recipient, sent_at DESC);
+  `);
+}
+
+/**
+ * True when this kind of mail already went to this address inside the window.
+ * A double click, a re-run of a server action or a retried request must never
+ * put the same password in someone's inbox three times.
+ */
+export function recentlySent(kind: string, recipient: string, windowSeconds = WINDOW_SECONDS): boolean {
+  const email = recipient.trim().toLowerCase();
+  if (!email) return false;
+  const key = `${kind}:${email}`;
+  if (inflight.has(key)) return true;
+  try {
+    ensureLog();
+    const since = Math.floor(Date.now() / 1000) - windowSeconds;
+    const row = getDb()
+      .prepare("SELECT id FROM mail_log WHERE kind = ? AND recipient = ? AND sent_at >= ? ORDER BY sent_at DESC LIMIT 1")
+      .get(kind, email, since);
+    return Boolean(row);
+  } catch {
+    return false;
+  }
+}
+
+/** Sends at most one mail of this kind to this address per window. */
+export async function sendMailOnce(input: MailInput & { kind: string; windowSeconds?: number }): Promise<MailResult & { skipped?: boolean }> {
+  const email = input.to.trim().toLowerCase();
+  const key = `${input.kind}:${email}`;
+  if (recentlySent(input.kind, email, input.windowSeconds ?? WINDOW_SECONDS)) {
+    return { ok: true, skipped: true, status: "duplicate" };
+  }
+  inflight.add(key);
+  try {
+    const result = await sendMail(input);
+    if (result.ok) {
+      try {
+        ensureLog();
+        getDb()
+          .prepare("INSERT INTO mail_log (kind, recipient, sent_at, ok) VALUES (?, ?, ?, ?)")
+          .run(input.kind, email, Math.floor(Date.now() / 1000), 1);
+      } catch {
+        /* logging is best effort */
+      }
+    }
+    return result;
+  } finally {
+    inflight.delete(key);
   }
 }
 

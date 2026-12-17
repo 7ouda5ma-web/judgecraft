@@ -4,7 +4,7 @@ import { getDb, getSettings } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
-import { deliveryStatus, sendMail, welcomeEmail } from "@/lib/mail";
+import { sendMailOnce, welcomeEmail } from "@/lib/mail";
 import { encryptPassword, revealPassword } from "@/lib/credentials";
 import { saveEncryptedPassword } from "@/lib/credentials";
 import { notifyOwner } from "@/lib/notifications";
@@ -95,7 +95,7 @@ export async function POST(request: Request) {
     }
     if (stored) {
       const mail = welcomeEmail({ email, password: stored });
-      const sent = await sendMail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
+      const sent = await sendMailOnce({ kind: "password", to: email, subject: mail.subject, html: mail.html, text: mail.text });
       notifyOwner(
         "login",
         `${email} طلب باسورده`,

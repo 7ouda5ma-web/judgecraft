@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { sendMail, welcomeEmail } from "@/lib/mail";
+import { sendMailOnce, welcomeEmail } from "@/lib/mail";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { audit, getDb, saveUpload } from "@/lib/db";
@@ -258,7 +258,8 @@ export async function saveSettings(form: FormData) {
 export async function sendTestMail() {
   const owner = await requireOwner();
   const to = (process.env.ADMIN_EMAIL || owner.email).trim();
-  const result = await sendMail({
+  const result = await sendMailOnce({
+    kind: "mail_test",
     to,
     subject: "تجربة إرسال من JudgeCraft",
     html: `<div dir="rtl" style="font-family:Tahoma,Arial,sans-serif"><h2 style="color:#b8860b">الإرسال شغال ✅</h2><p>دي رسالة تجريبية من منصة JudgeCraft إلى ${to}.</p><p style="color:#666;font-size:12px">لو وصلتك، فإعدادات البريد مضبوطة.</p></div>`,
@@ -506,7 +507,7 @@ export async function approveUser(form: FormData) {
   const password = revealPassword(id);
   if (password) {
     const mail = welcomeEmail({ email: row.email, password });
-    await sendMail({ to: row.email, subject: mail.subject, html: mail.html, text: mail.text });
+    await sendMailOnce({ kind: "password", to: row.email, subject: mail.subject, html: mail.html, text: mail.text });
   }
   notifyUser(id, "approve", "تمت الموافقة على حسابك", "الباسورد اتبعت على إيميلك، تقدر تدخل دلوقتي.", "/ops-7f21c9/signin");
   log(owner.email, "user.approve", row.email);
@@ -524,7 +525,8 @@ export async function rejectUser(form: FormData) {
   if (!row) return;
   setStatus(id, "rejected");
   db.prepare("UPDATE users SET active = 0 WHERE id = ?").run(id);
-  await sendMail({
+  await sendMailOnce({
+    kind: "reject",
     to: row.email,
     subject: "طلب حسابك على JudgeCraft",
     text: "طلب إنشاء حسابك على JudgeCraft اترفض. لو في حاجة، كلّم مسؤول المنصة.",
@@ -546,7 +548,7 @@ export async function resendPassword(form: FormData) {
   const password = revealPassword(id);
   if (password) {
     const mail = welcomeEmail({ email: row.email, password });
-    await sendMail({ to: row.email, subject: "باسوردك على JudgeCraft", html: mail.html, text: mail.text });
+    await sendMailOnce({ kind: "password", to: row.email, subject: "باسوردك على JudgeCraft", html: mail.html, text: mail.text });
   }
   log(owner.email, "user.resend_password", row.email);
   revalidatePath("/ops-7f21c9/users");
