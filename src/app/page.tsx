@@ -51,18 +51,22 @@ function ProductPreview() {
       <div className="preview-frame">
         <div className="preview-bar"><i /><i /><i /></div>
         <div className="preview-shots">
-          {["/art/preview-shot-1.png", "/art/preview-shot-2.png", "/art/preview-shot-3.png"].map((src, index) => (
-            <img
-              key={src}
-              src={src}
-              alt={index === 0 ? "صفحة المسائل" : index === 1 ? "صفحة مسألة مع المحرر والتحكيم" : "خريطة الأخطاء"}
-              width={1280}
-              height={720}
-              loading="lazy"
-              decoding="async"
-              style={{ animationDelay: `${index * 6}s` }}
-            />
-          ))}
+          <div className="preview-turn">
+            <div className="preview-clip">
+              {["/art/preview-shot-1.png", "/art/preview-shot-2.png", "/art/preview-shot-3.png"].map((src, index) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt={index === 0 ? "صفحة المسائل" : index === 1 ? "صفحة مسألة مع المحرر والتحكيم" : "خريطة الأخطاء"}
+                  width={1280}
+                  height={720}
+                  loading="lazy"
+                  decoding="async"
+                  style={{ animationDelay: `${index * 6}s` }}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </div>

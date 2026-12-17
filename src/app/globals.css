@@ -1095,24 +1095,31 @@ a:hover { opacity: 0.92; }
   background: linear-gradient(140deg, #f0d27a, #d8b25a);
 }
 
-/* «لقطة من المنصة»: لقطات حقيقية بتتبدل لوحدها، ومفيش نص ديكوري حوالينها. */
+/* «لقطة من المنصة»: الإطار نفسه بيتقلب زي صفحة كتاب، والصور جواه بتتبدل. */
 .preview-shots {
+  /* The perspective lives on the parent: an element's own perspective never
+     applies to its own transform, which is why the turn used to look flat. */
+  perspective: 1300px;
+  perspective-origin: 50% 50%;
+}
+.preview-turn {
+  transform-style: preserve-3d;
+  transform-origin: left center;
+  /* One turn every six seconds, in the last 1.8s of the window, so it is
+     always visible within a few seconds of looking. */
+  animation: previewFrameTurn 6s ease-in-out infinite;
+  will-change: transform;
+}
+.preview-clip {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: 10px;
   overflow: hidden;
   background: rgb(var(--surface-rgb));
+  box-shadow: -14px 18px 40px -26px rgb(0 0 0 / 0.95);
 }
-.preview-shots {
-  perspective: 1600px;
-  perspective-origin: 50% 50%;
-  /* The frame itself turns like a page of a book; the shots inside just swap. */
-  transform-style: preserve-3d;
-  transform-origin: left center;
-  animation: previewFrameTurn 18s infinite;
-}
-.preview-shots img {
+.preview-clip img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1121,26 +1128,23 @@ a:hover { opacity: 0.92; }
   object-position: top center;
   opacity: 0;
   animation: previewShotSwap 18s infinite;
-  box-shadow: 0 12px 30px -18px rgb(0 0 0 / 0.8);
 }
-/* The frame turns like a page, and while it is turned the shot inside swaps. */
 @keyframes previewFrameTurn {
   0%   { transform: rotateY(0deg); }
-  26%  { transform: rotateY(0deg); }
-  31%  { transform: rotateY(-62deg); }
-  33%  { transform: rotateY(-62deg); }
-  38%  { transform: rotateY(0deg); }
+  62%  { transform: rotateY(0deg); }
+  74%  { transform: rotateY(-42deg); }
+  80%  { transform: rotateY(-68deg); }
+  86%  { transform: rotateY(-68deg); }
   100% { transform: rotateY(0deg); }
 }
 @keyframes previewShotSwap {
-  0%   { opacity: 0; }
-  4%   { opacity: 1; }
-  29%  { opacity: 1; }
-  32%  { opacity: 0; }
-  100% { opacity: 0; }
+  0%    { opacity: 1; }
+  32.9% { opacity: 1; }
+  33.4% { opacity: 0; }
+  100%  { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .preview-shots { animation: none; }
-  .preview-shots img { animation: none; }
-  .preview-shots img:first-child { opacity: 1; }
+  .preview-turn { animation: none; transform: none; }
+  .preview-clip img { animation: none; }
+  .preview-clip img:first-child { opacity: 1; }
 }
