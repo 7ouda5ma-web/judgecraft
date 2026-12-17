@@ -335,6 +335,28 @@ function ensureColumns(db: Database.Database) {
   if (!columns("mistakes").includes("student_note")) {
     db.exec("ALTER TABLE mistakes ADD COLUMN student_note TEXT NOT NULL DEFAULT ''");
   }
+  // Accounts created by a visitor wait for the owner's approval, and the password
+  // is kept in an encrypted second copy so the same one can be sent again.
+  if (!columns("users").includes("status")) {
+    db.exec("ALTER TABLE users ADD COLUMN status TEXT NOT NULL DEFAULT 'active'");
+  }
+  if (!columns("users").includes("password_enc")) {
+    db.exec("ALTER TABLE users ADD COLUMN password_enc TEXT NOT NULL DEFAULT ''");
+  }
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS notifications (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      audience TEXT NOT NULL DEFAULT 'user',
+      user_id INTEGER,
+      kind TEXT NOT NULL DEFAULT 'system',
+      title_ar TEXT NOT NULL,
+      body_ar TEXT NOT NULL DEFAULT '',
+      href TEXT NOT NULL DEFAULT '',
+      read_at INTEGER,
+      created_at INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(audience, user_id, created_at DESC);
+  `);
   if (!columns("mistakes").includes("reflected_at")) {
     db.exec("ALTER TABLE mistakes ADD COLUMN reflected_at INTEGER NOT NULL DEFAULT 0");
   }
