@@ -1,4 +1,5 @@
 import Link from "next/link";
+import LogoutButton from "@/components/LogoutButton";
 
 const TABS = [
   { href: "/ops-7f21c9", label: "لوحة التحكم" },
@@ -23,11 +24,9 @@ export default function AdminNav({ active }: { active: string }) {
           {tab.label}
         </Link>
       ))}
-      <form action="/api/auth/logout" method="post" className="admin-logout">
-        <button type="submit" className="admin-tab admin-tab-quit">
-          تسجيل خروج
-        </button>
-      </form>
+      <span className="admin-logout">
+        <LogoutButton />
+      </span>
     </nav>
   );
 }

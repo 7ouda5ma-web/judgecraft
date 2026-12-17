@@ -9,6 +9,7 @@ import { headers } from "next/headers";
 import CardInteractions from "@/components/CardInteractions";
 import { trackVisitor } from "@/lib/visitors";
 import GoogleOneTap from "@/components/GoogleOneTap";
+import LogoutButton from "@/components/LogoutButton";
 import Greeting from "@/components/Greeting";
 import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
@@ -201,11 +202,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                     <span className="header-user-name" title={user.email}>
                       {user.display_name || user.email}
                     </span>
-                    <form action="/api/auth/logout" method="post">
-                      <button type="submit" className="btn btn-sm btn-ghost">
-                        خروج
-                      </button>
-                    </form>
+                    <LogoutButton variant="header" />
                   </span>
                 ) : (
                   <Link href="/ops-7f21c9/signin" className="btn btn-sm header-auth">
