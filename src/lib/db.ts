@@ -265,6 +265,12 @@ function ensureColumns(db: Database.Database) {
   if (!columns("contest_problems").includes("points")) {
     db.exec("ALTER TABLE contest_problems ADD COLUMN points INTEGER NOT NULL DEFAULT 100");
   }
+  if (!columns("mistakes").includes("student_note")) {
+    db.exec("ALTER TABLE mistakes ADD COLUMN student_note TEXT NOT NULL DEFAULT ''");
+  }
+  if (!columns("mistakes").includes("reflected_at")) {
+    db.exec("ALTER TABLE mistakes ADD COLUMN reflected_at INTEGER NOT NULL DEFAULT 0");
+  }
 }
 
 function syncContent(db: Database.Database) {
@@ -1127,6 +1133,107 @@ export function recordMistake(input: {
       input.source,
       Date.now(),
     );
+}
+
+/**
+ * The student's own explanation of a failed attempt, classified by the model.
+ * The row written at judge time is updated rather than duplicated, so one
+ * attempt stays one mistake on the map.
+ */
+export function saveReflection(input: {
+  submissionId: string;
+  guestId: string;
+  problemId: number;
+  verdict: string;
+  category: string;
+  diagnosis: string;
+  source: string;
+  studentNote: string;
+}): void {
+  const db = getDb();
+  const existing = db
+    .prepare("SELECT id FROM mistakes WHERE submission_id = ? AND guest_id = ?")
+    .get(input.submissionId, input.guestId) as { id: number } | undefined;
+  if (existing) {
+    db.prepare(
+      `UPDATE mistakes SET category = ?, diagnosis = ?, source = ?, student_note = ?, reflected_at = ?
+       WHERE id = ?`,
+    ).run(input.category, input.diagnosis, input.source, input.studentNote, Date.now(), existing.id);
+    return;
+  }
+  db.prepare(
+    `INSERT INTO mistakes (submission_id, guest_id, problem_id, verdict, category, diagnosis, source, created_at, student_note, reflected_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).run(
+    input.submissionId,
+    input.guestId,
+    input.problemId,
+    input.verdict,
+    input.category,
+    input.diagnosis,
+    input.source,
+    Date.now(),
+    input.studentNote,
+    Date.now(),
+  );
+}
+
+/** The attempt a reflection belongs to, scoped to the visitor who made it. */
+export function submissionForGuest(submissionId: string, guestId: string) {
+  if (!guestId || !submissionId) return null;
+  return getDb()
+    .prepare("SELECT id, guest_id, problem_id, verdict FROM submissions WHERE id = ? AND guest_id = ?")
+    .get(submissionId, guestId) as { id: string; guest_id: string; problem_id: number; verdict: string } | undefined;
+}
+
+export interface CategoryRow {
+  category: string;
+  mistakes: number;
+  problems: number;
+  reflected: number;
+  lastAt: number;
+  notes: { slug: string; title_ar: string; note: string; at: number }[];
+}
+
+/**
+ * The weakness map's primary grouping: what kind of mistake the student keeps
+ * making, counted from the classified mistakes rather than from problem topics.
+ */
+export function weaknessByCategory(guestId: string): CategoryRow[] {
+  if (!guestId) return [];
+  const rows = getDb()
+    .prepare(
+      `SELECT m.category, m.student_note, m.reflected_at, m.created_at, p.slug, p.title_ar
+       FROM mistakes m JOIN problems p ON p.id = m.problem_id
+       WHERE m.guest_id = ? ORDER BY m.created_at DESC`,
+    )
+    .all(guestId) as {
+    category: string;
+    student_note: string;
+    reflected_at: number;
+    created_at: number;
+    slug: string;
+    title_ar: string;
+  }[];
+  const byCategory = new Map<string, CategoryRow & { problemIds: Set<string> }>();
+  for (const row of rows) {
+    const entry =
+      byCategory.get(row.category) ??
+      ({ category: row.category, mistakes: 0, problems: 0, reflected: 0, lastAt: 0, notes: [], problemIds: new Set<string>() } as CategoryRow & {
+        problemIds: Set<string>;
+      });
+    entry.mistakes += 1;
+    entry.problemIds.add(row.slug);
+    if (row.reflected_at > 0) entry.reflected += 1;
+    if (!entry.lastAt || row.created_at > entry.lastAt) entry.lastAt = row.created_at;
+    if (row.student_note && entry.notes.length < 3) {
+      entry.notes.push({ slug: row.slug, title_ar: row.title_ar, note: row.student_note, at: row.created_at });
+    }
+    byCategory.set(row.category, entry);
+  }
+  return [...byCategory.values()]
+    .map(({ problemIds, ...rest }) => ({ ...rest, problems: problemIds.size }))
+    .sort((a, b) => b.mistakes - a.mistakes);
 }
 
 /** The most recent diagnosis per problem for a visitor, newest first. */

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { recentDiagnoses, weaknessByTopic } from "@/lib/db";
+import { recentDiagnoses, weaknessByCategory, weaknessByTopic } from "@/lib/db";
 import { GUEST_COOKIE } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
@@ -21,6 +21,17 @@ const VERDICT_LABEL: Record<string, string> = {
   OLE: "مخرج أكبر من المسموح",
 };
 
+const CATEGORY_LABEL: Record<string, string> = {
+  off_by_one: "حدود وفهارس",
+  overflow: "تجاوز سعة الأعداد",
+  complexity: "تعقيد الوقت",
+  edge_case: "حالة حدّية",
+  wrong_output: "شكل المخرج",
+  runtime_error: "خطأ وقت التشغيل",
+  compile_error: "خطأ في الترجمة",
+  other: "غير مصنّف",
+};
+
 /** Submission timestamps are stored in milliseconds. */
 function when(milliseconds: number): string {
   if (!milliseconds) return "";
@@ -35,6 +46,7 @@ export default async function WeaknessPage() {
   const cookieStore = await cookies();
   const guestId = cookieStore.get(GUEST_COOKIE)?.value ?? "";
   const topics = weaknessByTopic(guestId);
+  const categories = weaknessByCategory(guestId);
   const diagnoses = recentDiagnoses(guestId);
   const failures = topics.reduce((sum, topic) => sum + topic.failures, 0);
 
@@ -94,7 +106,51 @@ export default async function WeaknessPage() {
             </section>
           ) : null}
 
+          {categories.length > 0 ? (
+            <section className="card stack" style={{ gap: 10 }}>
+              <div className="row">
+                <h2 className="h3" style={{ margin: 0 }}>
+                  أخطائي حسب النوع
+                </h2>
+                <span className="spacer" />
+                <span className="tiny muted">من تصنيف شرحك لكل محاولة</span>
+              </div>
+              {categories.map((category) => (
+                <div
+                  key={category.category}
+                  className="stack"
+                  style={{ gap: 6, paddingBottom: 10, borderBottom: "1px solid var(--line)" }}
+                >
+                  <div className="row small" style={{ gap: 8, flexWrap: "wrap" }}>
+                    <span className="chip chip-gold tiny">{CATEGORY_LABEL[category.category] ?? category.category}</span>
+                    <span className="chip tiny">{category.mistakes} محاولة</span>
+                    <span className="chip tiny">{category.problems} مسألة</span>
+                    {category.reflected > 0 ? (
+                      <span className="chip tiny">{category.reflected} بشرحك</span>
+                    ) : (
+                      <span className="tiny muted">لسه مفيش شرح مكتوب في النوع ده</span>
+                    )}
+                    <span className="spacer" />
+                    <span className="tiny muted">{when(category.lastAt)}</span>
+                  </div>
+                  {category.notes.map((entry) => (
+                    <p key={`${entry.slug}-${entry.at}`} className="small" style={{ margin: 0 }}>
+                      <Link href={`/problems/${entry.slug}`} className="gold">
+                        {entry.title_ar}
+                      </Link>
+                      {" — "}
+                      {entry.note}
+                    </p>
+                  ))}
+                </div>
+              ))}
+            </section>
+          ) : null}
+
           <div className="stack" style={{ gap: 10 }}>
+            <h2 className="h3" style={{ margin: 0 }}>
+              حسب الموضوع
+            </h2>
             {topics.map((topic) => (
               <article key={topic.topic} className="card stack" style={{ gap: 8 }}>
                 <div className="row" style={{ gap: 10 }}>

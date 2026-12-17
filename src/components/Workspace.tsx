@@ -271,8 +271,115 @@ export default function Workspace(props: Props) {
         </details>
       </section>
 
+      {result && result.id && result.verdict !== "AC" ? (
+        <ReflectionCard slug={slug} submissionId={result.id} verdict={result.verdict} />
+      ) : null}
+
       <CoachPanel slug={slug} submissionId={result?.id ?? null} verdict={result?.verdict ?? null} />
     </div>
+  );
+}
+
+const CATEGORY_LABEL: Record<string, string> = {
+  off_by_one: "حدود وفهارس",
+  overflow: "تجاوز سعة الأعداد",
+  complexity: "تعقيد الوقت",
+  edge_case: "حالة حدّية",
+  wrong_output: "شكل المخرج",
+  runtime_error: "خطأ وقت التشغيل",
+  compile_error: "خطأ في الترجمة",
+  other: "غير مصنّف",
+};
+
+/**
+ * After a failed attempt the student explains what went wrong, and the model
+ * classifies that explanation. The classification is stored on the mistake and
+ * is what the weakness map counts.
+ */
+function ReflectionCard({ slug, submissionId, verdict }: { slug: string; submissionId: string; verdict: string }) {
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<{ category: string; diagnosis: string } | null>(null);
+
+  useEffect(() => {
+    setNote("");
+    setDone(null);
+    setError(null);
+  }, [submissionId]);
+
+  const send = useCallback(async () => {
+    if (busy) return;
+    const text = note.trim();
+    if (text.length < 12) {
+      setError("اكتب سطرين عن اللي حصل في محاولتك.");
+      return;
+    }
+    setBusy(true);
+    setError(null);
+    try {
+      const response = await fetch(`/api/problems/${slug}/reflect`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ submissionId, note: text }),
+      });
+      const data = (await response.json()) as { category?: string; diagnosis?: string; error?: string };
+      if (!response.ok || !data.category) {
+        setError(data.error ?? "تعذّر تصنيف الشرح. أعد المحاولة.");
+        return;
+      }
+      setDone({ category: data.category, diagnosis: data.diagnosis ?? "" });
+    } catch {
+      setError("تعذّر الاتصال. تحقق من الشبكة وأعد المحاولة.");
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, note, slug, submissionId]);
+
+  return (
+    <section className="card stack" style={{ gap: 10, padding: 14 }}>
+      <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          إيه اللي حصل في محاولتك؟
+        </h2>
+        <span className="spacer" />
+        <span className="chip tiny">{VERDICT_LABEL[verdict] ?? verdict}</span>
+      </div>
+      <p className="tiny muted" style={{ margin: 0 }}>
+        اشرح بكلامك إيه اللي ظننت إن الكود بيعمله وإيه اللي حصل فعلًا. الشرح ده هو اللي بيتصنّف ويظهر في
+        خريطة أخطائك.
+      </p>
+      <textarea
+        className="code-area"
+        style={{ minHeight: 78, fontSize: 13.5 }}
+        value={note}
+        onChange={(event) => setNote(event.target.value)}
+        placeholder="مثال: توقعت إن الحلقة بتقف عند آخر عنصر، بس المخرج طلع فيه عنصر زيادة."
+        aria-label="اشرح خطأك"
+        maxLength={800}
+        disabled={busy || done !== null}
+      />
+      {error ? <p className="tiny" style={{ margin: 0, color: "var(--danger)" }}>{error}</p> : null}
+      {done ? (
+        <div className="stack" style={{ gap: 6 }}>
+          <div className="row small" style={{ gap: 8, flexWrap: "wrap" }}>
+            <span className="chip chip-gold tiny">نوع الخطأ: {CATEGORY_LABEL[done.category] ?? done.category}</span>
+          </div>
+          <p className="small" style={{ margin: 0 }}>
+            {done.diagnosis}
+          </p>
+          <p className="tiny muted" style={{ margin: 0 }}>
+            اتسجل في خريطة أخطائك. شوفها في «خريطة أخطائي».
+          </p>
+        </div>
+      ) : (
+        <div className="row">
+          <button type="button" className="btn btn-gold btn-sm" onClick={send} disabled={busy}>
+            {busy ? "بيصنّف…" : "صنّف غلطي"}
+          </button>
+        </div>
+      )}
+    </section>
   );
 }
 

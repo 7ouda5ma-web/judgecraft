@@ -31,6 +31,67 @@ const CANNED: Record<string, { category: MistakeCategory; diagnosis: string }> =
   OLE: { category: "wrong_output", diagnosis: "المخرج أكبر من المسموح. تأكد إنك بتطبع الإجابة المطلوبة فقط." },
 };
 
+export const CATEGORY_LABEL_AR: Record<string, string> = {
+  off_by_one: "حدود وفهارس",
+  overflow: "تجاوز سعة الأعداد",
+  complexity: "تعقيد الوقت",
+  edge_case: "حالة حدّية",
+  wrong_output: "شكل المخرج",
+  runtime_error: "خطأ وقت التشغيل",
+  compile_error: "خطأ في الترجمة",
+  other: "غير مصنّف",
+};
+
+/**
+ * The reflection step: the student says in their own words what went wrong, and
+ * the model turns that sentence into one category from the same list the judge
+ * uses, so the weakness map can count it beside the automatic diagnoses.
+ *
+ * The model classifies the student's explanation, it does not grade the code:
+ * the verdict is already known. It answers with a category, a one-line reading
+ * of what the student said, and the next thing to try. No code, no fix.
+ */
+const REFLECT_SYSTEM = `أنت مدرّب مسابقات برمجية.
+هيوصلك حكم إرسال فاشل، وشرح الطالب بكلامه هو عن اللي حصل.
+مهمتك: تصنّف شرحه في فئة واحدة من القائمة، وتقول له سطر واحد يوضّح هل تشخيصه صح، وإيه أول حاجة يراجعها.
+ممنوع تمامًا: كود، أو إصلاح جاهز، أو أسماء متغيرات من كوده، أو أرقام سطور، أو الحل.
+اكتب بالشكل ده بالظبط: الفئة ثم نقطتين ثم جملة واحدة بالعربي المصري (٢٥ كلمة كحد أقصى).
+الفئات المسموحة فقط: off_by_one أو overflow أو complexity أو edge_case أو wrong_output أو runtime_error أو compile_error أو other`;
+
+export interface Reflection {
+  category: MistakeCategory;
+  diagnosis: string;
+  source: "model" | "fallback";
+}
+
+export async function classifyReflection(input: {
+  title: string;
+  statement: string;
+  verdict: string;
+  note: string;
+}): Promise<Reflection> {
+  const fallback = CANNED[input.verdict] ?? {
+    category: "other" as MistakeCategory,
+    diagnosis: "شكرًا إنك كتبت اللي حصل. راجع شروط المسألة والاختبارات الصغيرة قبل المحاولة الجاية.",
+  };
+  const prompt = [
+    `المسألة: ${input.title}`,
+    `نص المسألة (مختصر): ${input.statement.replace(/\s+/g, " ").slice(0, 600)}`,
+    `الحكم: ${input.verdict}`,
+    `كلام الطالب: ${input.note.replace(/\s+/g, " ").slice(0, 600)}`,
+  ].join("\n");
+
+  const { text } = await askModel([{ role: "user", content: `${REFLECT_SYSTEM}\n\n---\n${prompt}` }], 90);
+  if (!text) return { ...fallback, source: "fallback" };
+
+  const cleaned = text.replace(/\s+/g, " ").trim().slice(0, 240);
+  const match = cleaned.match(/^\s*([a-z_]+)\s*[:：]\s*(.+)$/i);
+  if (match && CATEGORIES.includes(match[1].toLowerCase() as MistakeCategory)) {
+    return { category: match[1].toLowerCase() as MistakeCategory, diagnosis: match[2].trim(), source: "model" };
+  }
+  return { category: fallback.category, diagnosis: cleaned, source: "model" };
+}
+
 const SYSTEM = `أنت مصحّح مسابقات برمجية.
 هتوصلك مسألة، وحكم على إرسال، واختبار فشل فيه.
 اكتب سطر واحد بالعربي المصري (٢٥ كلمة كحد أقصى) يقول للطالب إيه نوع الخطأ وإيه اللي يراجعه.
