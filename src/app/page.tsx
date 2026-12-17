@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } from "@/lib/db";
-import { LaptopFrame, SocratesBust } from "@/components/HeroArt";
+import { HeroLaptop, SocratesBust } from "@/components/HeroArt";
 
 export const dynamic = "force-dynamic";
 
@@ -109,9 +109,7 @@ export default function HomePage() {
               تحدّي متوسط
             </Link>
           </div>
-          <LaptopFrame>
-            <ProductPreview />
-          </LaptopFrame>
+          <HeroLaptop />
         </div>
         <SocratesBust />
       </section>
@@ -133,6 +131,15 @@ export default function HomePage() {
           <div className="stat-num">2</div>
           <div className="stat-label">بايثون وC++</div>
         </div>
+      </section>
+
+      <section className="stack" style={{ gap: 12 }}>
+        <div className="section-head">
+          <h2 className="h2">لقطة من المنصة</h2>
+          <span className="spacer" />
+          <span className="tiny muted">هذه هي الواجهة الحقيقية، لا صورة</span>
+        </div>
+        <ProductPreview />
       </section>
 
       <section className="stack" style={{ gap: 12 }}>
