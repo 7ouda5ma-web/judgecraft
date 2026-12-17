@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import ViewControls from "@/components/ViewControls";
+import HeaderMenu from "@/components/HeaderMenu";
 import AssistantDock from "@/components/AssistantDock";
 import "./globals.css";
 import { getSettings } from "@/lib/db";
@@ -149,6 +150,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   <NavIcon name="gear" />
                 </Link>
               ) : null}
+              <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
               <ViewControls />
               <Link href="/problems" className="btn btn-gold btn-sm">
                 ابدأ التدريب

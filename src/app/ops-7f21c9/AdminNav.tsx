@@ -1,28 +1,33 @@
 import Link from "next/link";
 
 const TABS = [
-  { href: "/ops-7f21c9", label: "نظرة عامة" },
-  { href: "/ops-7f21c9/problems", label: "المسائل" },
-  { href: "/ops-7f21c9/materials", label: "المواد" },
+  { href: "/ops-7f21c9", label: "لوحة التحكم" },
   { href: "/ops-7f21c9/boxes", label: "الصناديق" },
-  { href: "/ops-7f21c9/users", label: "الحسابات" },
-  { href: "/ops-7f21c9/admins", label: "المالكون" },
-  { href: "/ops-7f21c9/security", label: "الأمان" },
+  { href: "/ops-7f21c9/contests", label: "المسابقات" },
+  { href: "/ops-7f21c9/users", label: "المستخدمون" },
+  { href: "/ops-7f21c9/admins", label: "الأدمن" },
+  { href: "/ops-7f21c9/uploads", label: "الملفات" },
   { href: "/ops-7f21c9/settings", label: "الإعدادات" },
 ];
 
 export default function AdminNav({ active }: { active: string }) {
   return (
-    <nav className="row" style={{ gap: 8, flexWrap: "wrap" }} aria-label="أقسام لوحة التحكم">
+    <nav className="admin-nav" aria-label="أقسام لوحة التحكم">
       {TABS.map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
-          className={`btn btn-sm ${tab.href === active ? "btn-gold" : "btn-ghost"}`}
+          className={`admin-tab${tab.href === active ? " is-active" : ""}`}
+          aria-current={tab.href === active ? "page" : undefined}
         >
           {tab.label}
         </Link>
       ))}
+      <form action="/api/auth/logout" method="post" className="admin-logout">
+        <button type="submit" className="admin-tab admin-tab-quit">
+          تسجيل خروج
+        </button>
+      </form>
     </nav>
   );
 }

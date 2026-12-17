@@ -3,94 +3,199 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { curriculumStats, getDb, platformStats } from "@/lib/db";
+import { judgeLoad, judgeReady, runnerMode } from "@/lib/judge";
+import { providerChain } from "@/lib/socrates";
 import AdminNav from "./AdminNav";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "لوحة التحكم",
+  title: "لوحة المشرف",
   robots: { index: false, follow: false },
 };
+
+const VERDICT_AR: Record<string, string> = {
+  AC: "مقبول",
+  WA: "إجابة خطأ",
+  TLE: "تجاوز الوقت",
+  RTE: "خطأ وقت التشغيل",
+  CE: "خطأ في الترجمة",
+  OLE: "مخرج أكبر من المسموح",
+};
+
+/** The cards under the numbers: one per area of the panel, as the old panel had them. */
+const ENTRIES = [
+  {
+    href: "/ops-7f21c9/settings",
+    title: "الألوان والمظهر",
+    desc: "ليلي أو نهاري، الألوان، والسطوع — وتشوف النتيجة قبل الحفظ.",
+  },
+  {
+    href: "/ops-7f21c9/boxes",
+    title: "الصناديق",
+    desc: "أنشئ صندوق، اختار لونه وأيقونته، ورتّب الصناديق.",
+  },
+  {
+    href: "/ops-7f21c9/materials",
+    title: "المواد والصفحات",
+    desc: "دروس، مسائل، صفحات نصية، وملفات جوّه كل صندوق.",
+  },
+  {
+    href: "/ops-7f21c9/materials",
+    title: "صفحة جديدة",
+    desc: "اكتب نص وأرفق ملفات (PDF مثلًا) في دقيقة.",
+  },
+  {
+    href: "/ops-7f21c9/uploads",
+    title: "الملفات المرفوعة",
+    desc: "ارفع PDF أو صور، وشوف كل الملفات المتاحة.",
+  },
+  {
+    href: "/ops-7f21c9/settings",
+    title: "الإعدادات",
+    desc: "اسم المنصة، فتح التسجيل، وحد أسئلة سقراط.",
+  },
+];
+
+function count(sql: string): number {
+  return (getDb().prepare(sql).get() as { n: number }).n;
+}
 
 export default async function AdminDashboard() {
   const user = await currentUser();
   if (!user) redirect("/ops-7f21c9/signin");
   if (user.role !== "owner") redirect("/");
 
-  const db = getDb();
   const stats = platformStats();
   const curriculum = curriculumStats();
-  const users = db.prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number };
-  const recent = db
+  const ready = await judgeReady();
+  const runner = await runnerMode();
+  const load = judgeLoad();
+  const provider = providerChain()[0];
+
+  const counts = {
+    boxes: curriculum.boxes,
+    materials: curriculum.materials,
+    problems: stats.problems,
+    students: count("SELECT COUNT(*) AS n FROM users WHERE role = 'student'"),
+    submissions: stats.submissions,
+    mistakes: count("SELECT COUNT(*) AS n FROM mistakes"),
+    uploads: count("SELECT COUNT(*) AS n FROM uploads"),
+    admins: count("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner', 'admin')"),
+  };
+
+  const recent = getDb()
     .prepare(
-      `SELECT s.verdict, s.language, s.created_at, p.title_ar
+      `SELECT s.verdict, s.created_at, p.title_ar, COALESCE(u.display_name, 'زائر') AS display_name
        FROM submissions s JOIN problems p ON p.id = s.problem_id
+       LEFT JOIN users u ON u.email = s.guest_id
        ORDER BY s.created_at DESC LIMIT 8`,
     )
-    .all() as { verdict: string; language: string; created_at: number; title_ar: string }[];
+    .all() as { verdict: string; created_at: number; title_ar: string; display_name: string }[];
+
+  const cards: { label: string; value: number }[] = [
+    { label: "الصناديق", value: counts.boxes },
+    { label: "المواد", value: counts.materials },
+    { label: "المسائل", value: counts.problems },
+    { label: "الطلاب", value: counts.students },
+    { label: "المحاولات", value: counts.submissions },
+    { label: "الأخطاء المصنّفة", value: counts.mistakes },
+    { label: "الملفات", value: counts.uploads },
+    { label: "المشرفون", value: counts.admins },
+  ];
 
   return (
-    <div className="stack" style={{ gap: 18 }}>
-      <div className="section-head">
-        <h1 className="h2">لوحة التحكم</h1>
-        <span className="chip chip-gold">مالك</span>
-        <span className="spacer" />
-        <span className="tiny muted">{user.email}</span>
-        <form action="/api/auth/logout" method="post">
-          <button className="btn btn-sm btn-ghost" type="submit">
-            خروج
-          </button>
-        </form>
+    <div className="stack" style={{ gap: 16 }}>
+      <div>
+        <h1 className="h2" style={{ margin: 0 }}>
+          لوحة المشرف
+        </h1>
+        <p className="tiny muted" style={{ margin: "6px 0 0" }}>
+          كل حاجة من الواجهة: صناديق، مواد، صفحات، ملفات، وإعدادات — بدون كود.
+        </p>
       </div>
 
       <AdminNav active="/ops-7f21c9" />
 
-      <section className="stat-row">
-        <div className="stat">
-          <div className="stat-num">{stats.problems}</div>
-          <div className="stat-label">مسألة</div>
-        </div>
-        <div className="stat">
-          <div className="stat-num">{stats.tests}</div>
-          <div className="stat-label">اختبار</div>
-        </div>
-        <div className="stat">
-          <div className="stat-num">{curriculum.materials}</div>
-          <div className="stat-label">مادة منهجية</div>
-        </div>
-        <div className="stat">
-          <div className="stat-num">{users.n}</div>
-          <div className="stat-label">حساب</div>
-        </div>
-      </section>
-
-      <section className="card stack" style={{ gap: 8 }}>
-        <h2 className="h3">أحدث الإرسالات</h2>
-        {recent.length === 0 ? (
-          <p className="small muted" style={{ margin: 0 }}>
-            لا توجد إرسالات بعد.
-          </p>
-        ) : (
-          <div className="problem-table">
-            {recent.map((row, index) => (
-              <div key={index} className="problem-row">
-                <span className="problem-num">{row.language === "cpp" ? "C++" : "PY"}</span>
-                <div className="problem-title">{row.title_ar}</div>
-                <span className={`chip ${row.verdict === "AC" ? "chip-easy" : "chip-hard"}`}>{row.verdict}</span>
-              </div>
-            ))}
+      <div className="admin-stats">
+        {cards.map((card) => (
+          <div key={card.label} className="card admin-stat">
+            <div className="tiny muted">{card.label}</div>
+            <div className="admin-stat-num">{card.value}</div>
           </div>
-        )}
-      </section>
+        ))}
+      </div>
 
-      <section className="row">
-        <Link href="/problems" className="btn btn-sm">
-          المسائل
-        </Link>
-        <Link href="/" className="btn btn-sm btn-ghost">
-          الموقع
-        </Link>
-      </section>
+      <div className="admin-pairs">
+        <div className="card stack" style={{ gap: 8 }}>
+          <div className="row small" style={{ gap: 6 }}>
+            <span aria-hidden="true">🛡</span>
+            <strong>حالة الصندوق الرملي</strong>
+          </div>
+          <div className="tiny muted" style={{ lineHeight: 1.9 }}>
+            المشغّل: <span className="admin-strong">{runner === "seccomp" ? "jcrun (seccomp)" : "rlimit"}</span>
+            {" · "}
+            {ready ? <span className="admin-ok">جاهز</span> : <span className="admin-bad">غير متاح — نصّب g++ وpython3</span>}
+            <br />
+            اللغات: <span className="admin-strong" dir="ltr">python, cpp</span>
+            <br />
+            مشغول الآن: <span className="admin-strong">{load.active}</span> من {load.max}
+          </div>
+        </div>
+
+        <div className="card stack" style={{ gap: 8 }}>
+          <div className="row small" style={{ gap: 6 }}>
+            <span aria-hidden="true">⚡</span>
+            <strong>حالة سقراط</strong>
+          </div>
+          <div className="tiny muted" style={{ lineHeight: 1.9 }}>
+            {provider ? (
+              <span className="admin-ok">
+                موديل حقيقي: <span dir="ltr">{provider.model}</span>
+              </span>
+            ) : (
+              <span className="admin-warn">وضع تجريبي (بدون مفتاح موديل)</span>
+            )}
+            <br />
+            الحارس بيمنع أي رد فيه كود أو تصنيف أو رقم سطر أو مخرج متوقع.
+          </div>
+        </div>
+      </div>
+
+      <div className="admin-entries">
+        {ENTRIES.map((entry) => (
+          <Link key={entry.title} href={entry.href} className="card admin-entry">
+            <div className="admin-entry-title">{entry.title}</div>
+            <div className="tiny muted" style={{ lineHeight: 1.8 }}>
+              {entry.desc}
+            </div>
+          </Link>
+        ))}
+      </div>
+
+      <div className="card" style={{ padding: 0, overflow: "hidden" }}>
+        <div className="admin-list-head">آخر المحاولات</div>
+        {recent.length === 0 ? (
+          <div className="tiny muted" style={{ padding: "18px", textAlign: "center" }}>
+            مفيش محاولات لسه.
+          </div>
+        ) : (
+          recent.map((row, index) => (
+            <div key={`${row.created_at}-${index}`} className="admin-list-row">
+              <span className="tiny">
+                {row.display_name} · {row.title_ar}
+              </span>
+              <span className={`chip tiny${row.verdict === "AC" ? " chip-gold" : ""}`}>
+                {VERDICT_AR[row.verdict] ?? row.verdict}
+              </span>
+            </div>
+          ))
+        )}
+      </div>
+
+      <p className="tiny muted" style={{ margin: 0 }}>
+        داخل باسم {user.email}
+      </p>
     </div>
   );
 }

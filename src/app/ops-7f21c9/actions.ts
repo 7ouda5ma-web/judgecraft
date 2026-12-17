@@ -281,3 +281,20 @@ export async function createContest(form: FormData) {
   revalidatePath("/contests");
   redirect("/contests");
 }
+
+export async function deleteContest(form: FormData) {
+  const owner = await requireOwner();
+  const slug = text(form, "slug");
+  log(owner.email, "contest.delete", slug, "");
+  getDb().prepare("DELETE FROM contests WHERE slug = ?").run(slug);
+  revalidatePath("/contests");
+  revalidatePath("/ops-7f21c9/contests");
+}
+
+export async function deleteUpload(form: FormData) {
+  const owner = await requireOwner();
+  const id = Number(text(form, "id"));
+  log(owner.email, "upload.delete", String(id), "");
+  getDb().prepare("DELETE FROM uploads WHERE id = ?").run(id);
+  revalidatePath("/ops-7f21c9/uploads");
+}
