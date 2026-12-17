@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMaterial } from "@/lib/db";
+import { getMaterial, getQuizForMaterial } from "@/lib/db";
+import QuizRunner from "@/components/QuizRunner";
 import { renderMarkdown } from "@/lib/markdown";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,7 @@ export default async function MaterialPage({ params }: PageProps) {
   const { id } = await params;
   const material = getMaterial(Number(id));
   if (!material) notFound();
+  const quiz = getQuizForMaterial(material.id);
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -40,7 +42,7 @@ export default async function MaterialPage({ params }: PageProps) {
         <h1 className="h2" style={{ margin: 0 }}>
           {material.title_ar}
         </h1>
-        <div dangerouslySetInnerHTML={{ __html: renderMarkdown(material.body_md || "لا يوجد محتوى محفوظ لهذه المادة بعد.") }} />
+        <div dangerouslySetInnerHTML={{ __html: renderMarkdown(material.body_md || (getQuizForMaterial(material.id) ? "" : "لا يوجد محتوى محفوظ لهذه المادة بعد.")) }} />
         {material.problem_slug ? (
           <div className="row">
             <Link href={`/problems/${material.problem_slug}`} className="btn btn-gold btn-sm">
@@ -49,6 +51,18 @@ export default async function MaterialPage({ params }: PageProps) {
           </div>
         ) : null}
       </article>
+
+      {quiz ? (
+        <article className="card stack" style={{ gap: 14 }}>
+          <h2 className="h3" style={{ margin: 0 }}>
+            {quiz.title_ar || "اختبار قصير"}
+          </h2>
+          <p className="small muted" style={{ margin: 0 }}>
+            {quiz.questions.length} أسئلة — النجاح بيحتاج {quiz.pass_pct}%
+          </p>
+          <QuizRunner materialId={material.id} questions={quiz.questions} passPct={quiz.pass_pct} />
+        </article>
+      ) : null}
     </div>
   );
 }

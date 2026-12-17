@@ -531,6 +531,115 @@ export function getMaterial(id: number): (MaterialRow & { box_slug: string; box_
   return row ?? null;
 }
 
+export interface QuizQuestionPublic {
+  idx: number;
+  type: string;
+  prompt: string;
+  options: string[];
+}
+
+export interface QuizForMaterial {
+  id: number;
+  slug: string;
+  title_ar: string;
+  pass_pct: number;
+  questions: QuizQuestionPublic[];
+}
+
+/** The quiz attached to a material, with the answer key left on the server. */
+export function getQuizForMaterial(materialId: number): QuizForMaterial | null {
+  const db = getDb();
+  const quiz = db
+    .prepare("SELECT id, slug, title_ar, pass_pct FROM quizzes WHERE material_id = ?")
+    .get(materialId) as { id: number; slug: string; title_ar: string; pass_pct: number } | undefined;
+  if (!quiz) return null;
+  const rows = db
+    .prepare("SELECT idx, type, prompt, options FROM quiz_questions WHERE quiz_id = ? ORDER BY idx ASC")
+    .all(quiz.id) as { idx: number; type: string; prompt: string; options: string }[];
+  return {
+    ...quiz,
+    questions: rows.map((row) => ({
+      idx: row.idx,
+      type: row.type,
+      prompt: row.prompt,
+      options: JSON.parse(row.options) as string[],
+    })),
+  };
+}
+
+export interface QuizQuestionResult {
+  idx: number;
+  correct: boolean;
+  given: number | string | null;
+  expected: number | string | null;
+  explanation: string;
+}
+
+export interface QuizGrade {
+  correct: number;
+  total: number;
+  score: number;
+  passPct: number;
+  passed: boolean;
+  results: QuizQuestionResult[];
+}
+
+/** Grades a set of answers against the stored key. Answers are option indexes, or text for short answers. */
+export function gradeQuiz(materialId: number, answers: Record<string, number | string>): QuizGrade | null {
+  const db = getDb();
+  const quiz = db.prepare("SELECT id, pass_pct FROM quizzes WHERE material_id = ?").get(materialId) as
+    | { id: number; pass_pct: number }
+    | undefined;
+  if (!quiz) return null;
+  const rows = db
+    .prepare("SELECT idx, type, correct, acceptable, explanation FROM quiz_questions WHERE quiz_id = ? ORDER BY idx ASC")
+    .all(quiz.id) as { idx: number; type: string; correct: string | null; acceptable: string; explanation: string }[];
+  const parse = (value: string | null, fallback: unknown) => {
+    if (value === null || value === "") return fallback;
+    try {
+      return JSON.parse(value) as unknown;
+    } catch {
+      return fallback;
+    }
+  };
+  // Short answers are typed, so they are matched loosely: case, spacing and the
+  // backticks a student copies out of the lesson should not decide the mark.
+  const loose = (value: string) => value.trim().toLowerCase().replace(/^`+|`+$/g, "").replace(/\s+/g, " ");
+  let correctCount = 0;
+  const results = rows.map((row) => {
+    const raw = answers[String(row.idx)];
+    if (row.type === "short_answer") {
+      const accepted = (parse(row.acceptable, []) as unknown[]).filter((item): item is string => typeof item === "string");
+      const given = typeof raw === "string" ? raw : null;
+      const right = given !== null && accepted.some((candidate) => loose(candidate) === loose(given));
+      if (right) correctCount += 1;
+      return {
+        idx: row.idx,
+        correct: right,
+        given,
+        expected: accepted[0] ?? null,
+        explanation: row.explanation,
+      };
+    }
+    const parsed = parse(row.correct, null);
+    const expected = typeof parsed === "number" ? parsed : null;
+    const given = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+    const right = expected !== null && given === expected;
+    if (right) correctCount += 1;
+    return { idx: row.idx, correct: right, given, expected, explanation: row.explanation };
+  });
+  const total = results.length;
+  const score = total === 0 ? 0 : Math.round((correctCount / total) * 100);
+  return {
+    correct: correctCount,
+    total,
+    score,
+    passPct: quiz.pass_pct,
+    passed: score >= quiz.pass_pct,
+    results,
+  };
+}
+
 export function curriculumStats() {
   const db = getDb();
   return {
