@@ -12,14 +12,14 @@ type Mode = "light" | "dark";
 const KEY = "jc_view";
 
 /**
- * سلّم الدرجات اللي شريط السطوع بيمشي عليه. كل ما تنزّل السطوع تروح ناحية
- * الدافي (طيني/أحمر ثم ورقي/أصفر) في الوضع الفاتح، وناحية البنفسجي والأزرق
- * الغامق في الوضع الداكن؛ وكل ما ترفعه ترجع ناحية الافتراضي ثم الأبرد.
- * عند ١٠٠٪ مفيش تغيير خالص، فالدرجة الافتراضية بتفضل زي ما هي.
+ * سلّم الدرجات اللي شريط السطوع بيمشي عليه، مرتّب من أقل سطوع لأعلاه:
+ * الفاتح: طيني/أحمر → ورقي/أصفر → أبيض وأخضر → أزرق فاتح.
+ * الداكن: ليلي ووردي (بنفسجي) → كحلي وذهبي → ملكي وأزرق فاتح.
+ * عند ١٠٠٪ الدرجة الافتراضية زي ما هي، فمفيش أي تغيير لحد ما يلمس الشريط.
  */
 const LADDERS: Record<Mode, string[]> = {
-  dark: ["midnight-rose", "royal-ice", "ink-teal", "navy-gold", "graphite-amber"],
-  light: ["sand-terracotta", "paper-gold", "white-green", "mint-plum", "mist-blue", "plain-slate"],
+  dark: ["midnight-rose", "navy-gold", "royal-ice"],
+  light: ["sand-terracotta", "paper-gold", "white-green", "mist-blue"],
 };
 
 /** الدرجة اللي شريط السطوع بيختارها، مع الاحتفاظ بزرار فاتح/داكن بيقلب بين الدرجات. */
@@ -30,7 +30,7 @@ function resolvePalette(mode: Mode, brightness: number, variant: number) {
   const ladder = LADDERS[mode];
   const clamped = Math.min(130, Math.max(60, brightness));
   const step = Math.round(((clamped - 60) / 70) * (ladder.length - 1));
-  const id = ladder[(step + variant) % ladder.length];
+  const id = ladder[step];
   return list.find((entry) => entry.id === id) ?? fallback;
 }
 
