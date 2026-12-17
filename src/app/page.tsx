@@ -2,6 +2,7 @@ import Link from "next/link";
 import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } from "@/lib/db";
 import { SocratesBust } from "@/components/HeroArt";
 import InteractiveLaptop from "@/components/InteractiveLaptop";
+import PreviewFlip from "@/components/PreviewFlip";
 import { currentUser } from "@/lib/auth";
 import { lastActivity, progressOverview } from "@/lib/progress";
 
@@ -45,37 +46,6 @@ const BOOKS = [
 ];
 
 
-function ProductPreview() {
-  return (
-    <div className="preview-wrap">
-      <div className="preview-turn-frame">
-        <div className="preview-frame">
-          <div className="preview-bar">
-            <i />
-            <i />
-            <i />
-          </div>
-          <div className="preview-shots">
-            <div className="preview-clip">
-              {["/art/preview-shot-1.png", "/art/preview-shot-2.png", "/art/preview-shot-3.png"].map((src, index) => (
-                <img
-                  key={src}
-                  src={src}
-                  alt={index === 0 ? "صفحة المسائل" : index === 1 ? "صفحة مسألة مع المحرر والتحكيم" : "خريطة الأخطاء"}
-                  width={1280}
-                  height={720}
-                  loading="lazy"
-                  decoding="async"
-                  style={{ animationDelay: `${index * 6}s` }}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export default async function HomePage() {
   const user = await currentUser();
@@ -183,7 +153,7 @@ export default async function HomePage() {
           <span className="spacer" />
           <span className="tiny muted">هذه هي الواجهة الحقيقية، لا صورة</span>
         </div>
-        <ProductPreview />
+        <PreviewFlip />
       </section>
 
       <section className="stack" style={{ gap: 12 }}>

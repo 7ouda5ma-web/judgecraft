@@ -1098,7 +1098,8 @@ a:hover { opacity: 0.92; }
   background: linear-gradient(140deg, #f0d27a, #d8b25a);
 }
 
-/* «لقطة من المنصة»: الإطار نفسه بيتقلب زي صفحة كتاب، والصور جواه بتتبدل. */
+/* «لقطة من المنصة»: الإطار الظاهر نفسه بيتقلب زي صفحة كتاب كل ٦ ثواني،
+   والصورة جواه بتتبدل في نفس اللحظة. التبديل ولوحات الألوان في PreviewFlip.tsx. */
 .preview-shots { position: relative; }
 .preview-turn-frame {
   transform-style: preserve-3d;
@@ -1125,8 +1126,9 @@ a:hover { opacity: 0.92; }
   object-fit: cover;
   object-position: top center;
   opacity: 0;
-  animation: previewShotSwap 18s infinite;
+  transition: opacity 160ms linear;
 }
+.preview-clip img.is-on { opacity: 1; }
 @keyframes previewFrameTurn {
   0%   { transform: rotateY(0deg); }
   62%  { transform: rotateY(0deg); }
@@ -1135,14 +1137,7 @@ a:hover { opacity: 0.92; }
   86%  { transform: rotateY(-38deg); }
   100% { transform: rotateY(0deg); }
 }
-@keyframes previewShotSwap {
-  0%    { opacity: 1; }
-  32.9% { opacity: 1; }
-  33.4% { opacity: 0; }
-  100%  { opacity: 0; }
-}
 @media (prefers-reduced-motion: reduce) {
   .preview-turn-frame { animation: none; transform: none; }
-  .preview-clip img { animation: none; }
-  .preview-clip img:first-child { opacity: 1; }
+  .preview-clip img { transition: none; }
 }
