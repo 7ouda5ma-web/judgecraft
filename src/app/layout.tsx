@@ -5,7 +5,9 @@ import HeaderMenu from "@/components/HeaderMenu";
 import JsonLd from "@/components/JsonLd";
 import AssistantDock from "@/components/AssistantDock";
 import "./globals.css";
+import { headers } from "next/headers";
 import CardInteractions from "@/components/CardInteractions";
+import { trackVisitor } from "@/lib/visitors";
 import Greeting from "@/components/Greeting";
 import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
@@ -119,6 +121,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // setting changes the whole palette instead of a preview that goes nowhere.
   const settings = getSettings();
   const tokens = tokensFromSettings(settings);
+  const head = await headers();
+  const guestId = head.get("x-jc-guest");
+  if (guestId) {
+    try {
+      trackVisitor({
+        guestId,
+        ip: (head.get("x-forwarded-for") || "").split(",").pop()?.trim() || head.get("x-real-ip") || "",
+        userAgent: head.get("user-agent") || "",
+      });
+    } catch {
+      /* tracking must never break a page */
+    }
+  }
   const user = await currentUser();
   return (
     <html lang="ar" dir="rtl" data-theme={tokens.mode} style={{ ...themeStyle(settings), colorScheme: tokens.mode }}>
@@ -177,6 +192,22 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 ابدأ التدريب
               </Link>
               <div className="header-icons">
+                {user ? (
+                  <span className="header-user">
+                    <span className="header-user-name" title={user.email}>
+                      {user.display_name || user.email}
+                    </span>
+                    <form action="/api/auth/logout" method="post">
+                      <button type="submit" className="btn btn-sm btn-ghost">
+                        خروج
+                      </button>
+                    </form>
+                  </span>
+                ) : (
+                  <Link href="/ops-7f21c9/signin" className="btn btn-sm header-auth">
+                    دخول / إنشاء حساب
+                  </Link>
+                )}
                 <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
                 <ViewControls />
                 {user && user.role === "owner" ? (

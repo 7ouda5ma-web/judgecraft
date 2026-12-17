@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { createSession, sessionCookieOptions, SESSION_COOKIE, verifyPassword } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { readGuestId } from "@/lib/identity";
+import { adoptGuest } from "@/lib/visitors";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +42,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "هذا الحساب معطّل. تواصل مع مسؤول المنصة." }, { status: 403 });
   }
 
+  adoptGuest(row.id, readGuestId(request.headers.get("cookie")));
   const { token } = createSession(row.id);
   const response = NextResponse.json({ ok: true, role: row.role });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);

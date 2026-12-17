@@ -313,6 +313,16 @@ function ensureColumns(db: Database.Database) {
   if (!columns("contest_problems").includes("points")) {
     db.exec("ALTER TABLE contest_problems ADD COLUMN points INTEGER NOT NULL DEFAULT 100");
   }
+  for (const [name, ddl] of [
+    ["guest_id", "TEXT"],
+    ["last_ip", "TEXT NOT NULL DEFAULT ''"],
+    ["ua", "TEXT NOT NULL DEFAULT ''"],
+    ["first_seen", "INTEGER NOT NULL DEFAULT 0"],
+    ["last_seen", "INTEGER NOT NULL DEFAULT 0"],
+    ["visits", "INTEGER NOT NULL DEFAULT 0"],
+  ] as [string, string][]) {
+    if (!columns("users").includes(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${ddl}`);
+  }
   if (!columns("users").includes("active")) {
     db.exec("ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1");
   }

@@ -3,6 +3,8 @@ import { randomInt } from "crypto";
 import { getDb, getSettings } from "@/lib/db";
 import { createSession, hashPassword, isOwnerEmail, sessionCookieOptions, SESSION_COOKIE } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { adoptGuest } from "@/lib/visitors";
+import { readGuestId } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
 
@@ -72,7 +74,9 @@ export async function POST(request: Request) {
     .prepare("INSERT INTO users (email, password_hash, display_name, role, created_at) VALUES (?, ?, ?, ?, ?)")
     .run(email, hashPassword(password), email.split("@")[0].slice(0, 40), "student", Math.floor(Date.now() / 1000));
 
-  const { token } = createSession(Number(info.lastInsertRowid));
+  const newId = Number(info.lastInsertRowid);
+  adoptGuest(newId, readGuestId(request.headers.get("cookie")));
+  const { token } = createSession(newId);
   const response = NextResponse.json({ ok: true, email, password, role: "student" });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
   return response;

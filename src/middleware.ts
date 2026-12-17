@@ -22,7 +22,7 @@ const csp = (nonce: string) =>
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
     "connect-src 'self'",
     "font-src 'self' data:",
-    "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+    "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://accounts.google.com",
     "frame-ancestors 'self'",
     "base-uri 'self'",
     "form-action 'self'",
@@ -35,13 +35,28 @@ export function middleware(request: NextRequest) {
   if (HIDDEN.some((pattern) => pattern.test(pathname))) {
     return NextResponse.rewrite(new URL("/_hidden-not-found", request.url));
   }
+  // Every visitor gets a stable id, so the platform keeps one row per person
+  // from the very first page view without asking them for anything.
+  const cookieHeader = request.headers.get("cookie") || "";
+  const existingGuest = /(?:^|;\s*)jc_guest=([A-Za-z0-9_-]{16,64})/.exec(cookieHeader)?.[1];
+  const guestId = existingGuest ?? crypto.randomUUID().replace(/-/g, "").slice(0, 24);
   const nonce = crypto.randomUUID().replace(/-/g, "");
   const policy = csp(nonce);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("x-jc-guest", guestId);
   requestHeaders.set("content-security-policy", policy);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("content-security-policy", policy);
+  if (!existingGuest) {
+    response.cookies.set("jc_guest", guestId, {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.COOKIE_SECURE === "1",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365,
+    });
+  }
   // Crawlers and link previews must be able to read the HTML: never no-store, and
   // always revalidate, so a cached copy can never carry a stale nonce.
   if (request.method === "GET" && !pathname.startsWith("/ops-") && !request.headers.get("cookie")?.includes("jc_session")) {

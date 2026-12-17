@@ -36,7 +36,7 @@ export default async function AdminUsers({
     filters.push("(u.email LIKE ? OR u.display_name LIKE ?)");
     params.push(`%${q.trim()}%`, `%${q.trim()}%`);
   }
-  if (role === "owner" || role === "student") {
+  if (role === "owner" || role === "student" || role === "guest") {
     filters.push("u.role = ?");
     params.push(role);
   }
@@ -44,11 +44,14 @@ export default async function AdminUsers({
   const rows = getDb()
     .prepare(
       `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at, COALESCE(u.active, 1) AS active,
-        (SELECT COUNT(*) FROM submissions s WHERE s.guest_id = u.email) AS attempts
+        (SELECT COUNT(*) FROM submissions s WHERE s.guest_id = u.guest_id) AS attempts,
+        u.guest_id, u.last_ip, u.ua, u.first_seen, u.last_seen, u.visits
        FROM users u ${where} ORDER BY u.id ASC LIMIT 400`,
     )
     .all(...params) as Row[];
   const total = (getDb().prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number }).n;
+  const guestRows = rows.filter((row) => row.role === "guest");
+  const accountRows = rows.filter((row) => row.role !== "guest");
 
   return (
     <div className="stack" style={{ gap: 16 }}>

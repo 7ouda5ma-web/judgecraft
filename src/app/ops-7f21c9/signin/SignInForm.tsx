@@ -135,6 +135,9 @@ export default function SignInForm() {
       <button className="btn btn-gold" type="submit" disabled={busy}>
         {busy ? "لحظة…" : mode === "login" ? "دخول" : "اعمل حساب"}
       </button>
+      <a className="btn btn-sm google-btn" href="/api/auth/google/start">
+        <span className="google-g">G</span> الدخول بحساب جوجل
+      </a>
     </form>
   );
 }

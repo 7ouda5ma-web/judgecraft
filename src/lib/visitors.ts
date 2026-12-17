@@ -1,0 +1,94 @@
+import { getDb } from "./db";
+
+export interface VisitorInfo {
+  guestId: string;
+  ip: string;
+  userAgent: string;
+}
+
+/** A short, readable browser label from the user agent, not the whole string. */
+export function shortAgent(userAgent: string): string {
+  const ua = userAgent || "";
+  const browser = /Edg\//.test(ua)
+    ? "Edge"
+    : /OPR\//.test(ua)
+      ? "Opera"
+      : /Chrome\//.test(ua)
+        ? "Chrome"
+        : /Safari\//.test(ua)
+          ? "Safari"
+          : /Firefox\//.test(ua)
+            ? "Firefox"
+            : "متصفح";
+  const os = /Android/.test(ua)
+    ? "Android"
+    : /iPhone|iPad|iOS/.test(ua)
+      ? "iOS"
+      : /Windows/.test(ua)
+        ? "Windows"
+        : /Mac OS X/.test(ua)
+          ? "macOS"
+          : /Linux/.test(ua)
+            ? "Linux"
+            : "";
+  return os ? `${browser} · ${os}` : browser;
+}
+
+const SWEEP_KEY = "__jcVisitorSweep";
+const SWEEP_INTERVAL_MS = 60 * 60_000;
+const TOUCH_INTERVAL_S = 300;
+const GUEST_TTL_DAYS = 30;
+
+/**
+ * One row per visitor, updated rather than inserted again. A visitor who is
+ * already signed in is left alone: their row is the account row. Guests with no
+ * activity for 30 days are removed, once an hour at most.
+ */
+export function trackVisitor(info: VisitorInfo): void {
+  const db = getDb();
+  const now = Math.floor(Date.now() / 1000);
+  const ua = shortAgent(info.userAgent);
+
+  const signedIn = db.prepare("SELECT id FROM users WHERE guest_id = ? AND role <> 'guest'").get(info.guestId);
+  if (!signedIn) {
+    const row = db
+      .prepare("SELECT id, last_seen FROM users WHERE guest_id = ? AND role = 'guest'")
+      .get(info.guestId) as { id: number; last_seen: number } | undefined;
+    if (row) {
+      if (now - row.last_seen >= TOUCH_INTERVAL_S) {
+        db.prepare("UPDATE users SET last_seen = ?, last_ip = ?, ua = ?, visits = visits + 1 WHERE id = ?").run(
+          now,
+          info.ip,
+          ua,
+          row.id,
+        );
+      }
+    } else {
+      db.prepare(
+        `INSERT INTO users (email, password_hash, display_name, role, created_at, guest_id, last_ip, ua, first_seen, last_seen, visits, active)
+         VALUES ('', '', ?, 'guest', ?, ?, ?, ?, ?, ?, 1, 1)`,
+      ).run(`زائر ${info.guestId.slice(0, 6)}`, now, info.guestId, info.ip, ua, now, now);
+    }
+  }
+
+  const store = globalThis as { __jcVisitorSweep?: number };
+  if (!store[SWEEP_KEY] || Date.now() - store[SWEEP_KEY] > SWEEP_INTERVAL_MS) {
+    store[SWEEP_KEY] = Date.now();
+    db.prepare("DELETE FROM users WHERE role = 'guest' AND last_seen < ?").run(now - GUEST_TTL_DAYS * 86_400);
+  }
+}
+
+/**
+ * When a guest creates an account or signs in, the same row becomes that
+ * account: the guest history (visits, attempts) stays on it and the separate
+ * guest row disappears.
+ */
+export function adoptGuest(userId: number, guestId: string | null): void {
+  if (!guestId) return;
+  const db = getDb();
+  const guestRow = db
+    .prepare("SELECT id FROM users WHERE guest_id = ? AND role = 'guest'")
+    .get(guestId) as { id: number } | undefined;
+  db.prepare("UPDATE users SET guest_id = ? WHERE id = ?").run(guestId, userId);
+  if (guestRow && guestRow.id !== userId) db.prepare("DELETE FROM users WHERE id = ?").run(guestRow.id);
+}

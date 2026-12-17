@@ -33,39 +33,22 @@ export interface DailyQuestion {
   type: string;
 }
 
-/** Four questions from the topics this visitor already solved, or from the bank when they are new. */
-export function dailyQuestions(guestId: string | null, day: string): DailyQuestion[] {
+/**
+ * Four multiple-choice questions for the day. The pick is deterministic, so the
+ * quiz is the same for everyone all day and rotates tomorrow. Problems in the
+ * bank carry no topic tags yet, so the set comes from the curriculum bank as a
+ * whole rather than from the topics a student has finished.
+ */
+export function dailyQuestions(_guestId: string | null, day: string): DailyQuestion[] {
   const db = getDb();
-  const solvedTopics = guestId
-    ? (db
-        .prepare(
-          `SELECT DISTINCT p.topic AS topic FROM submissions s JOIN problems p ON p.id = s.problem_id
-           WHERE s.verdict = 'AC' AND s.guest_id = ? AND p.topic IS NOT NULL AND p.topic <> ''`,
-        )
-        .all(guestId) as { topic: string }[])
-    : [];
-
   type Row = { id: number; prompt: string; options: string; type: string };
-  const base = "SELECT qq.id, qq.prompt, qq.options, qq.type FROM quiz_questions qq";
-  let rows: Row[] = [];
-
-  if (solvedTopics.length > 0) {
-    const topics = solvedTopics.map((row) => row.topic);
-    const marks = topics.map(() => "?").join(",");
-    rows = db
-      .prepare(
-        `${base} JOIN quizzes z ON z.id = qq.quiz_id JOIN materials m ON m.id = z.material_id
-         WHERE m.topic IN (${marks}) AND qq.type = 'mcq' AND qq.options <> '[]'
-         ORDER BY ((qq.id * ?) % 97) LIMIT 4`,
-      )
-      .all(...topics, dayNumber(day)) as Row[];
-  }
-
-  if (rows.length < 3) {
-    rows = db
-      .prepare(`${base} WHERE qq.type = 'mcq' AND qq.options <> '[]' ORDER BY ((qq.id * ?) % 89) LIMIT 4`)
-      .all(dayNumber(day)) as Row[];
-  }
+  const rows = db
+    .prepare(
+      `SELECT id, prompt, options, type FROM quiz_questions
+       WHERE type = 'mcq' AND options <> '[]' AND prompt <> ''
+       ORDER BY ((id * ?) % 457), id LIMIT 4`,
+    )
+    .all(dayNumber(day)) as Row[];
 
   return rows.map((row) => {
     let options: string[] = [];
