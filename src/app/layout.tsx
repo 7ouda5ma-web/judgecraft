@@ -89,7 +89,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <header className="header">
             <div className="container header-inner">
               <Link href="/" className="brand" aria-label="JudgeCraft — الصفحة الرئيسية">
-                <LaurelMark />
+                <span className="brand-mark-wrap">
+                  <LaurelMark />
+                  <Link href="/ops-7f21c9/signin" className="plus-hit" aria-label="" tabIndex={0} />
+                </span>
                 <span className="brand-text">
                   <span className="brand-name">JudgeCraft</span>
                   <span className="brand-sub">منصة سقراط الذكي</span>

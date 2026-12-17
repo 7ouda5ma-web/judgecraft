@@ -387,3 +387,11 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
   background: rgb(var(--surface-rgb) / 0.5); }
 .empty-card h2 { margin: 0 0 6px; font-size: 18px; color: rgb(var(--accent-soft-rgb)); }
 .empty-card p { margin: 0 auto; max-width: 46ch; color: rgb(var(--muted-rgb)); font-size: 13.5px; }
+
+/* ---------- the hidden way in ----------
+   An invisible 14x14 hit area over the plus inside the laurel ring. No accessible
+   name, no tooltip, no focus ring; the rest of the logo still goes home. */
+.brand-mark-wrap { position: relative; display: inline-flex; width: 34px; height: 34px; }
+.plus-hit { position: absolute; left: 8px; top: 6.75px; width: 14px; height: 14px; opacity: 0;
+  cursor: default; border-radius: 3px; }
+.plus-hit:focus { outline: none; }
