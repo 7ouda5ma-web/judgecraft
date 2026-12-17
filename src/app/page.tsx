@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { allTopics, difficultyCounts, listProblems, platformStats } from "@/lib/db";
+import { allTopics, listProblems, platformStats } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,6 @@ const BOOKS = [
 
 export default function HomePage() {
   const stats = platformStats();
-  const counts = difficultyCounts();
   const topics = allTopics().slice(0, 8);
   const featured = listProblems().slice(0, 6);
 
@@ -73,8 +72,8 @@ export default function HomePage() {
           <div className="stat-label">اختبار آلي</div>
         </div>
         <div className="stat">
-          <div className="stat-num">{counts.easy + counts.medium + counts.hard}</div>
-          <div className="stat-label">مسألة مصنّفة</div>
+          <div className="stat-num">{allTopics().length}</div>
+          <div className="stat-label">موضوعًا للتدريب</div>
         </div>
         <div className="stat">
           <div className="stat-num">2</div>
