@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   }
 
   const requested = typeof payload.language === "string" ? payload.language : "";
-  const language = ["python", "cpp", "c", "java"].includes(requested) ? (requested as Language) : null;
+  const language = ["python", "cpp", "c", "java", "js"].includes(requested) ? (requested as Language) : null;
   if (!language) return NextResponse.json({ error: "اللغة غير مدعومة." }, { status: 400, headers });
   const code = typeof payload.code === "string" ? payload.code : "";
   const input = typeof payload.input === "string" ? payload.input.slice(0, 100_000) : "";

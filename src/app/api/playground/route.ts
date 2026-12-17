@@ -8,7 +8,7 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
-const LANGUAGES = ["python", "cpp", "c", "java"];
+const LANGUAGES = ["python", "cpp", "c", "java", "js"];
 const TIME_LIMIT_MS = 2000;
 const MEMORY_MB = 256;
 

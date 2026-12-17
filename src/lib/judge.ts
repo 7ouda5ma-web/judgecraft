@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 export type Verdict = "AC" | "WA" | "TLE" | "RTE" | "CE" | "OLE";
-export type Language = "python" | "cpp" | "c" | "java";
+export type Language = "python" | "cpp" | "c" | "java" | "js";
 
 export interface TestCase {
   idx: number;
@@ -153,6 +153,12 @@ function invocationTarget(language: Language, execPath: string): string[] {
       "Main",
     ];
   }
+  if (language === "js") {
+    // V8 keeps a heap the problem's limit caps, while the address-space limit stays
+    // loose enough for the runtime's own reservations (see effectiveMemoryMb).
+    const heap = Math.max(64, Number(process.env.JUDGE_JS_HEAP_MB || 256));
+    return ["node", `--max-old-space-size=${heap}`, execPath];
+  }
   return ["python3", execPath];
 }
 
@@ -165,6 +171,11 @@ async function compileSource(
   if (language === "python") {
     await writeFile(path.join(dir, "main.py"), code);
     return { execPath: path.join(dir, "main.py") };
+  }
+  if (language === "js") {
+    // Node reads the file straight, so there is no compile step to report errors from.
+    await writeFile(path.join(dir, "main.js"), code);
+    return { execPath: path.join(dir, "main.js") };
   }
   const run = async (cmd: string, args: string[]) => {
     const compile = await spawnCollect(cmd, args, { cwd: dir, input: "", timeoutMs: COMPILE_TIMEOUT_MS, maxBytes: 65_536 });
@@ -225,6 +236,9 @@ function effectiveMemoryMb(language: Language, memoryMb: number): number {
   // limit stops it from even starting a thread. The heap a solution may hold is
   // still the problem's limit, because it is capped with -Xmx.
   if (language === "java") return Math.max(memoryMb, 2048);
+  // V8 reserves address space for its heap cage and thread stacks up front; the
+  // heap a solution may hold is still capped with --max-old-space-size.
+  if (language === "js") return Math.max(memoryMb, 1024);
   return memoryMb;
 }
 
@@ -350,13 +364,14 @@ export async function judgeReady(): Promise<boolean> {
     const res = await spawnCollect(cmd, args, { cwd: tmpdir(), input: "", timeoutMs: 5000 });
     return res.code === 0;
   };
-  const [cpp, py, cc, java] = await Promise.all([
+  const [cpp, py, cc, java, js] = await Promise.all([
     probe("g++", ["--version"]),
     probe("python3", ["--version"]),
     probe("gcc", ["--version"]),
     probe("javac", ["-version"]),
+    probe("node", ["--version"]),
   ]);
-  readyCache = { at: Date.now(), value: cpp && py && cc && java };
+  readyCache = { at: Date.now(), value: cpp && py && cc && java && js };
   return readyCache.value;
 }
 
@@ -377,29 +392,11 @@ export async function runCustom(params: {
   const hardened = await hasHardenedRunner();
   const dir = await mkdtemp(path.join(tmpdir(), "jc-run-"));
   try {
-    let execPath: string;
-    if (language === "cpp") {
-      await writeFile(path.join(dir, "main.cpp"), code);
-      const compile = await spawnCollect("g++", ["-O2", "-std=c++17", "-pipe", "-o", "main", "main.cpp"], {
-        cwd: dir,
-        input: "",
-        timeoutMs: COMPILE_TIMEOUT_MS,
-        maxBytes: 65_536,
-      });
-      if (compile.code !== 0) {
-        return {
-          verdict: "CE",
-          stdout: "",
-          stderr: "",
-          runtimeMs: 0,
-          compileOutput: (compile.stderr || compile.stdout).slice(0, 4000),
-        };
-      }
-      execPath = path.join(dir, "main");
-    } else {
-      await writeFile(path.join(dir, "main.py"), code);
-      execPath = path.join(dir, "main.py");
+    const built = await compileSource(language, code, dir);
+    if (built.error) {
+      return { verdict: "CE", stdout: "", stderr: "", runtimeMs: 0, compileOutput: built.error.output };
     }
+    const execPath = built.execPath as string;
     const effectiveMemory = effectiveMemoryMb(language, memoryMb);
     const { command, args } = buildInvocation(language, execPath, effectiveMemory, timeLimitMs, hardened);
     const result = await spawnCollect(command, args, { cwd: dir, input, timeoutMs: timeLimitMs });
@@ -432,7 +429,8 @@ export async function availableLanguages(): Promise<Language[]> {
     probe("g++", ["--version"]),
     probe("gcc", ["--version"]),
     probe("javac", ["-version"]),
+    probe("node", ["--version"]),
   ]);
-  const all: Language[] = ["python", "cpp", "c", "java"];
+  const all: Language[] = ["python", "cpp", "c", "java", "js"];
   return all.filter((_, index) => checks[index]);
 }

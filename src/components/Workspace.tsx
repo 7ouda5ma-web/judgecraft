@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-export type Language = "python" | "cpp" | "c" | "java";
+export type Language = "python" | "cpp" | "c" | "java" | "js";
 
 export interface SampleTest {
   idx: number;
@@ -40,6 +40,7 @@ interface Props {
   starterCpp: string;
   starterC: string;
   starterJava: string;
+  starterJs?: string;
   samples: SampleTest[];
   timeLimitMs: number;
   memoryLimitMb: number;
@@ -49,8 +50,14 @@ interface Props {
 const STORAGE_PREFIX = "jc_code_";
 
 export default function Workspace(props: Props) {
-  const { slug, titleAr, starterPy, starterCpp, starterC, starterJava, samples, timeLimitMs, memoryLimitMb, testCount } = props;
-  const STARTERS: Record<Language, string> = { python: starterPy, cpp: starterCpp, c: starterC, java: starterJava };
+  const { slug, titleAr, starterPy, starterCpp, starterC, starterJava, starterJs, samples, timeLimitMs, memoryLimitMb, testCount } = props;
+  // JavaScript has no per-problem starter stored yet; the generic one reads input the
+  // same way the other starters do, so a first run is never a blank editor.
+  const jsStarter =
+    starterJs && starterJs.trim().length > 0
+      ? starterJs
+      : "const lines = require('node:fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst nums = lines[1].split(' ').map(Number);\nconsole.log(nums.reduce((a, b) => a + b, 0));\n";
+  const STARTERS: Record<Language, string> = { python: starterPy, cpp: starterCpp, c: starterC, java: starterJava, js: jsStarter };
   const [language, setLanguage] = useState<Language>("python");
   const [code, setCode] = useState(starterPy);
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -62,7 +69,7 @@ export default function Workspace(props: Props) {
   useEffect(() => {
     const saved = window.localStorage.getItem(`${STORAGE_PREFIX}${slug}_${language}`);
     setCode(saved && saved.trim().length > 0 ? saved : STARTERS[language]);
-  }, [slug, language, starterPy, starterCpp, starterC, starterJava]);
+  }, [slug, language, starterPy, starterCpp, starterC, starterJava, starterJs]);
 
   const updateCode = useCallback(
     (value: string) => {
@@ -163,6 +170,9 @@ export default function Workspace(props: Props) {
             </button>
             <button type="button" data-on={language === "java"} onClick={() => setLanguage("java")}>
               Java
+            </button>
+            <button type="button" data-on={language === "js"} onClick={() => setLanguage("js")}>
+              JavaScript
             </button>
           </div>
           <span className="spacer" />

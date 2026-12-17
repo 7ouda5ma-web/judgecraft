@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMeta({
   title: 'المسائل — JudgeCraft',
-  description: 'أكثر من ٣٥٠ مسألة برمجة بالعربية مع مصحّح آلي بأربع لغات: Python وC++ وC وJava.',
+  description: 'أكثر من ٣٥٠ مسألة برمجة بالعربية مع مصحّح آلي بخمس لغات: Python وC++ وC وJava وJavaScript.',
   path: '/problems',
 });
 

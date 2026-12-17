@@ -6,10 +6,11 @@ const STARTERS: Record<string, string> = {
   python: 'n = int(input())\nprint("المجموع:", sum(int(x) for x in input().split()))\n',
   cpp: '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n; cin >> n;\n    long long s = 0, x;\n    for (int i = 0; i < n; i++) { cin >> x; s += x; }\n    cout << s << "\\n";\n    return 0;\n}\n',
   c: '#include <stdio.h>\nint main(void){\n    int n; if (scanf("%d", &n) != 1) return 0;\n    long long s = 0, x;\n    for (int i = 0; i < n; i++) { scanf("%lld", &x); s += x; }\n    printf("%lld\\n", s);\n    return 0;\n}\n',
+  js: "const lines = require('node:fs').readFileSync(0, 'utf8').trim().split('\\n');\nconst nums = lines[1].split(' ').map(Number);\nconsole.log(nums.reduce((a, b) => a + b, 0));\n",
   java: 'import java.util.*;\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        long s = 0;\n        for (int i = 0; i < n; i++) s += sc.nextLong();\n        System.out.println(s);\n    }\n}\n',
 };
 
-const LANG_LABEL: Record<string, string> = { python: "Python", cpp: "C++", c: "C", java: "Java" };
+const LANG_LABEL: Record<string, string> = { python: "Python", cpp: "C++", c: "C", java: "Java", js: "JavaScript" };
 
 type Result = {
   verdict: string;

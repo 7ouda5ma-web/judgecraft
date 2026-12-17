@@ -44,9 +44,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   }
 
   const requested = typeof body.language === "string" ? body.language : "";
-  const language = ["python", "cpp", "c", "java"].includes(requested) ? (requested as Language) : null;
+  const language = ["python", "cpp", "c", "java", "js"].includes(requested) ? (requested as Language) : null;
   const code = typeof body.code === "string" ? body.code : "";
-  if (!language) return fail(400, "اللغة غير مدعومة. المتاح: python وcpp وc وjava.");
+  if (!language) return fail(400, "اللغة غير مدعومة. المتاح: python وcpp وc وjava وjs.");
   if (code.trim().length === 0) return fail(400, "أرسل كودًا أولًا.");
   if (code.length > 200_000) return fail(413, "الكود أطول من الحد المسموح.");
 
