@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { weaknessByTopic } from "@/lib/db";
+import { recentDiagnoses, weaknessByTopic } from "@/lib/db";
 import { GUEST_COOKIE } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
@@ -35,6 +35,7 @@ export default async function WeaknessPage() {
   const cookieStore = await cookies();
   const guestId = cookieStore.get(GUEST_COOKIE)?.value ?? "";
   const topics = weaknessByTopic(guestId);
+  const diagnoses = recentDiagnoses(guestId);
   const failures = topics.reduce((sum, topic) => sum + topic.failures, 0);
 
   return (
@@ -65,6 +66,34 @@ export default async function WeaknessPage() {
             {failures} محاولة غير مقبولة على {topics.length} موضوع، مرتبة بالأكثر تكرارًا. المسألة الواحدة
             بتتحسب على كل موضوع تابع له.
           </p>
+          {diagnoses.length > 0 ? (
+            <section className="card stack" style={{ gap: 10 }}>
+              <div className="row">
+                <h2 className="h3" style={{ margin: 0 }}>
+                  أحدث التشخيصات
+                </h2>
+                <span className="spacer" />
+                <span className="tiny muted">سطر واحد لكل محاولة، من الحكم والاختبار اللي فشل</span>
+              </div>
+              {diagnoses.map((item) => (
+                <div key={item.id} className="stack" style={{ gap: 4, paddingBottom: 8, borderBottom: "1px solid var(--line)" }}>
+                  <div className="row small" style={{ gap: 8, flexWrap: "wrap" }}>
+                    <span className="chip tiny">{item.category}</span>
+                    <Link href={`/problems/${item.slug}`} className="gold">
+                      {item.title_ar}
+                    </Link>
+                    <span className="tiny muted">{VERDICT_LABEL[item.verdict] ?? item.verdict}</span>
+                    <span className="spacer" />
+                    <span className="tiny muted">{when(item.created_at)}</span>
+                  </div>
+                  <p className="small" style={{ margin: 0 }}>
+                    {item.diagnosis}
+                  </p>
+                </div>
+              ))}
+            </section>
+          ) : null}
+
           <div className="stack" style={{ gap: 10 }}>
             {topics.map((topic) => (
               <article key={topic.topic} className="card stack" style={{ gap: 8 }}>

@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { applyRating, getDb, getProblem, getTests } from "@/lib/db";
+import { applyRating, getDb, getProblem, getTests, recordMistake } from "@/lib/db";
+import { diagnoseMistake } from "@/lib/diagnose";
 import { judgeSubmission, releaseSlot, tryAcquireSlot, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -84,6 +85,28 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         startedAt,
         Date.now(),
       );
+
+    if (result.verdict !== "AC") {
+      // The diagnosis is what the weakness map groups on, so it is stored with
+      // the submission. A provider failure falls back to a canned diagnosis.
+      const failing = result.failedIdx ? tests.find((test) => test.idx === result.failedIdx) : undefined;
+      const diagnosis = await diagnoseMistake({
+        title: problem.title_ar,
+        statement: problem.statement_md ?? "",
+        verdict: result.verdict,
+        failedInput: failing?.input,
+        expected: failing?.expected,
+      });
+      recordMistake({
+        submissionId,
+        guestId,
+        problemId: problem.id,
+        verdict: result.verdict,
+        category: diagnosis.category,
+        diagnosis: diagnosis.diagnosis,
+        source: diagnosis.source,
+      });
+    }
 
     const rating = applyRating({
       guestId,

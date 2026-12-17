@@ -186,6 +186,18 @@ CREATE TABLE IF NOT EXISTS uploads (
   uploaded_by TEXT NOT NULL DEFAULT '',
   created_at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS mistakes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  submission_id TEXT NOT NULL DEFAULT '',
+  guest_id TEXT NOT NULL DEFAULT '',
+  problem_id INTEGER NOT NULL,
+  verdict TEXT NOT NULL DEFAULT '',
+  category TEXT NOT NULL DEFAULT 'other',
+  diagnosis TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT 'fallback',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_mistakes_guest ON mistakes(guest_id, created_at DESC);
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL DEFAULT ''
@@ -1038,6 +1050,54 @@ export function listUploads(limit = 100): UploadRow[] {
   return getDb()
     .prepare("SELECT id, filename, mime_type, byte_size, created_at FROM uploads ORDER BY id DESC LIMIT ?")
     .all(limit) as UploadRow[];
+}
+
+export interface MistakeRow {
+  id: number;
+  submission_id: string;
+  problem_id: number;
+  verdict: string;
+  category: string;
+  diagnosis: string;
+  source: string;
+  created_at: number;
+}
+
+export function recordMistake(input: {
+  submissionId: string;
+  guestId: string;
+  problemId: number;
+  verdict: string;
+  category: string;
+  diagnosis: string;
+  source: string;
+}): void {
+  getDb()
+    .prepare(
+      `INSERT INTO mistakes (submission_id, guest_id, problem_id, verdict, category, diagnosis, source, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      input.submissionId,
+      input.guestId,
+      input.problemId,
+      input.verdict,
+      input.category,
+      input.diagnosis,
+      input.source,
+      Date.now(),
+    );
+}
+
+/** The most recent diagnosis per problem for a visitor, newest first. */
+export function recentDiagnoses(guestId: string, limit = 12): (MistakeRow & { slug: string; title_ar: string })[] {
+  if (!guestId) return [];
+  return getDb()
+    .prepare(
+      `SELECT m.*, p.slug, p.title_ar FROM mistakes m JOIN problems p ON p.id = m.problem_id
+       WHERE m.guest_id = ? ORDER BY m.created_at DESC LIMIT ?`,
+    )
+    .all(guestId, limit) as (MistakeRow & { slug: string; title_ar: string })[];
 }
 
 export function getSettings(): Record<string, string> {
