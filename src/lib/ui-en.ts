@@ -5,6 +5,39 @@
  * statement) is the only thing that goes out for translation.
  */
 export const UI_EN: Record<string, string> = {
+  "شاراتي": "My badges",
+  "أول خطوة": "First step",
+  "خلصت أول درس على حسابك": "You finished your first lesson",
+  "مثابر": "Steady",
+  "خلصت خمس دروس": "Five lessons finished",
+  "مسار كامل": "Whole track",
+  "خلصت كل مواد مسار واحد": "Every lesson in one track is done",
+  "أول نجاح": "First pass",
+  "نجحت في كويز": "You passed a quiz",
+  "جامع النجاح": "Pass collector",
+  "نجحت في ثلاثة كويزات مختلفة": "Three different quizzes passed",
+  "تحدي اليوم": "Daily challenge",
+  "جاوبت على أول سؤال يومي": "First daily question answered",
+  "أسبوع مشتعل": "Seven-day streak",
+  "سبعة أيام متواصلة على المنصة": "Seven days in a row on the platform",
+  "خمسين سؤال": "Fifty questions",
+  "جاوبت على خمسين سؤال يومي": "Fifty daily questions answered",
+  "اتكسبت": "Earned",
+  "كل شارة بتتحسب من الداتا نفسها، مفيش شارة بتتاخد من غير شغل.":
+    "Every badge is computed from the data itself, so none can be claimed without the work.",
+  "الشارات اللي كسبتها من الدروس والكويزات وتحدي اليوم، محسوبة من شغلك الحقيقي على حسابك.":
+    "The badges you earned from lessons, quizzes and the daily challenge, computed from your real work on your account.",
+  "الشارات بتتحسب على حسابك، فسجّل دخولك الأول عشان تتحفظ وتفضل معاك على أي جهاز.":
+    "Badges are counted on your account, so sign in first to keep them on any device.",
+  "خلصت الدرس ده": "Finish this lesson",
+  "خلصتها ✓ (اضغط للتراجع)": "Done ✓ (press to undo)",
+  "بيتحفظ…": "Saving…",
+  "اتحفظت على حسابك ✓": "Saved to your account ✓",
+  "سجّل دخولك الأول عشان تقدّمك يتحفظ على حسابك.":
+    "Sign in first so your progress is saved to your account.",
+  "مقدرناش نحفظ، جرّب تاني.": "We could not save that, please try again.",
+  "كمّل من هنا": "Continue here",
+  "أعلى نتيجة في الكويز": "Best quiz score",
   "الرئيسية": "Home",
   "المسائل": "Problems",
   "المسابقات": "Contests",
@@ -173,6 +206,8 @@ export function translateUiText(raw: string): string | null {
   if (!text) return null;
   const exact = UI_EN[text];
   if (exact) return exact;
+  const ratio = text.match(/^([٠-٩0-9]+)\s*من\s*([٠-٩0-9]+)$/);
+  if (ratio) return `${Number(latinDigits(ratio[1]))} of ${Number(latinDigits(ratio[2]))}`;
   const counter =
     text.match(/^([٠-٩0-9]+)\s*(اختبار|اختبارات|مسألة|مادة|مواد|ميجابايت|م\.ث)$/) ??
     text.match(/^(اختبار|اختبارات|مسألة|مادة|مواد|ميجابايت|م\.ث)\s*([٠-٩0-9]+)$/);
