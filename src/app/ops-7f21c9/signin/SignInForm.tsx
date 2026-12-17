@@ -35,11 +35,10 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
         email?: string;
         emailSent?: boolean;
         pending?: boolean;
+        mailed?: boolean;
         message?: string;
       };
       if (!response.ok || !data.ok) {
-        // Both "already registered" and "this is the owner's address" belong in the login tab.
-        if (data.code === "exists" || data.code === "owner") setMode("login");
         if (data.code === "pending") setNotice(data.error ?? null);
         setError(data.error ?? "تعذّر إكمال الطلب.");
         return;
@@ -47,6 +46,12 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
       if (mode === "signup") {
         // A new account waits for approval: no password leaves the platform
         // until the owner says yes, so the form only confirms the request.
+        if (data.mailed) {
+          setMode("login");
+          setNotice(data.message ?? "بعتنالك باسوردك على إيميلك.");
+          setPassword("");
+          return;
+        }
         if (data.pending) {
           setMode("login");
           setNotice(data.message ?? "طلبك وصل، مستني الموافقة.");

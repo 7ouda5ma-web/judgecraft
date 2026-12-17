@@ -74,7 +74,7 @@ export default async function AdminSettings() {
           البريد
         </h2>
         <p className="tiny muted" style={{ margin: 0 }}>
-          رسايل الحسابات بتمشي على Resend. الزرار ده بيبعت رسالة تجريبية على إيميل المالك ويتأكد إن الإعدادات شغالة.
+          رسايل الحسابات بتمشي على Resend. الزرار ده بيبعت رسالة تجريبية على إيميل المنصة ويتأكد إن الإعدادات شغالة.
         </p>
         <div className="row">
           <button className="btn btn-sm btn-gold" type="submit">

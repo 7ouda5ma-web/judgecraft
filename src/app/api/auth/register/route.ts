@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import { getDb, getSettings } from "@/lib/db";
-import { createSession, hashPassword, isOwnerEmail, sessionCookieOptions, SESSION_COOKIE } from "@/lib/auth";
+import { hashPassword } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
 import { deliveryStatus, sendMail, welcomeEmail } from "@/lib/mail";
-import { readGuestId } from "@/lib/identity";
+import { revealPassword } from "@/lib/credentials";
 import { saveEncryptedPassword } from "@/lib/credentials";
 import { notifyOwner } from "@/lib/notifications";
 
@@ -57,16 +57,44 @@ export async function POST(request: Request) {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return NextResponse.json({ error: "أدخل بريدًا صحيحًا." }, { status: 400 });
   }
-  if (isOwnerEmail(email)) {
-    return NextResponse.json(
-      { error: "الإيميل ده إيميل المالك. سجّل دخول من تاب دخول", code: "owner" },
-      { status: 403 },
-    );
-  }
-
   const db = getDb();
-  if (db.prepare("SELECT id FROM users WHERE email = ?").get(email)) {
-    return NextResponse.json({ error: "الإيميل ده عليه حساب، سجّل دخول", code: "exists" }, { status: 409 });
+  // One path for every address, with no exceptions: if the account is already
+  // there, the password it was created with goes back to that same inbox. The
+  // message is the same whoever is asking.
+  const existing = db.prepare("SELECT id, COALESCE(status, 'active') AS status FROM users WHERE email = ?").get(email) as
+    | { id: number; status: string }
+    | undefined;
+  if (existing) {
+    if (existing.status === "pending") {
+      return NextResponse.json({
+        ok: true,
+        pending: true,
+        email,
+        message: "طلبك مستني الموافقة. هنبعتلك الباسورد على إيميلك أول ما يتم.",
+      });
+    }
+    if (existing.status === "rejected") {
+      return NextResponse.json({
+        ok: true,
+        pending: true,
+        email,
+        message: "طلب حسابك اترفض. كلّم مسؤول المنصة لو في حاجة.",
+      });
+    }
+    const stored = revealPassword(existing.id);
+    if (stored) {
+      const mail = welcomeEmail({ email, password: stored });
+      const sent = await sendMail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
+      notifyOwner("login", `${email} طلب باسورده`, "اتبعتله الباسورد على إيميله.", "/ops-7f21c9/users");
+      return NextResponse.json({
+        ok: true,
+        mailed: sent.ok,
+        email,
+        message: sent.ok
+          ? "بعتنالك باسوردك على إيميلك. افتح الرسالة وخد الباسورد."
+          : "معرفناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.",
+      });
+    }
   }
   if ((getSettings().registration_open ?? "1") !== "1") {
     return NextResponse.json({ error: "التسجيل مغلق حاليًا. تواصل مع مسؤول المنصة." }, { status: 403 });

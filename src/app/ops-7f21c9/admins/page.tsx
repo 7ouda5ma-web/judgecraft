@@ -47,7 +47,7 @@ export default async function AdminAdmins() {
                     <input type="hidden" name="id" value={row.id} />
                     <input type="hidden" name="role" value="student" />
                     <button className="btn btn-sm btn-ghost" type="submit">
-                      إزالة صلاحية المالك
+                      إزالة صلاحية الإدارة
                     </button>
                   </form>
                 )}
