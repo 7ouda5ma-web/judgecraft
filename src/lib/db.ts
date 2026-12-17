@@ -243,6 +243,9 @@ function ensureColumns(db: Database.Database) {
   if (!columns("materials").includes("upload_id")) {
     db.exec("ALTER TABLE materials ADD COLUMN upload_id INTEGER");
   }
+  if (!columns("contest_problems").includes("points")) {
+    db.exec("ALTER TABLE contest_problems ADD COLUMN points INTEGER NOT NULL DEFAULT 100");
+  }
 }
 
 function syncContent(db: Database.Database) {
@@ -935,19 +938,22 @@ export function getContest(slug: string): ContestRow | null {
   return row ?? null;
 }
 
-export function contestProblems(contestId: number): { slug: string; title_ar: string; difficulty: string }[] {
+export function contestProblems(
+  contestId: number,
+): { slug: string; title_ar: string; difficulty: string; points: number }[] {
   return getDb()
     .prepare(
-      `SELECT p.slug, p.title_ar, p.difficulty
+      `SELECT p.slug, p.title_ar, p.difficulty, cp.points
        FROM contest_problems cp JOIN problems p ON p.slug = cp.problem_slug
        WHERE cp.contest_id = ? ORDER BY cp.position ASC, p.slug ASC`,
     )
-    .all(contestId) as { slug: string; title_ar: string; difficulty: string }[];
+    .all(contestId) as { slug: string; title_ar: string; difficulty: string; points: number }[];
 }
 
 export interface StandingRow {
   guest_id: string;
   solved: number;
+  points: number;
   penalty: number;
   lastAcceptedAt: number;
 }
@@ -974,16 +980,30 @@ export function contestStandings(contest: ContestRow): StandingRow[] {
     problem_id: number;
   }[];
 
-  const byGuest = new Map<string, { solved: Set<number>; penalty: number; wrong: Map<number, number>; last: number }>();
+  const pointsByProblem = new Map<number, number>();
+  for (const row of getDb()
+    .prepare(
+      `SELECT p.id AS id, cp.points AS points FROM contest_problems cp
+       JOIN problems p ON p.slug = cp.problem_slug WHERE cp.contest_id = ?`,
+    )
+    .all(contest.id) as { id: number; points: number }[]) {
+    pointsByProblem.set(row.id, row.points);
+  }
+
+  const byGuest = new Map<
+    string,
+    { solved: Set<number>; points: number; penalty: number; wrong: Map<number, number>; last: number }
+  >();
   for (const row of rows) {
     let entry = byGuest.get(row.guest_id);
     if (!entry) {
-      entry = { solved: new Set<number>(), penalty: 0, wrong: new Map<number, number>(), last: 0 };
+      entry = { solved: new Set<number>(), points: 0, penalty: 0, wrong: new Map<number, number>(), last: 0 };
       byGuest.set(row.guest_id, entry);
     }
     if (entry.solved.has(row.problem_id)) continue;
     if (row.verdict === "AC") {
       entry.solved.add(row.problem_id);
+      entry.points += pointsByProblem.get(row.problem_id) ?? 100;
       const minutes = Math.max(0, Math.round((row.created_at - contest.starts_at * 1000) / 60_000));
       entry.penalty += minutes + 20 * (entry.wrong.get(row.problem_id) ?? 0);
       entry.last = row.created_at;
@@ -996,11 +1016,12 @@ export function contestStandings(contest: ContestRow): StandingRow[] {
     .map(([guest_id, entry]) => ({
       guest_id,
       solved: entry.solved.size,
+      points: entry.points,
       penalty: entry.penalty,
       lastAcceptedAt: entry.last,
     }))
     .filter((row) => row.solved > 0)
-    .sort((a, b) => b.solved - a.solved || a.penalty - b.penalty || a.lastAcceptedAt - b.lastAcceptedAt);
+    .sort((a, b) => b.points - a.points || b.solved - a.solved || a.penalty - b.penalty);
 }
 
 export interface UploadRow {

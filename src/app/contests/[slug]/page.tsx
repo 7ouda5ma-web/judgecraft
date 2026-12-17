@@ -76,6 +76,7 @@ export default async function ContestPage({ params }: PageProps) {
                 <span className="problem-num">{String.fromCharCode(65 + index)}</span>
                 <Link href={`/problems/${problem.slug}`}>{problem.title_ar}</Link>
                 <span className="spacer" />
+                <span className="chip tiny">{problem.points} نقطة</span>
                 <span className="chip tiny">{problem.difficulty}</span>
               </div>
             ))}
@@ -101,6 +102,7 @@ export default async function ContestPage({ params }: PageProps) {
               <span className="problem-num">#</span>
               <div>المتدرب</div>
               <span>حل</span>
+              <span>نقاط</span>
               <span>جزاء</span>
             </div>
             {standings.map((row, index) => (
@@ -108,6 +110,7 @@ export default async function ContestPage({ params }: PageProps) {
                 <span className="problem-num">{index + 1}</span>
                 <div className="mono small">متدرب {row.guest_id.slice(-4)}</div>
                 <span>{row.solved}</span>
+                <span className="mono">{row.points}</span>
                 <span>{row.penalty}</span>
               </div>
             ))}

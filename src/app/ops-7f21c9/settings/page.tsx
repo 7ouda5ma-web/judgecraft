@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { getSettings, listContests } from "@/lib/db";
+import { contestProblems, getSettings, listContests } from "@/lib/db";
+import ContestProblemEditor from "@/components/ContestProblemEditor";
 import AdminNav from "../AdminNav";
-import { createContest, saveSettings } from "../actions";
+import { createContest, saveContestProblems, saveSettings } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الإعدادات — لوحة التحكم", robots: { index: false, follow: false } };
@@ -89,7 +90,7 @@ export default async function AdminSettings() {
         </div>
       </form>
 
-      <section className="card stack" style={{ gap: 8 }}>
+      <section className="card stack" style={{ gap: 12 }}>
         <h2 className="h3" style={{ margin: 0 }}>
           المسابقات الحالية
         </h2>
@@ -98,13 +99,25 @@ export default async function AdminSettings() {
             لا توجد مسابقات بعد.
           </p>
         ) : (
-          contests.map((contest) => (
-            <div key={contest.id} className="row small">
-              <span>{contest.title_ar}</span>
-              <span className="spacer" />
-              <span className="tiny muted mono">{contest.problem_count} مسألة</span>
-            </div>
-          ))
+          contests.map((contest) => {
+            const rows = contestProblems(contest.id).map((problem) => ({
+              slug: problem.slug,
+              title_ar: problem.title_ar,
+              points: problem.points,
+            }));
+            return (
+              <div key={contest.id} className="stack" style={{ gap: 8 }}>
+                <div className="row small">
+                  <span>{contest.title_ar}</span>
+                  <span className="spacer" />
+                  <span className="tiny muted mono">{contest.problem_count} مسألة</span>
+                </div>
+                {rows.length > 0 ? (
+                  <ContestProblemEditor contestSlug={contest.slug} initial={rows} action={saveContestProblems} />
+                ) : null}
+              </div>
+            );
+          })
         )}
       </section>
     </div>

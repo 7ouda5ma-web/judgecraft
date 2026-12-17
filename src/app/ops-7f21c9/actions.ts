@@ -215,6 +215,25 @@ export async function saveSettings(form: FormData) {
 
 /* -------------------------------- contests ------------------------------ */
 
+export async function saveContestProblems(form: FormData) {
+  await requireOwner();
+  const db = getDb();
+  const slug = text(form, "contest_slug");
+  const contest = db.prepare("SELECT id FROM contests WHERE slug = ?").get(slug) as { id: number } | undefined;
+  if (!contest) return;
+  const order = text(form, "order").split(",").map((item) => item.trim()).filter(Boolean);
+  const points = text(form, "points").split(",").map((item) => Number(item.trim()) || 100);
+  const update = db.prepare(
+    "UPDATE contest_problems SET position = ?, points = ? WHERE contest_id = ? AND problem_slug = ?",
+  );
+  const run = db.transaction(() => {
+    order.forEach((problemSlug, index) => update.run(index, Math.max(1, points[index] ?? 100), contest.id, problemSlug));
+  });
+  run();
+  revalidatePath("/contests");
+  revalidatePath("/ops-7f21c9/settings");
+}
+
 export async function createContest(form: FormData) {
   await requireOwner();
   const db = getDb();
