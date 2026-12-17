@@ -62,10 +62,13 @@ export default function CardInteractions() {
     let panel: HTMLDivElement | null = null;
     let opener: HTMLElement | null = null;
 
+    let leaveHandler: (() => void) | null = null;
+
     const close = () => {
       panel?.remove();
       panel = null;
-      opener?.focus?.({ preventScroll: true });
+      if (leaveHandler && opener) opener.removeEventListener("pointerleave", leaveHandler);
+      leaveHandler = null;
       opener = null;
     };
 
@@ -106,6 +109,12 @@ export default function CardInteractions() {
       const below = box.bottom + 10;
       panel.style.top = `${below + 190 > window.innerHeight ? Math.max(12, box.top - 190) : below}px`;
 
+      // The card is a temporary hint, not a panel: it goes away the moment the
+      // pointer leaves the card or the page scrolls, and it never travels with
+      // the scroll.
+      leaveHandler = () => close();
+      node.addEventListener("pointerleave", leaveHandler);
+
       panel.querySelector(".info-pop-close")?.addEventListener("click", close);
       panel.addEventListener("click", (event) => event.stopPropagation());
       (panel.querySelector(".info-pop-close") as HTMLElement)?.focus({ preventScroll: true });
@@ -128,11 +137,23 @@ export default function CardInteractions() {
       if (event.key === "Escape" && panel) close();
     };
 
+    // Any scroll dismisses it: a hint pinned to a card has no meaning once the
+    // card has moved.
+    const onScroll = () => {
+      if (panel) close();
+    };
+
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
+    window.addEventListener("wheel", onScroll, { passive: true });
+    window.addEventListener("touchmove", onScroll, { passive: true });
     return () => {
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll, { capture: true } as EventListenerOptions);
+      window.removeEventListener("wheel", onScroll);
+      window.removeEventListener("touchmove", onScroll);
       close();
     };
   }, []);

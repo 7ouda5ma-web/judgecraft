@@ -143,6 +143,31 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       /* tracking must never break a page */
     }
   }
+  // A stored announcement link can point at a contest slug that no longer
+  // exists (that is where the 404 came from): fall back to the live contest.
+  let announcementHref = "";
+  if (settings.announcement_url) {
+    const stored = settings.announcement_url;
+    if (stored.startsWith("/contests/")) {
+      const slug = stored.slice("/contests/".length);
+      try {
+        announcementHref = getDb().prepare("SELECT slug FROM contests WHERE slug = ?").get(slug) ? stored : "";
+      } catch {
+        announcementHref = "";
+      }
+      if (!announcementHref) {
+        try {
+          const first = getDb().prepare("SELECT slug FROM contests ORDER BY starts_at DESC LIMIT 1").get() as { slug?: string } | undefined;
+          if (first?.slug) announcementHref = `/contests/${first.slug}`;
+        } catch {
+          announcementHref = "";
+        }
+      }
+    } else {
+      announcementHref = stored;
+    }
+  }
+
   const user = await currentUser();
   // A guest has no account, so the name they typed on their first visit is kept
   // in a cookie and used to greet them by name, the same way a member is greeted.
@@ -251,8 +276,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="announce">
               <div className="container announce-inner">
                 <span>{settings.announcement}</span>
-                {settings.announcement_url ? (
-                  <Link href={settings.announcement_url} className="gold tiny">التفاصيل</Link>
+                {announcementHref ? (
+                  <Link href={announcementHref} className="gold tiny">التفاصيل</Link>
                 ) : null}
               </div>
             </div>
