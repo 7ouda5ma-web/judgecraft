@@ -100,7 +100,6 @@ export default async function ContestPage({ params }: PageProps) {
               </div>
             ))}
           </div>
-        )}
       </section>
 
       <section className="card stack" style={{ gap: 8 }}>
@@ -111,12 +110,7 @@ export default async function ContestPage({ params }: PageProps) {
           <span className="spacer" />
           <span className="chip tiny">{standings.length} متدرب</span>
         </div>
-        {standings.length === 0 ? (
-          <p className="small muted" style={{ margin: 0 }}>
-            لسه محدش حل مسألة في وقت المسابقة. أول حل مقبول بيظهر هنا على طول.
-          </p>
-        ) : (
-          <div className="problem-table">
+        <div className="problem-table">
             <div className="problem-row" style={{ fontSize: 12, color: "rgb(var(--muted-rgb))" }}>
               <span className="problem-num">#</span>
               <div>المتدرب</div>
@@ -126,6 +120,11 @@ export default async function ContestPage({ params }: PageProps) {
               <span>آخر حل</span>
               <span>التقييم</span>
             </div>
+            {standings.length === 0 ? (
+              <div className="problem-row">
+                <span className="tiny muted">لسه محدش حل مسألة في وقت المسابقة. أول حل مقبول بيظهر هنا على طول.</span>
+              </div>
+            ) : null}
             {standings.map((row, index) => (
               <div key={row.guest_id} className="problem-row">
                 <span className="problem-num">{index + 1}</span>
@@ -140,7 +139,6 @@ export default async function ContestPage({ params }: PageProps) {
               </div>
             ))}
           </div>
-        )}
       </section>
     </div>
   );
