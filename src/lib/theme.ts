@@ -31,6 +31,32 @@ export const THEME_PRESETS: { id: string; name_ar: string; tokens: ThemeTokens }
 
 export const DEFAULT_TOKENS: ThemeTokens = THEME_PRESETS[0].tokens;
 
+/**
+ * The palettes each mode cycles through. Pressing فاتح again moves to the next
+ * light palette, pressing داكن again moves to the next dark one, so the same
+ * button walks through the colours. Every entry is a full palette, so the whole
+ * app follows it: page, cards, inputs, buttons, editor.
+ */
+export const MODE_PALETTES: Record<ThemeMode, { id: string; name_ar: string; tokens: ThemeTokens }[]> = {
+  dark: [
+    { id: "navy-gold", name_ar: "كحلي وذهبي", tokens: { mode: "dark", primary: "#0a1420", accent: "#d9b45a", bg: "#060b13", surface: "#101f30", text: "#e8eef6" } },
+    { id: "ink-teal", name_ar: "حبري وفيروزي", tokens: { mode: "dark", primary: "#07201f", accent: "#2fbfa4", bg: "#05100f", surface: "#0d2422", text: "#e6f5f1" } },
+    { id: "midnight-rose", name_ar: "ليلي ووردي", tokens: { mode: "dark", primary: "#20101a", accent: "#e2769b", bg: "#0d0710", surface: "#251426", text: "#f7e8ee" } },
+    { id: "graphite-amber", name_ar: "رمادي وكهرماني", tokens: { mode: "dark", primary: "#161616", accent: "#e8a33d", bg: "#0b0b0b", surface: "#1b1b1b", text: "#f2efe9" } },
+    { id: "forest-lime", name_ar: "غامق وليموني", tokens: { mode: "dark", primary: "#0c1a10", accent: "#9ad14b", bg: "#070f09", surface: "#122315", text: "#ecf5e6" } },
+    { id: "royal-ice", name_ar: "ملكي وأزرق فاتح", tokens: { mode: "dark", primary: "#0b1430", accent: "#7fb2ff", bg: "#060a1a", surface: "#111c3a", text: "#e8eefc" } },
+  ],
+  light: [
+    { id: "white-green", name_ar: "أبيض وأخضر", tokens: { mode: "light", primary: "#e8f2ec", accent: "#1f7a4d", bg: "#f5f8f6", surface: "#ffffff", text: "#0f1a14" } },
+    { id: "paper-gold", name_ar: "ورقي وذهبي", tokens: { mode: "light", primary: "#f3efe6", accent: "#9a7526", bg: "#faf7f1", surface: "#ffffff", text: "#1e1a12" } },
+    { id: "mist-blue", name_ar: "أزرق فاتح", tokens: { mode: "light", primary: "#e7eef7", accent: "#2a5f9e", bg: "#f4f8fc", surface: "#ffffff", text: "#111c2a" } },
+    { id: "sand-terracotta", name_ar: "رملي وطيني", tokens: { mode: "light", primary: "#f4ece4", accent: "#b4552f", bg: "#fbf6f2", surface: "#ffffff", text: "#231812" } },
+    { id: "mint-plum", name_ar: "نعناعي وبرقوقي", tokens: { mode: "light", primary: "#eaf3ef", accent: "#6a3f7a", bg: "#f7fbf9", surface: "#ffffff", text: "#191320" } },
+    { id: "plain-slate", name_ar: "رمادي هادي", tokens: { mode: "light", primary: "#eceff2", accent: "#3c4a5a", bg: "#f7f9fa", surface: "#ffffff", text: "#141a21" } },
+  ],
+};
+
+
 /** The two modes the platform offers: داكن (navy/gold) and فاتح (white/green). */
 export const MODE_TOKENS: Record<ThemeMode, ThemeTokens> = {
   dark: THEME_PRESETS.find((preset) => preset.id === "navy-gold")!.tokens,
