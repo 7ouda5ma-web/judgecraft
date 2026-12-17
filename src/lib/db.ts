@@ -123,6 +123,30 @@ CREATE TABLE IF NOT EXISTS coach_messages (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_coach_sub ON coach_messages(submission_id, id);
+CREATE TABLE IF NOT EXISTS quizzes (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  material_id INTEGER NOT NULL REFERENCES materials(id) ON DELETE CASCADE,
+  slug TEXT NOT NULL UNIQUE,
+  title_ar TEXT NOT NULL DEFAULT '',
+  pass_pct INTEGER NOT NULL DEFAULT 60,
+  time_limit_min INTEGER
+);
+CREATE TABLE IF NOT EXISTS quiz_questions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  quiz_id INTEGER NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+  idx INTEGER NOT NULL,
+  type TEXT NOT NULL DEFAULT 'mcq',
+  prompt TEXT NOT NULL DEFAULT '',
+  options TEXT NOT NULL DEFAULT '[]',
+  correct TEXT,
+  acceptable TEXT NOT NULL DEFAULT '[]',
+  explanation TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX IF NOT EXISTS idx_quiz_questions_quiz ON quiz_questions(quiz_id, idx);
+CREATE TABLE IF NOT EXISTS meta (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 `;
 
 declare global {
@@ -136,18 +160,44 @@ function dataDir(): string {
   return dir;
 }
 
+/**
+ * Bumped whenever the seeded content changes shape or grows. A database built by
+ * an older version has its content tables rebuilt on open, so a deploy never
+ * leaves a stale bank or curriculum behind. Submissions keep their own rows.
+ */
+const CONTENT_VERSION = "3";
+
 function open(): Database.Database {
   const db = new Database(path.join(dataDir(), "judgecraft.db"));
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA);
-  seedIfEmpty(db);
+  syncContent(db);
   return db;
 }
 
-function seedIfEmpty(db: Database.Database) {
-  const row = db.prepare("SELECT COUNT(*) AS n FROM problems").get() as { n: number };
-  if (row.n > 0) return;
+function syncContent(db: Database.Database) {
+  const row = db.prepare("SELECT value FROM meta WHERE key = 'content_version'").get() as
+    | { value: string }
+    | undefined;
+  if (row?.value === CONTENT_VERSION) return;
+  db.pragma("foreign_keys = OFF");
+  const rebuild = db.transaction(() => {
+    db.exec(
+      "DELETE FROM quiz_questions; DELETE FROM quizzes; DELETE FROM materials; DELETE FROM boxes; " +
+        "DELETE FROM tests; DELETE FROM problems;",
+    );
+    seedContent(db);
+    db.prepare(
+      "INSERT INTO meta (key, value) VALUES ('content_version', ?) " +
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    ).run(CONTENT_VERSION);
+  });
+  rebuild();
+  db.pragma("foreign_keys = ON");
+}
+
+function seedContent(db: Database.Database) {
   const expectedBySlug = generatedTests as Record<string, string[]>;
   const insertProblem = db.prepare(`
     INSERT INTO problems (slug, title_ar, title_en, difficulty, topics, statement_md, statement_en,
@@ -176,7 +226,7 @@ function seedIfEmpty(db: Database.Database) {
     memoryLimitMb: number;
     starterPy: string;
     starterCpp: string;
-    tests: { input: string; expected: string }[];
+    tests: { input: string; expected: string; visible?: boolean }[];
   }
 
   // The hand-written set wins any slug collision: it is the only one with hidden tests.
@@ -209,7 +259,7 @@ function seedIfEmpty(db: Database.Database) {
       });
       const legacyId = Number(info.lastInsertRowid);
       (legacy.tests ?? []).forEach((test, idx) => {
-        insertTest.run(legacyId, idx, test.input, test.expected, 1);
+        insertTest.run(legacyId, idx, test.input, test.expected, test.visible === false ? 0 : 1);
       });
     }
 
@@ -249,6 +299,24 @@ function seedIfEmpty(db: Database.Database) {
   seedAll();
 }
 
+interface LegacyQuizQuestion {
+  idx: number;
+  type: string;
+  prompt: string;
+  options: unknown;
+  correct: unknown;
+  acceptable: unknown;
+  explanation: string;
+}
+
+interface LegacyQuiz {
+  slug: string;
+  titleAr: string;
+  passPct: number;
+  timeLimitMin: number | null;
+  questions: LegacyQuizQuestion[];
+}
+
 interface LegacyBox {
   slug: string;
   titleAr: string;
@@ -256,7 +324,14 @@ interface LegacyBox {
   descriptionAr: string;
   color: string;
   icon: string;
-  materials: { kind: string; titleAr: string; position: number; problemSlug: string | null; bodyMd: string }[];
+  materials: {
+    kind: string;
+    titleAr: string;
+    position: number;
+    problemSlug: string | null;
+    bodyMd: string;
+    quiz?: LegacyQuiz | null;
+  }[];
 }
 
 function seedCurriculum(db: Database.Database) {
@@ -268,12 +343,49 @@ function seedCurriculum(db: Database.Database) {
   const insertMaterial = db.prepare(
     "INSERT INTO materials (box_id, kind, title_ar, body_md, problem_slug, position) VALUES (?, ?, ?, ?, ?, ?)",
   );
+  const insertQuiz = db.prepare(
+    "INSERT INTO quizzes (material_id, slug, title_ar, pass_pct, time_limit_min) VALUES (?, ?, ?, ?, ?)",
+  );
+  const insertQuestion = db.prepare(
+    "INSERT INTO quiz_questions (quiz_id, idx, type, prompt, options, correct, acceptable, explanation) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+  );
   const run = db.transaction(() => {
     (legacyCurriculum as LegacyBox[]).forEach((box, index) => {
       const info = insertBox.run(box.slug, box.titleAr, box.subtitleAr, box.descriptionAr, box.color, box.icon, index);
       const boxId = Number(info.lastInsertRowid);
       box.materials.forEach((material, position) => {
-        insertMaterial.run(boxId, material.kind, material.titleAr, material.bodyMd, material.problemSlug, position);
+        const info = insertMaterial.run(
+          boxId,
+          material.kind,
+          material.titleAr,
+          material.bodyMd,
+          material.problemSlug,
+          position,
+        );
+        if (!material.quiz) return;
+        const materialId = Number(info.lastInsertRowid);
+        const quiz = material.quiz;
+        const quizInfo = insertQuiz.run(
+          materialId,
+          quiz.slug,
+          quiz.titleAr,
+          quiz.passPct ?? 60,
+          quiz.timeLimitMin ?? null,
+        );
+        const quizId = Number(quizInfo.lastInsertRowid);
+        (quiz.questions ?? []).forEach((question, index) => {
+          insertQuestion.run(
+            quizId,
+            question.idx ?? index,
+            question.type ?? "mcq",
+            question.prompt ?? "",
+            JSON.stringify(question.options ?? []),
+            question.correct === null || question.correct === undefined ? null : JSON.stringify(question.correct),
+            JSON.stringify(question.acceptable ?? []),
+            question.explanation ?? "",
+          );
+        });
       });
     });
   });
