@@ -101,6 +101,7 @@ const ICON = {
   board: "M4 20h16M7 20V10M12 20V4M17 20v-7",
   exams: "M6 3h9l3 3v15H6zM9 12h6M9 16h6",
   weakness: "M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M18 6l-2 2M8 16l-2 2",
+  badges: "M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.2l5.9-.9z",
 };
 
 const NAV = [
@@ -111,6 +112,7 @@ const NAV = [
   { href: "/leaderboard", label: "المتصدرين", icon: "board" },
   { href: "/exams", label: "الامتحانات", icon: "exams" },
   { href: "/weakness", label: "خريطة أخطائي", icon: "weakness" },
+  { href: "/badges", label: "شاراتي", icon: "badges" },
 ] as const;
 
 function NavIcon({ name }: { name: keyof typeof ICON }) {

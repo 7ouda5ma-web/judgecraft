@@ -8,7 +8,8 @@ import { getDb } from "./db";
 
 let tablesReady = false;
 
-function ensureTables() {
+/** Exported so other modules can guarantee the continuity tables exist before reading them. */
+export function ensureProgressTables() {
   if (tablesReady) return;
   getDb().exec(`
     CREATE TABLE IF NOT EXISTS material_progress (
@@ -43,7 +44,7 @@ function ensureTables() {
 const now = () => Math.floor(Date.now() / 1000);
 
 export function markMaterialDone(userId: number, materialId: number): void {
-  ensureTables();
+  ensureProgressTables();
   getDb()
     .prepare(
       `INSERT INTO material_progress (user_id, material_id, done_at) VALUES (?, ?, ?)
@@ -53,13 +54,13 @@ export function markMaterialDone(userId: number, materialId: number): void {
 }
 
 export function unmarkMaterialDone(userId: number, materialId: number): void {
-  ensureTables();
+  ensureProgressTables();
   getDb().prepare("DELETE FROM material_progress WHERE user_id = ? AND material_id = ?").run(userId, materialId);
 }
 
 export function isMaterialDone(userId: number | null, materialId: number): boolean {
   if (!userId) return false;
-  ensureTables();
+  ensureProgressTables();
   const row = getDb()
     .prepare("SELECT 1 AS x FROM material_progress WHERE user_id = ? AND material_id = ?")
     .get(userId, materialId) as { x: number } | undefined;
@@ -69,7 +70,7 @@ export function isMaterialDone(userId: number | null, materialId: number): boole
 /** Material ids the student finished inside one box. */
 export function doneMaterialIds(userId: number | null, boxId: number): Set<number> {
   if (!userId) return new Set<number>();
-  ensureTables();
+  ensureProgressTables();
   const rows = getDb()
     .prepare(
       `SELECT p.material_id AS id FROM material_progress p
@@ -81,7 +82,7 @@ export function doneMaterialIds(userId: number | null, boxId: number): Set<numbe
 }
 
 export function boxProgress(userId: number | null, boxId: number): { done: number; total: number } {
-  ensureTables();
+  ensureProgressTables();
   const total = (
     getDb().prepare("SELECT COUNT(*) AS n FROM materials WHERE box_id = ?").get(boxId) as { n: number }
   ).n;
@@ -105,7 +106,7 @@ export function recordQuizAttempt(
   passed: boolean,
   answers: Record<string, number | string>,
 ): void {
-  ensureTables();
+  ensureProgressTables();
   const quiz = getDb().prepare("SELECT id FROM quizzes WHERE material_id = ?").get(materialId) as { id: number } | undefined;
   if (!quiz) return;
   const quizId = quiz.id;
@@ -127,7 +128,7 @@ export interface QuizAttemptRow {
 }
 
 export function recentQuizAttempts(userId: number, limit = 10): QuizAttemptRow[] {
-  ensureTables();
+  ensureProgressTables();
   return getDb()
     .prepare(
       `SELECT q.id, q.material_id, q.score_pct, q.passed, q.created_at, COALESCE(m.title_ar, '') AS title_ar
@@ -140,7 +141,7 @@ export function recentQuizAttempts(userId: number, limit = 10): QuizAttemptRow[]
 /** The best score the student ever got on one material's quiz. */
 export function bestQuizScore(userId: number | null, materialId: number): number | null {
   if (!userId) return null;
-  ensureTables();
+  ensureProgressTables();
   const row = getDb()
     .prepare("SELECT MAX(score_pct) AS best FROM quiz_attempts WHERE user_id = ? AND material_id = ?")
     .get(userId, materialId) as { best: number | null } | undefined;
@@ -149,7 +150,7 @@ export function bestQuizScore(userId: number | null, materialId: number): number
 
 export function touchActivity(userId: number | null, kind: string, href: string, label: string): void {
   if (!userId) return;
-  ensureTables();
+  ensureProgressTables();
   getDb()
     .prepare(
       `INSERT INTO user_activity (user_id, kind, href, label, updated_at) VALUES (?, ?, ?, ?, ?)
@@ -167,7 +168,7 @@ export interface LastActivity {
 
 export function lastActivity(userId: number | null): LastActivity | null {
   if (!userId) return null;
-  ensureTables();
+  ensureProgressTables();
   const row = getDb()
     .prepare("SELECT kind, href, label, updated_at FROM user_activity WHERE user_id = ?")
     .get(userId) as LastActivity | undefined;
@@ -182,7 +183,7 @@ export interface ProgressOverview {
 
 export function progressOverview(userId: number | null): ProgressOverview {
   if (!userId) return { lessonsDone: 0, quizzesTaken: 0, quizzesPassed: 0 };
-  ensureTables();
+  ensureProgressTables();
   const db = getDb();
   const lessonsDone = (db.prepare("SELECT COUNT(*) AS n FROM material_progress WHERE user_id = ?").get(userId) as { n: number }).n;
   const quizzesTaken = (db.prepare("SELECT COUNT(*) AS n FROM quiz_attempts WHERE user_id = ?").get(userId) as { n: number }).n;

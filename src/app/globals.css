@@ -1064,3 +1064,33 @@ a:hover { opacity: 0.92; }
   background: linear-gradient(90deg, #d8b25a, #f0d27a);
   transition: width 0.3s ease;
 }
+
+/* Badges: a grid of earned and still-locked achievements. */
+.badge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+.badge-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.badge-earned {
+  border-color: rgba(216, 178, 90, 0.55);
+  box-shadow: 0 0 0 1px rgba(216, 178, 90, 0.18) inset;
+}
+.badge-medal {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.07);
+}
+.badge-medal.on {
+  color: #1a1206;
+  background: linear-gradient(140deg, #f0d27a, #d8b25a);
+}

@@ -174,6 +174,9 @@ export default async function HomePage() {
             <Link href="/daily" className="btn btn-ghost btn-sm">
               تحدي اليوم
             </Link>
+            <Link href="/badges" className="btn btn-ghost btn-sm">
+              شاراتي
+            </Link>
           </div>
         </section>
       ) : null}
