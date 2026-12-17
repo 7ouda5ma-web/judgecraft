@@ -8,82 +8,115 @@ export function SocratesBust() {
   return (
     <svg
       className="hero-bust"
-      viewBox="0 0 260 300"
+      viewBox="0 0 280 320"
       role="img"
       aria-label="تمثال سقراط تحت إكليل غار"
       xmlns="http://www.w3.org/2000/svg"
     >
       <defs>
-        <linearGradient id="marble" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#f3ece0" />
-          <stop offset="55%" stopColor="#d8cdbc" />
-          <stop offset="100%" stopColor="#9c9082" />
+        <linearGradient id="marble" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#f6efe2" />
+          <stop offset="42%" stopColor="#d9cdb9" />
+          <stop offset="100%" stopColor="#8f8371" />
         </linearGradient>
         <linearGradient id="marbleShade" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#b4a898" />
-          <stop offset="45%" stopColor="#e8dfd1" />
-          <stop offset="100%" stopColor="#a89a89" />
+          <stop offset="0%" stopColor="#a99c8a" />
+          <stop offset="40%" stopColor="#efe6d6" />
+          <stop offset="100%" stopColor="#9d907e" />
+        </linearGradient>
+        <linearGradient id="beard" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#cfc2ac" />
+          <stop offset="100%" stopColor="#7f7361" />
         </linearGradient>
         <linearGradient id="laurel" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#f4d98a" />
+          <stop offset="0%" stopColor="#f7e2a3" />
           <stop offset="50%" stopColor="#d4af37" />
-          <stop offset="100%" stopColor="#8a6a1e" />
+          <stop offset="100%" stopColor="#7d5f18" />
         </linearGradient>
-        <radialGradient id="bustGlow" cx="50%" cy="45%" r="55%">
-          <stop offset="0%" stopColor="rgba(212,175,55,0.30)" />
+        <radialGradient id="bustGlow" cx="50%" cy="42%" r="58%">
+          <stop offset="0%" stopColor="rgba(212,175,55,0.34)" />
+          <stop offset="70%" stopColor="rgba(212,175,55,0.08)" />
           <stop offset="100%" stopColor="rgba(212,175,55,0)" />
         </radialGradient>
       </defs>
 
-      <ellipse cx="130" cy="150" rx="120" ry="130" fill="url(#bustGlow)" />
+      <ellipse cx="140" cy="150" rx="132" ry="140" fill="url(#bustGlow)" />
 
+      {/* laurel arc over the head */}
       <path
-        d="M40 128 C46 60 90 24 130 22 C170 24 214 60 220 128"
+        d="M34 150 C40 76 86 30 140 28 C194 30 240 76 246 150"
         fill="none"
         stroke="url(#laurel)"
-        strokeWidth="4"
+        strokeWidth="3.5"
         strokeLinecap="round"
-        opacity="0.9"
+        opacity="0.95"
       />
-      {Array.from({ length: 11 }).map((_, index) => {
-        const t = index / 10;
-        const x = 40 + t * 180;
-        const y = 128 - Math.sin(Math.PI * t) * 106;
-        const angle = -70 + t * 140;
+      {Array.from({ length: 13 }).map((_, index) => {
+        const t = index / 12;
+        const x = 34 + t * 212;
+        const y = 150 - Math.sin(Math.PI * t) * 122;
+        const angle = -78 + t * 156;
         return (
           <ellipse
             key={index}
             cx={x}
-            cy={y - 6}
-            rx="7"
-            ry="3.4"
+            cy={y - 7}
+            rx="8"
+            ry="3.6"
             fill="url(#laurel)"
-            transform={`rotate(${angle} ${x} ${y - 6})`}
-            opacity="0.85"
+            transform={`rotate(${angle} ${x} ${y - 7})`}
+            opacity="0.9"
           />
         );
       })}
 
-      <path d="M52 300 C56 246 88 220 130 220 C172 220 204 246 208 300 Z" fill="url(#marbleShade)" />
-      <path d="M92 232 C104 252 110 268 108 300 L92 300 Z" fill="rgba(120,108,94,0.35)" />
-      <path d="M170 236 C158 258 152 274 154 300 L170 300 Z" fill="rgba(120,108,94,0.30)" />
-      <path d="M112 196 C112 214 116 222 130 224 C144 222 148 214 148 196 Z" fill="url(#marble)" />
+      {/* plinth */}
+      <rect x="78" y="286" width="124" height="12" rx="3" fill="#8f8371" />
+      <rect x="90" y="272" width="100" height="14" rx="3" fill="#a4977f" />
+
+      {/* shoulders and drapery */}
+      <path d="M52 274 C58 226 92 200 140 200 C188 200 222 226 228 274 Z" fill="url(#marbleShade)" />
+      <path d="M104 210 C118 232 124 252 122 274 L100 274 Z" fill="rgba(110,99,85,0.32)" />
+      <path d="M176 214 C162 236 156 254 158 274 L180 274 Z" fill="rgba(110,99,85,0.28)" />
+      <path d="M140 200 C132 214 128 226 130 240" fill="none" stroke="rgba(120,108,92,0.35)" strokeWidth="2" />
+
+      {/* neck */}
+      <path d="M118 176 C118 196 124 206 140 208 C156 206 162 196 162 176 Z" fill="url(#marble)" />
+
+      {/* head */}
       <path
-        d="M130 62 C158 62 176 84 176 116 C176 146 160 176 130 182 C100 176 84 146 84 116 C84 84 102 62 130 62 Z"
+        d="M140 46 C172 46 192 72 192 108 C192 140 178 168 140 178 C102 168 88 140 88 108 C88 72 108 46 140 46 Z"
         fill="url(#marble)"
       />
-      <path d="M104 112 C112 106 120 106 126 110" fill="none" stroke="#8b7f70" strokeWidth="2.6" strokeLinecap="round" />
-      <path d="M134 110 C140 106 148 106 156 112" fill="none" stroke="#8b7f70" strokeWidth="2.6" strokeLinecap="round" />
-      <ellipse cx="116" cy="118" rx="3.4" ry="2.6" fill="#6f6558" />
-      <ellipse cx="145" cy="118" rx="3.4" ry="2.6" fill="#6f6558" />
-      <path d="M130 116 C128 128 126 134 130 138" fill="none" stroke="#a2947f" strokeWidth="2.4" strokeLinecap="round" />
+      {/* hair mass */}
       <path
-        d="M96 140 C100 172 112 190 130 194 C148 190 160 172 164 140 C158 158 148 168 130 170 C112 168 102 158 96 140 Z"
-        fill="#cfc3b1"
+        d="M88 104 C92 70 112 50 140 50 C168 50 188 70 192 104 C186 84 168 70 140 70 C112 70 94 84 88 104 Z"
+        fill="#cdc1ae"
       />
-      <path d="M108 150 C114 170 120 180 130 184" fill="none" stroke="rgba(150,138,120,0.6)" strokeWidth="2" />
-      <path d="M152 150 C146 170 140 180 130 184" fill="none" stroke="rgba(150,138,120,0.6)" strokeWidth="2" />
-      <path d="M88 104 C96 78 112 68 130 68 C148 68 164 78 172 104 C164 88 150 82 130 82 C110 82 96 88 88 104 Z" fill="#c4b8a6" />
+      <path d="M96 92 C106 76 120 68 140 68" fill="none" stroke="rgba(140,128,110,0.45)" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M184 92 C174 76 160 68 140 68" fill="none" stroke="rgba(140,128,110,0.45)" strokeWidth="2.2" strokeLinecap="round" />
+
+      {/* brow */}
+      <path d="M104 104 C114 96 124 96 132 101" fill="none" stroke="#7d7264" strokeWidth="3" strokeLinecap="round" />
+      <path d="M148 101 C156 96 166 96 176 104" fill="none" stroke="#7d7264" strokeWidth="3" strokeLinecap="round" />
+      {/* eyes */}
+      <ellipse cx="120" cy="113" rx="4.4" ry="3.2" fill="#5f5648" />
+      <ellipse cx="160" cy="113" rx="4.4" ry="3.2" fill="#5f5648" />
+      {/* nose and cheek shadow */}
+      <path d="M140 108 C137 122 134 130 140 134" fill="none" stroke="#a4977f" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M96 118 C102 134 108 144 118 150" fill="none" stroke="rgba(150,138,120,0.35)" strokeWidth="2.4" />
+      <path d="M184 118 C178 134 172 144 162 150" fill="none" stroke="rgba(150,138,120,0.35)" strokeWidth="2.4" />
+
+      {/* beard */}
+      <path
+        d="M98 132 C102 164 114 186 140 196 C166 186 178 164 182 132 C176 152 164 164 140 168 C116 164 104 152 98 132 Z"
+        fill="url(#beard)"
+      />
+      <path d="M114 150 C120 172 128 184 140 190" fill="none" stroke="rgba(122,111,94,0.55)" strokeWidth="2.2" />
+      <path d="M166 150 C160 172 152 184 140 190" fill="none" stroke="rgba(122,111,94,0.55)" strokeWidth="2.2" />
+      <path d="M128 150 C130 168 134 180 140 186" fill="none" stroke="rgba(122,111,94,0.35)" strokeWidth="2" />
+      <path d="M120 138 C128 134 152 134 160 138" fill="none" stroke="#8d8170" strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M170 60 C186 74 194 92 194 112 C194 140 182 162 164 174 C180 150 186 128 184 108 C182 88 178 72 170 60 Z" fill="rgba(120,108,92,0.18)" />
     </svg>
   );
 }
