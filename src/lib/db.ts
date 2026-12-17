@@ -280,6 +280,9 @@ function ensureColumns(db: Database.Database) {
   if (!columns("contest_problems").includes("points")) {
     db.exec("ALTER TABLE contest_problems ADD COLUMN points INTEGER NOT NULL DEFAULT 100");
   }
+  if (!columns("users").includes("active")) {
+    db.exec("ALTER TABLE users ADD COLUMN active INTEGER NOT NULL DEFAULT 1");
+  }
   if (!columns("problems").includes("starter_c")) {
     db.exec("ALTER TABLE problems ADD COLUMN starter_c TEXT NOT NULL DEFAULT ''");
   }

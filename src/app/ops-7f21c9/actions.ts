@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { audit, getDb, saveUpload } from "@/lib/db";
+import { hashPassword } from "@/lib/auth";
 
 async function requireOwner() {
   const user = await currentUser();
@@ -326,4 +327,45 @@ export async function uploadFile(form: FormData) {
     uploadedBy: owner.email,
   });
   revalidatePath("/ops-7f21c9/uploads");
+}
+
+/** Adds a user from the panel, with a temporary password the owner types once. */
+export async function addUser(form: FormData) {
+  const owner = await requireOwner();
+  const email = text(form, "email").trim().toLowerCase();
+  const name = text(form, "display_name").trim().slice(0, 60);
+  const password = text(form, "password");
+  const role = text(form, "role") === "owner" ? "owner" : "student";
+  const active = form.get("active") ? 1 : 0;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || password.length < 8) return;
+  const db = getDb();
+  if (db.prepare("SELECT id FROM users WHERE email = ?").get(email)) return;
+  db.prepare("INSERT INTO users (email, password_hash, display_name, role, created_at, active) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(email, hashPassword(password), name || email.split("@")[0], role, Math.floor(Date.now() / 1000), active);
+  log(owner.email, "user.create", email, role);
+  revalidatePath("/ops-7f21c9/users");
+}
+
+/** Sets a new password for a user without touching anything else. */
+export async function setUserPassword(form: FormData) {
+  const owner = await requireOwner();
+  const id = Number(text(form, "id"));
+  const password = text(form, "password");
+  if (!id || password.length < 8) return;
+  getDb().prepare("UPDATE users SET password_hash = ? WHERE id = ?").run(hashPassword(password), id);
+  log(owner.email, "user.password", String(id), "");
+  revalidatePath("/ops-7f21c9/users");
+}
+
+/** Enables or disables an account; a disabled account cannot sign in. */
+export async function setUserActive(form: FormData) {
+  const owner = await requireOwner();
+  const id = Number(text(form, "id"));
+  const active = text(form, "active") === "1" ? 1 : 0;
+  const target = getDb().prepare("SELECT email FROM users WHERE id = ?").get(id) as { email: string } | undefined;
+  if (!target) return;
+  if (target.email.toLowerCase() === owner.email.toLowerCase()) return;
+  getDb().prepare("UPDATE users SET active = ? WHERE id = ?").run(active, id);
+  log(owner.email, active ? "user.enable" : "user.disable", target.email, "");
+  revalidatePath("/ops-7f21c9/users");
 }

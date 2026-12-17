@@ -2,83 +2,164 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
 import AdminNav from "../AdminNav";
-import { deleteUser, saveUserRole } from "../actions";
+import { addUser, deleteUser, saveUserRole, setUserActive, setUserPassword } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "المستخدمون — لوحة التحكم", robots: { index: false, follow: false } };
 
-export default async function AdminUsers() {
+interface Row {
+  id: number;
+  email: string;
+  display_name: string;
+  role: string;
+  rating: number;
+  created_at: number;
+  active: number;
+  attempts: number;
+}
+
+export default async function AdminUsers({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; role?: string }>;
+}) {
   const user = await currentUser();
   if (!user) redirect("/ops-7f21c9/signin");
   if (user.role !== "owner") redirect("/");
 
+  const { q = "", role = "" } = await searchParams;
+  const filters: string[] = [];
+  const params: (string | number)[] = [];
+  if (q.trim()) {
+    filters.push("(u.email LIKE ? OR u.display_name LIKE ?)");
+    params.push(`%${q.trim()}%`, `%${q.trim()}%`);
+  }
+  if (role === "owner" || role === "student") {
+    filters.push("u.role = ?");
+    params.push(role);
+  }
+  const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
   const rows = getDb()
     .prepare(
-      `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at,
+      `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at, COALESCE(u.active, 1) AS active,
         (SELECT COUNT(*) FROM submissions s WHERE s.guest_id = u.email) AS attempts
-       FROM users u ORDER BY u.id ASC LIMIT 400`,
+       FROM users u ${where} ORDER BY u.id ASC LIMIT 400`,
     )
-    .all() as { id: number; email: string; display_name: string; role: string; rating: number; created_at: number; attempts: number }[];
+    .all(...params) as Row[];
+  const total = (getDb().prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number }).n;
 
   return (
     <div className="stack" style={{ gap: 16 }}>
       <div className="section-head">
         <h1 className="h2">المستخدمون</h1>
-        <span className="chip chip-gold">{rows.length}</span>
+        <span className="chip chip-gold">{rows.length} من {total}</span>
       </div>
       <AdminNav active="/ops-7f21c9/users" />
 
-      <div className="card" style={{ padding: 0 }}>
-        <div className="problem-table">
-          <div className="problem-row" style={{ fontSize: 12, color: "rgb(var(--muted-rgb))" }}>
-            <span className="problem-num">#</span>
-            <div>الاسم والإيميل</div>
-            <span>الدور</span>
-            <span>التقييم</span>
-            <span>المحاولات</span>
-            <span>تاريخ التسجيل</span>
-            <span>إجراء</span>
+      <form className="card row" style={{ gap: 8, flexWrap: "wrap" }} method="get">
+        <input className="input" name="q" defaultValue={q} placeholder="ابحث بالاسم أو الإيميل" style={{ maxWidth: 240 }} />
+        <select className="input" name="role" defaultValue={role} style={{ maxWidth: 150 }}>
+          <option value="">كل الأدوار</option>
+          <option value="student">طالب</option>
+          <option value="owner">أدمن</option>
+        </select>
+        <button type="submit" className="btn btn-sm btn-gold">فلترة</button>
+        <a className="btn btn-sm btn-ghost" href="/ops-7f21c9/users">مسح</a>
+      </form>
+
+      <details className="card">
+        <summary className="small" style={{ cursor: "pointer", fontWeight: 700 }}>أضف مستخدم</summary>
+        <form action={addUser} className="stack" style={{ gap: 10, marginTop: 12 }}>
+          <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+            <label className="stack small" style={{ gap: 4, flex: "1 1 180px" }}>
+              الاسم
+              <input className="input" name="display_name" required />
+            </label>
+            <label className="stack small" style={{ gap: 4, flex: "1 1 180px" }}>
+              الإيميل
+              <input className="input" name="email" type="email" dir="ltr" required />
+            </label>
           </div>
-          {rows.map((row) => (
-            <div key={row.id} className="problem-row">
-              <span className="problem-num">{row.id}</span>
-              <div>
-                <div dir="ltr">{row.email}</div>
-                <div className="tiny muted">{row.display_name || "بدون اسم"}</div>
-              </div>
-              <span className="tiny">{row.role === "owner" ? "مالك" : "طالب"}</span>
-              <span className="tiny">{row.rating}</span>
-              <span className="tiny">{row.attempts}</span>
-              <span className="tiny">{new Date(row.created_at * 1000).toLocaleDateString("ar-EG")}</span>
+          <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+            <label className="stack small" style={{ gap: 4, flex: "1 1 150px" }}>
+              الدور
+              <select className="input" name="role" defaultValue="student">
+                <option value="student">طالب</option>
+                <option value="owner">أدمن</option>
+              </select>
+            </label>
+            <label className="stack small" style={{ gap: 4, flex: "1 1 180px" }}>
+              كلمة سر مؤقتة (٨ أحرف على الأقل)
+              <input className="input" name="password" type="text" dir="ltr" minLength={8} required />
+            </label>
+            <label className="stack small" style={{ gap: 4, flex: "0 0 auto" }}>
+              الحالة
               <span className="row" style={{ gap: 6 }}>
-                {row.id === user.id ? (
-                  <span className="tiny muted">أنت</span>
+                <input type="checkbox" name="active" defaultChecked /> نشط
+              </span>
+            </label>
+          </div>
+          <div className="row">
+            <button type="submit" className="btn btn-gold btn-sm">أضف المستخدم</button>
+          </div>
+        </form>
+      </details>
+
+      {rows.length === 0 ? (
+        <div className="card tiny muted" style={{ textAlign: "center", padding: 22 }}>
+          مفيش مستخدمين مطابقين للفلتر. جرّب مسح البحث أو أضف مستخدم جديد.
+        </div>
+      ) : (
+        <div className="stack" style={{ gap: 10 }}>
+          {rows.map((row) => {
+            const isSelf = row.id === user.id;
+            return (
+              <article key={row.id} className="card stack" style={{ gap: 10 }}>
+                <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                  <strong className="small">{row.display_name || "بدون اسم"}</strong>
+                  <span className="tiny muted" dir="ltr">{row.email}</span>
+                  <span className="chip tiny">{row.role === "owner" ? "أدمن" : "طالب"}</span>
+                  <span className={`chip tiny${row.active ? " chip-gold" : ""}`}>{row.active ? "نشط" : "معطّل"}</span>
+                  <span className="spacer" />
+                  <span className="tiny muted">تقييم {row.rating} · {row.attempts} محاولة · {new Date(row.created_at * 1000).toLocaleDateString("ar-EG")}</span>
+                </div>
+
+                {isSelf ? (
+                  <p className="tiny muted" style={{ margin: 0 }}>ده حسابك: الدور والتعطيل والحذف متاحين لباقي الحسابات فقط.</p>
                 ) : (
-                  <>
+                  <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                     <form action={saveUserRole}>
                       <input type="hidden" name="id" value={row.id} />
                       <input type="hidden" name="role" value={row.role === "owner" ? "student" : "owner"} />
-                      <button className="btn btn-sm btn-ghost" type="submit">
-                        {row.role === "owner" ? "اجعله طالبًا" : "اجعله مالكًا"}
+                      <button type="submit" className="btn btn-sm btn-ghost">
+                        {row.role === "owner" ? "حوّله طالب" : "حوّله أدمن"}
                       </button>
+                    </form>
+                    <form action={setUserActive}>
+                      <input type="hidden" name="id" value={row.id} />
+                      <input type="hidden" name="active" value={row.active ? "0" : "1"} />
+                      <button type="submit" className="btn btn-sm btn-ghost">
+                        {row.active ? "عطّل الحساب" : "فعّل الحساب"}
+                      </button>
+                    </form>
+                    <form action={setUserPassword} className="row" style={{ gap: 6, flexWrap: "wrap" }}>
+                      <input type="hidden" name="id" value={row.id} />
+                      <input className="input" name="password" type="text" dir="ltr" placeholder="كلمة سر جديدة" minLength={8} required style={{ maxWidth: 190 }} />
+                      <button type="submit" className="btn btn-sm btn-ghost">غيّر كلمة السر</button>
                     </form>
                     <form action={deleteUser}>
                       <input type="hidden" name="id" value={row.id} />
-                      <button className="btn btn-sm btn-ghost" type="submit">
-                        حذف
-                      </button>
+                      <ConfirmSubmit message={`تأكيد حذف حساب ${row.email}؟ لا يمكن الرجوع في الخطوة دي.`}>حذف</ConfirmSubmit>
                     </form>
-                  </>
+                  </div>
                 )}
-              </span>
-            </div>
-          ))}
+              </article>
+            );
+          })}
         </div>
-      </div>
-      <p className="tiny muted" style={{ margin: 0 }}>
-        الحساب المالك لا يمكنه تغيير دوره أو حذف نفسه من هنا.
-      </p>
+      )}
     </div>
   );
 }

@@ -9,6 +9,7 @@ interface Row {
   id: number;
   password_hash: string;
   role: string;
+  active: number;
 }
 
 export async function POST(request: Request) {
@@ -31,9 +32,12 @@ export async function POST(request: Request) {
     );
   }
 
-  const row = getDb().prepare("SELECT id, password_hash, role FROM users WHERE email = ?").get(email) as Row | undefined;
+  const row = getDb().prepare("SELECT id, password_hash, role, active FROM users WHERE email = ?").get(email) as Row | undefined;
   if (!row || !verifyPassword(password, row.password_hash)) {
     return NextResponse.json({ error: "البريد أو كلمة المرور غير صحيحة." }, { status: 401 });
+  }
+  if (row.active === 0) {
+    return NextResponse.json({ error: "هذا الحساب معطّل. تواصل مع مسؤول المنصة." }, { status: 403 });
   }
 
   const { token } = createSession(row.id);

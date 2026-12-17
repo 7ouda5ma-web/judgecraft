@@ -56,7 +56,7 @@ export async function currentUser(): Promise<User | null> {
     .prepare(
       `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at
        FROM sessions s JOIN users u ON u.id = s.user_id
-       WHERE s.token = ? AND s.expires_at > ?`,
+       WHERE s.token = ? AND s.expires_at > ? AND COALESCE(u.active, 1) = 1`,
     )
     .get(token, Math.floor(Date.now() / 1000)) as User | undefined;
   return row ?? null;
