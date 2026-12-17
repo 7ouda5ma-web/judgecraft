@@ -2,12 +2,10 @@
 
 import { useState } from "react";
 
+/** One way in: an account an admin already created. There is no signup here. */
 export default function SignInForm() {
-  const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [setupCode, setSetupCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -16,12 +14,12 @@ export default function SignInForm() {
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch(`/api/auth/${mode}`, {
+      const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password, name, setupCode }),
+        body: JSON.stringify({ email, password }),
       });
-      const data = (await response.json()) as { ok?: boolean; error?: string; role?: string };
+      const data = (await response.json()) as { ok?: boolean; error?: string };
       if (!response.ok || !data.ok) {
         setError(data.error ?? "تعذّر إكمال الطلب.");
         return;
@@ -39,15 +37,6 @@ export default function SignInForm() {
       <p className="tiny muted" style={{ margin: 0, textAlign: "center" }}>
         الحسابات بتتضاف من لوحة التحكم. لو محتاج حساب، كلّم مسؤول المنصة.
       </p>
-      {mode === "register" ? (
-        <input
-          className="search-input"
-          placeholder="الاسم"
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          autoComplete="name"
-        />
-      ) : null}
       <input
         className="search-input"
         type="email"
@@ -64,22 +53,17 @@ export default function SignInForm() {
         placeholder="كلمة المرور"
         value={password}
         onChange={(event) => setPassword(event.target.value)}
-        autoComplete={mode === "login" ? "current-password" : "new-password"}
+        autoComplete="current-password"
         dir="ltr"
         required
       />
-      {mode === "register" ? (
-        <input
-          className="search-input"
-          placeholder="رمز إعداد المالك (اتركه فارغًا للحساب العادي)"
-          value={setupCode}
-          onChange={(event) => setSetupCode(event.target.value)}
-          dir="ltr"
-        />
+      {error ? (
+        <p className="small" style={{ margin: 0, color: "#ff9b9b" }}>
+          {error}
+        </p>
       ) : null}
-      {error ? <div className="alert">{error}</div> : null}
       <button className="btn btn-gold" type="submit" disabled={busy}>
-        {busy ? "جارٍ…" : mode === "login" ? "دخول" : "إنشاء الحساب"}
+        {busy ? "جارٍ الدخول…" : "دخول"}
       </button>
     </form>
   );
