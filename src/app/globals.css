@@ -275,6 +275,23 @@ code, pre, .mono {
 .poster-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
 .poster-word { font-size: clamp(34px, 7vw, 62px); font-weight: 900; letter-spacing: -0.5px; line-height: 1;
   color: rgb(var(--accent-soft-rgb)); text-shadow: 0 18px 40px rgb(var(--accent-rgb) / 0.22); }
+/* the moving highlight is clipped to the letters themselves, never an overlay box */
+@media (prefers-reduced-motion: no-preference) {
+  .poster-word {
+    background-image: linear-gradient(100deg,
+      rgb(var(--accent-soft-rgb)) 0%,
+      rgb(var(--accent-soft-rgb)) 42%,
+      #ffffff 50%,
+      rgb(var(--accent-soft-rgb)) 58%,
+      rgb(var(--accent-soft-rgb)) 100%);
+    background-size: 260% 100%;
+    background-repeat: no-repeat;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+}
 .poster-tag { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
   color: rgb(var(--muted-rgb)); font-size: 13px; }
 .poster-tag .dot-sep { width: 5px; height: 5px; border-radius: 50%; background: rgb(var(--accent-rgb) / 0.6); }
@@ -776,19 +793,9 @@ a:hover { opacity: 0.92; }
 /* ---------- continuous, quiet motion (home) ---------- */
 @media (prefers-reduced-motion: no-preference) {
   .poster-word {
-    position: relative;
-    animation: word-sway 11s ease-in-out infinite;
-    will-change: transform;
-  }
-  .poster-word::after {
-    content: "";
-    position: absolute;
-    inset: -6% -10%;
-    background: linear-gradient(105deg, transparent 38%, rgb(255 255 255 / 0.22) 50%, transparent 62%);
-    background-size: 220% 100%;
-    animation: word-shine 7s linear infinite;
-    pointer-events: none;
-    mix-blend-mode: screen;
+    display: inline-block;
+    animation: word-sway 11s ease-in-out infinite, word-shine 7s linear infinite;
+    will-change: transform, background-position;
   }
   .glyph { animation: glyph-drift 26s ease-in-out infinite; }
   .glyph-2 { animation-duration: 32s; animation-delay: -4s; }
@@ -813,8 +820,8 @@ a:hover { opacity: 0.92; }
   50% { transform: rotate(0.8deg) translateY(-3px); }
 }
 @keyframes word-shine {
-  0% { background-position: 180% 0; }
-  100% { background-position: -80% 0; }
+  0% { background-position: 150% 0; }
+  100% { background-position: -50% 0; }
 }
 @keyframes glyph-drift {
   0%, 100% { translate: 0 0; rotate: 0deg; }
