@@ -177,6 +177,15 @@ CREATE TABLE IF NOT EXISTS rating_history (
 );
 CREATE INDEX IF NOT EXISTS idx_rating_history_guest ON rating_history(guest_id, id);
 CREATE INDEX IF NOT EXISTS idx_ratings_rating ON ratings(rating DESC, solved DESC);
+CREATE TABLE IF NOT EXISTS uploads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  filename TEXT NOT NULL,
+  mime_type TEXT NOT NULL DEFAULT 'application/octet-stream',
+  byte_size INTEGER NOT NULL DEFAULT 0,
+  content BLOB NOT NULL,
+  uploaded_by TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
 CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL DEFAULT ''
@@ -210,8 +219,18 @@ function open(): Database.Database {
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA);
+  ensureColumns(db);
   syncContent(db);
   return db;
+}
+
+/** Adds columns that a database created by an older release is missing. */
+function ensureColumns(db: Database.Database) {
+  const columns = (table: string) =>
+    (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((row) => row.name);
+  if (!columns("materials").includes("upload_id")) {
+    db.exec("ALTER TABLE materials ADD COLUMN upload_id INTEGER");
+  }
 }
 
 function syncContent(db: Database.Database) {
@@ -551,6 +570,7 @@ export interface MaterialRow {
   body_md: string;
   problem_slug: string | null;
   position: number;
+  upload_id?: number | null;
 }
 
 export function listMaterials(boxId: number): MaterialRow[] {
@@ -969,6 +989,55 @@ export function contestStandings(contest: ContestRow): StandingRow[] {
     }))
     .filter((row) => row.solved > 0)
     .sort((a, b) => b.solved - a.solved || a.penalty - b.penalty || a.lastAcceptedAt - b.lastAcceptedAt);
+}
+
+export interface UploadRow {
+  id: number;
+  filename: string;
+  mime_type: string;
+  byte_size: number;
+  created_at: number;
+}
+
+export function saveUpload(input: {
+  filename: string;
+  mimeType: string;
+  bytes: Buffer;
+  uploadedBy: string;
+}): UploadRow {
+  const db = getDb();
+  const info = db
+    .prepare(
+      "INSERT INTO uploads (filename, mime_type, byte_size, content, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+    )
+    .run(
+      input.filename.slice(0, 200),
+      input.mimeType || "application/octet-stream",
+      input.bytes.length,
+      input.bytes,
+      input.uploadedBy,
+      Date.now(),
+    );
+  return {
+    id: Number(info.lastInsertRowid),
+    filename: input.filename.slice(0, 200),
+    mime_type: input.mimeType || "application/octet-stream",
+    byte_size: input.bytes.length,
+    created_at: Date.now(),
+  };
+}
+
+export function getUpload(id: number): (UploadRow & { content: Buffer }) | null {
+  const row = getDb()
+    .prepare("SELECT id, filename, mime_type, byte_size, created_at, content FROM uploads WHERE id = ?")
+    .get(id) as (UploadRow & { content: Buffer }) | undefined;
+  return row ?? null;
+}
+
+export function listUploads(limit = 100): UploadRow[] {
+  return getDb()
+    .prepare("SELECT id, filename, mime_type, byte_size, created_at FROM uploads ORDER BY id DESC LIMIT ?")
+    .all(limit) as UploadRow[];
 }
 
 export function getSettings(): Record<string, string> {

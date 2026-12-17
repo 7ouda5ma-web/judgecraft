@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { getDb } from "@/lib/db";
+import { getDb, saveUpload } from "@/lib/db";
 
 async function requireOwner() {
   const user = await currentUser();
@@ -123,23 +123,36 @@ export async function saveBox(form: FormData) {
 /* ------------------------------- materials ------------------------------ */
 
 export async function saveMaterial(form: FormData) {
-  await requireOwner();
+  const owner = await requireOwner();
+  const ownerEmailForUpload = owner.email;
   const db = getDb();
   const id = Number(text(form, "id"));
   const boxId = Number(text(form, "box_id"));
   const titleAr = text(form, "title_ar");
   if (!boxId || !titleAr) return;
+  const file = form.get("file");
+  let uploadId: number | null = Number(text(form, "upload_id")) || null;
+  if (file instanceof File && file.size > 0 && file.size <= 20 * 1024 * 1024) {
+    const upload = saveUpload({
+      filename: file.name || "file",
+      mimeType: file.type || "application/octet-stream",
+      bytes: Buffer.from(await file.arrayBuffer()),
+      uploadedBy: ownerEmailForUpload,
+    });
+    uploadId = upload.id;
+  }
   const fields = {
     box_id: boxId,
     kind: text(form, "kind") || "lesson",
     title_ar: titleAr,
     body_md: text(form, "body_md"),
     problem_slug: text(form, "problem_slug") || null,
+    upload_id: uploadId,
   };
   if (id > 0) {
     db.prepare(
       `UPDATE materials SET box_id = @box_id, kind = @kind, title_ar = @title_ar, body_md = @body_md,
-        problem_slug = @problem_slug WHERE id = @id`,
+        problem_slug = @problem_slug, upload_id = @upload_id WHERE id = @id`,
     ).run({ ...fields, id });
   } else {
     const position = (
@@ -148,8 +161,8 @@ export async function saveMaterial(form: FormData) {
       }
     ).n;
     db.prepare(
-      `INSERT INTO materials (box_id, kind, title_ar, body_md, problem_slug, position)
-       VALUES (@box_id, @kind, @title_ar, @body_md, @problem_slug, @position)`,
+      `INSERT INTO materials (box_id, kind, title_ar, body_md, problem_slug, upload_id, position)
+       VALUES (@box_id, @kind, @title_ar, @body_md, @problem_slug, @upload_id, @position)`,
     ).run({ ...fields, position });
   }
   refreshAll();

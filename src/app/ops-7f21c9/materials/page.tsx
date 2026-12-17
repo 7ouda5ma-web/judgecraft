@@ -65,7 +65,7 @@ export default async function AdminMaterials({ searchParams }: { searchParams: P
         ))}
       </div>
 
-      <form action={saveMaterial} className="card stack" style={{ gap: 10 }}>
+      <form action={saveMaterial} className="card stack" style={{ gap: 10 }} encType="multipart/form-data">
         <h2 className="h3" style={{ margin: 0 }}>
           {editing ? `تعديل: ${String(editing.title_ar)}` : "مادة جديدة"}
         </h2>
@@ -96,10 +96,18 @@ export default async function AdminMaterials({ searchParams }: { searchParams: P
             <input className="input" name="title_ar" defaultValue={editing ? String(editing.title_ar) : ""} required />
           </label>
           <label className="stack small" style={{ gap: 4 }}>
+            رقم مرفق موجود (اختياري)
+            <input className="input" name="upload_id" dir="ltr" defaultValue={editing ? String(editing.upload_id ?? "") : ""} />
+          </label>
+          <label className="stack small" style={{ gap: 4 }}>
             مسألة مرتبطة (slug)
             <input className="input" name="problem_slug" dir="ltr" defaultValue={editing ? String(editing.problem_slug ?? "") : ""} />
           </label>
         </div>
+        <label className="stack small" style={{ gap: 4 }}>
+          ملف مرفق (PDF أو غيره، حتى 20 ميجابايت)
+          <input className="input" type="file" name="file" />
+        </label>
         <label className="stack small" style={{ gap: 4 }}>
           المحتوى (Markdown)
           <textarea className="input" name="body_md" rows={6} defaultValue={editing ? String(editing.body_md) : ""} />

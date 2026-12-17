@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMaterial, getQuizForMaterial } from "@/lib/db";
+import { getMaterial, getQuizForMaterial, getUpload } from "@/lib/db";
 import QuizRunner from "@/components/QuizRunner";
 import { renderMarkdown } from "@/lib/markdown";
 
@@ -27,6 +27,7 @@ export default async function MaterialPage({ params }: PageProps) {
   const material = getMaterial(Number(id));
   if (!material) notFound();
   const quiz = getQuizForMaterial(material.id);
+  const upload = material.upload_id ? getUpload(Number(material.upload_id)) : null;
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -43,6 +44,13 @@ export default async function MaterialPage({ params }: PageProps) {
           {material.title_ar}
         </h1>
         <div dangerouslySetInnerHTML={{ __html: renderMarkdown(material.body_md || (getQuizForMaterial(material.id) ? "" : "لا يوجد محتوى محفوظ لهذه المادة بعد.")) }} />
+        {upload ? (
+          <div className="row" style={{ gap: 10 }}>
+            <a href={`/uploads/${upload.id}`} className="btn btn-sm btn-ghost" target="_blank" rel="noreferrer">
+              افتح الملف المرفق ({upload.filename})
+            </a>
+          </div>
+        ) : null}
         {material.problem_slug ? (
           <div className="row">
             <Link href={`/problems/${material.problem_slug}`} className="btn btn-gold btn-sm">
