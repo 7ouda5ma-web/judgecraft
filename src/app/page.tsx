@@ -141,11 +141,9 @@ export default function HomePage() {
       <p className="community-strip">BATU ICPC Community · جامعة برج العرب التكنولوجية · منصة JudgeCraft التعليمية</p>
 
       <p className="poster-footer">
-        BATU ICPC Community
+        JudgeCraft
         <span className="dot-sep" />
-        جامعة برج العرب التكنولوجية
-        <span className="dot-sep" />
-        منصة JudgeCraft
+        منصة تدريب للمسابقات البرمجية
       </p>
     </div>
   );

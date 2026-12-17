@@ -332,11 +332,11 @@ code, pre, .mono {
 .anno-b .anno-line { left: 100%; top: 50%; width: 74px; }
 .anno-c { right: 13%; top: 6%; }
 .anno-c .anno-line { right: 100%; top: 50%; width: 48px; }
-.anno-d { right: 6%; top: 38%; }
-.anno-d .anno-line { right: 100%; top: 50%; width: 56px; }
-.hero-bust-group { position: absolute; z-index: 2; right: 0; bottom: -2%; width: min(240px, 25%); }
-.hero-laurel { position: absolute; left: 0; top: -30%; width: 100%; opacity: 0.92; }
-.hero-bust { position: relative; width: 100%; height: auto; display: block; }
+.anno-d { right: 7%; top: 29%; }
+.anno-d .anno-line { right: 100%; top: 50%; width: 40px; }
+.hero-bust-group { position: absolute; z-index: 2; right: 1%; bottom: 3%; width: min(290px, 27%); }
+.hero-laurel { position: absolute; left: 4%; top: -44%; width: 92%; opacity: 0.95; }
+.hero-bust { position: relative; width: 100%; height: auto; display: block; filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55)); }
 .glyph-7 { right: 5%; top: 78%; }
 @media (max-width: 900px) {
   .poster { padding: 22px 14px 18px; }
@@ -513,22 +513,8 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
   filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.55));
 }
 .hero-bust {
-  position: absolute;
-  right: 30px;
-  bottom: 62px;
-  width: clamp(120px, 15vw, 180px);
-  height: auto;
-  padding: 10px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 46% 54%, rgba(212, 175, 55, 0.16), rgba(6, 11, 19, 0) 62%);
   pointer-events: none;
   opacity: 0.96;
-  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.55));
-  mix-blend-mode: normal;
-  z-index: 2;
-}
-@media (max-width: 980px) {
-  .hero-bust { display: none; }
 }
 
 /* ---------- community strip ---------- */
