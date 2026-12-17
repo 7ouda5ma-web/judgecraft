@@ -804,12 +804,20 @@ a:hover { opacity: 0.92; }
   .glyph-5 { animation-duration: 24s; animation-delay: -6s; }
   .glyph-6 { animation-duration: 31s; animation-delay: -2s; }
   .icon-btn svg { animation: icon-spin 14s linear infinite; }
-  .book { animation: book-float 9s ease-in-out infinite; }
+  /* The card sways and floats; the cover itself turns a full circle, so the
+     motion is obvious on a phone without ever mirroring the text. */
+  .book { animation: book-sway 9s ease-in-out infinite; transform-style: preserve-3d; }
+  .book .book-cover img { animation: book-turn 9s linear infinite; transform-style: preserve-3d; }
   .book:nth-child(2) { animation-duration: 10.5s; animation-delay: -1.4s; }
+  .book:nth-child(2) .book-cover img { animation-duration: 10.5s; animation-delay: -1.4s; }
   .book:nth-child(3) { animation-duration: 8.6s; animation-delay: -3.1s; }
+  .book:nth-child(3) .book-cover img { animation-duration: 8.6s; animation-delay: -3.1s; }
   .book:nth-child(4) { animation-duration: 11.4s; animation-delay: -2.2s; }
+  .book:nth-child(4) .book-cover img { animation-duration: 11.4s; animation-delay: -2.2s; }
   .book:nth-child(5) { animation-duration: 9.8s; animation-delay: -5s; }
-  .book:hover, .book:focus-within, .book:active { animation-play-state: paused; }
+  .book:nth-child(5) .book-cover img { animation-duration: 9.8s; animation-delay: -5s; }
+  .book:hover, .book:focus-within, .book:active,
+  .book:hover .book-cover img, .book:focus-within .book-cover img { animation-play-state: paused; }
   .book.has-spot {
     transform: perspective(700px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(-4px);
     transition: transform 140ms ease-out;
@@ -829,9 +837,19 @@ a:hover { opacity: 0.92; }
   66% { translate: -5px 6px; rotate: -2deg; }
 }
 @keyframes icon-spin { to { rotate: 360deg; } }
-@keyframes book-float {
-  0%, 100% { translate: 0 0; rotate: -0.4deg; }
-  50% { translate: 0 -6px; rotate: 0.5deg; }
+@keyframes book-sway {
+  0%   { transform: perspective(900px) rotateY(-5deg) rotateX(3deg) translateY(0); }
+  25%  { transform: perspective(900px) rotateY(0deg) rotateX(-2deg) translateY(-9px); }
+  50%  { transform: perspective(900px) rotateY(5deg) rotateX(3deg) translateY(0); }
+  75%  { transform: perspective(900px) rotateY(0deg) rotateX(-2deg) translateY(-9px); }
+  100% { transform: perspective(900px) rotateY(-5deg) rotateX(3deg) translateY(0); }
+}
+@keyframes book-turn {
+  0%   { transform: perspective(700px) rotateY(0deg) rotateX(4deg) translateY(0); }
+  25%  { transform: perspective(700px) rotateY(90deg) rotateX(0deg) translateY(-6px); }
+  50%  { transform: perspective(700px) rotateY(180deg) rotateX(-4deg) translateY(0); }
+  75%  { transform: perspective(700px) rotateY(270deg) rotateX(0deg) translateY(-6px); }
+  100% { transform: perspective(700px) rotateY(360deg) rotateX(4deg) translateY(0); }
 }
 
 
