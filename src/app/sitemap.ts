@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { listBoxes, listProblems } from "@/lib/db";
+import { listBoxes, listContests, listMaterialIds, listProblems } from "@/lib/db";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://thejudgecraft.xyz").replace(/\/+$/, "");
 
@@ -28,5 +28,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...boxes, ...problems];
+  const materials = listMaterialIds().map((id) => ({
+    url: `${SITE_URL}/materials/${id}`,
+    lastModified: now,
+    changeFrequency: "monthly" as const,
+    priority: 0.5,
+  }));
+
+  const contests = listContests().map((contest) => ({
+    url: `${SITE_URL}/contests/${contest.slug}`,
+    lastModified: now,
+    changeFrequency: "daily" as const,
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...boxes, ...contests, ...problems, ...materials];
 }

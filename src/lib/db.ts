@@ -1045,6 +1045,11 @@ export function getSettings(): Record<string, string> {
   return Object.fromEntries(rows.map((row) => [row.key, row.value]));
 }
 
+export function listMaterialIds(): number[] {
+  const rows = getDb().prepare("SELECT id FROM materials ORDER BY id ASC").all() as { id: number }[];
+  return rows.map((row) => row.id);
+}
+
 export function curriculumStats() {
   const db = getDb();
   return {
