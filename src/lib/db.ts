@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { PROBLEMS } from "./content/problems";
 import generatedTests from "./content/tests.generated.json";
+import legacyBank from "./content/legacy-bank.json";
 
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -14,7 +15,11 @@ export interface ProblemRow {
   difficulty: Difficulty;
   topics: string[];
   statement_md: string;
+  statement_en: string;
   constraints_ar: string;
+  constraints_en: string;
+  editorial_ar: string;
+  editorial_en: string;
   time_limit_ms: number;
   memory_limit_mb: number;
   starter_py: string;
@@ -33,7 +38,11 @@ CREATE TABLE IF NOT EXISTS problems (
   difficulty TEXT NOT NULL,
   topics TEXT NOT NULL,
   statement_md TEXT NOT NULL,
+  statement_en TEXT NOT NULL DEFAULT '',
   constraints_ar TEXT NOT NULL DEFAULT '',
+  constraints_en TEXT NOT NULL DEFAULT '',
+  editorial_ar TEXT NOT NULL DEFAULT '',
+  editorial_en TEXT NOT NULL DEFAULT '',
   time_limit_ms INTEGER NOT NULL DEFAULT 2000,
   memory_limit_mb INTEGER NOT NULL DEFAULT 256,
   starter_py TEXT NOT NULL DEFAULT '',
@@ -105,15 +114,66 @@ function seedIfEmpty(db: Database.Database) {
   if (row.n > 0) return;
   const expectedBySlug = generatedTests as Record<string, string[]>;
   const insertProblem = db.prepare(`
-    INSERT INTO problems (slug, title_ar, title_en, difficulty, topics, statement_md, constraints_ar,
+    INSERT INTO problems (slug, title_ar, title_en, difficulty, topics, statement_md, statement_en,
+      constraints_ar, constraints_en, editorial_ar, editorial_en,
       time_limit_ms, memory_limit_mb, starter_py, starter_cpp, reference_py, reference_cpp, position)
-    VALUES (@slug, @title_ar, @title_en, @difficulty, @topics, @statement_md, @constraints_ar,
+    VALUES (@slug, @title_ar, @title_en, @difficulty, @topics, @statement_md, @statement_en,
+      @constraints_ar, @constraints_en, @editorial_ar, @editorial_en,
       @time_limit_ms, @memory_limit_mb, @starter_py, @starter_cpp, @reference_py, @reference_cpp, @position)
   `);
   const insertTest = db.prepare(
     "INSERT INTO tests (problem_id, idx, input, expected, visible) VALUES (?, ?, ?, ?, ?)",
   );
+  interface LegacyProblem {
+    slug: string;
+    titleAr: string;
+    titleEn: string;
+    difficulty: string;
+    topics: string[];
+    statementMd: string;
+    statementEn: string;
+    constraintsAr: string;
+    constraintsEn: string;
+    editorialAr: string;
+    editorialEn: string;
+    timeLimitMs: number;
+    memoryLimitMb: number;
+    starterPy: string;
+    starterCpp: string;
+    tests: { input: string; expected: string }[];
+  }
+
   const seedAll = db.transaction(() => {
+    // 1. The migrated bank: the platform's own content, imported as data.
+    let position = 0;
+    for (const legacy of legacyBank as LegacyProblem[]) {
+      const info = insertProblem.run({
+        slug: legacy.slug,
+        title_ar: legacy.titleAr,
+        title_en: legacy.titleEn || legacy.slug,
+        difficulty: legacy.difficulty,
+        topics: JSON.stringify(legacy.topics ?? []),
+        statement_md: legacy.statementMd,
+        statement_en: legacy.statementEn ?? "",
+        constraints_ar: legacy.constraintsAr ?? "",
+        constraints_en: legacy.constraintsEn ?? "",
+        editorial_ar: legacy.editorialAr ?? "",
+        editorial_en: legacy.editorialEn ?? "",
+        time_limit_ms: legacy.timeLimitMs ?? 2000,
+        memory_limit_mb: legacy.memoryLimitMb ?? 256,
+        starter_py: legacy.starterPy ?? "",
+        starter_cpp: legacy.starterCpp ?? "",
+        reference_py: "",
+        reference_cpp: "",
+        position: position++,
+      });
+      const legacyId = Number(info.lastInsertRowid);
+      (legacy.tests ?? []).forEach((test, idx) => {
+        insertTest.run(legacyId, idx, test.input, test.expected, 1);
+      });
+    }
+
+    // 2. The hand-written set: fewer problems, but every one carries hidden tests.
     PROBLEMS.forEach((p, i) => {
       const info = insertProblem.run({
         slug: p.slug,
@@ -122,14 +182,18 @@ function seedIfEmpty(db: Database.Database) {
         difficulty: p.difficulty,
         topics: JSON.stringify(p.topics),
         statement_md: p.statementMd,
+        statement_en: "",
         constraints_ar: p.constraintsAr,
+        constraints_en: "",
+        editorial_ar: "",
+        editorial_en: "",
         time_limit_ms: p.timeLimitMs ?? 2000,
         memory_limit_mb: p.memoryLimitMb ?? 256,
         starter_py: p.starterPy,
         starter_cpp: p.starterCpp,
         reference_py: p.referencePy,
         reference_cpp: p.referenceCpp,
-        position: i,
+        position: position + i,
       });
       const problemId = Number(info.lastInsertRowid);
       const expected = expectedBySlug[p.slug];
