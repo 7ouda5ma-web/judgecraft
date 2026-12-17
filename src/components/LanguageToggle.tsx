@@ -99,21 +99,73 @@ export default function LanguageToggle() {
         if (written) translated.set(key, written);
         else keysToAsk.push(key);
       }
+      // Everything the dictionary knows goes on screen before the network is
+      // touched, so the switch feels instant even when the provider is slow.
+      const applied = new Set<Text>();
+      const savedNodes = new Map<Text, string>();
+      const savedAttrs = new Map<Element, { name: string; value: string }[]>();
+      const paint = () => {
+        for (const node of nodes) {
+          const raw = node.nodeValue ?? "";
+          if (!ARABIC.test(raw)) continue;
+          const key = raw.trim();
+          const hit = translated.get(key);
+          const next = hit ? hit : localizeNumbers(raw);
+          if (!hit && next === raw) continue;
+          if (!savedNodes.has(node)) savedNodes.set(node, raw);
+          node.nodeValue = hit
+            ? `${raw.match(/^\s*/)?.[0] ?? ""}${localizeNumbers(hit)}${raw.match(/\s*$/)?.[0] ?? ""}`
+            : next;
+          if (hit && !applied.has(node)) {
+            applied.add(node);
+            const parent = node.parentElement;
+            if (parent && parent !== document.body && parent.childElementCount <= 2 && !parent.dataset.jcBidi) {
+              // A chip like "Time limit 2000 ms" must read in that order even
+              // inside the Arabic grid: isolate the element, not the page.
+              parent.dataset.jcBidi = parent.getAttribute("style") ?? "";
+              parent.style.direction = "ltr";
+              parent.style.unicodeBidi = "isolate";
+            }
+          }
+        }
+        for (const item of elements) {
+          const hit = translated.get(item.value.trim());
+          if (!hit) continue;
+          const list = savedAttrs.get(item.el) ?? [];
+          if (!list.some((entry) => entry.name === item.name)) list.push({ name: item.name, value: item.value });
+          savedAttrs.set(item.el, list);
+          item.el.setAttribute(item.name, hit);
+        }
+      };
+
+      paint();
+
       const chunkSize = 30;
       const chunks: string[][] = [];
       for (let i = 0; i < keysToAsk.length; i += chunkSize) chunks.push(keysToAsk.slice(i, i + chunkSize));
-      const responses = await Promise.all(
-        chunks.map(async (chunk) => {
+      // A slow provider must never leave the page half switched or the button
+      // spinning forever: each chunk gives up after eight seconds and whatever
+      // arrived is used.
+      const askChunk = async (chunk: string[]) => {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 8000);
+        try {
           const response = await fetch("/api/translate/batch", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ texts: chunk, target: "en" }),
+            signal: controller.signal,
           });
           if (!response.ok) return null;
           const data = (await response.json()) as { results?: { text?: string }[] };
           return { chunk, results: data.results ?? [] };
-        }),
-      );
+        } catch {
+          return null;
+        } finally {
+          window.clearTimeout(timer);
+        }
+      };
+      const responses = await Promise.all(chunks.map(askChunk));
       for (const answer of responses) {
         if (!answer) continue;
         answer.chunk.forEach((source, index) => {
@@ -125,43 +177,11 @@ export default function LanguageToggle() {
         setFailed(true);
         return;
       }
+      paint();
+      texts.current = [...savedNodes].map(([node, text]) => ({ node, text }));
+      attrs.current = [...savedAttrs].flatMap(([el, list]) => list.map((entry) => ({ el, name: entry.name, value: entry.value })));
+      return;
 
-      texts.current = [];
-      attrs.current = [];
-      for (const node of nodes) {
-        const raw = node.nodeValue ?? "";
-        const key = raw.trim();
-        const hit = translated.get(key);
-        if (!hit) {
-          // A date like "١٧/١٢/٢٠٢٦، ٦:٥٨ ص" is data: same value, written the
-          // way an English page writes it.
-          const localised = localizeNumbers(raw);
-          if (localised !== raw) {
-            texts.current.push({ node, text: raw });
-            node.nodeValue = localised;
-          }
-          continue;
-        }
-        const leading = raw.match(/^\s*/)?.[0] ?? "";
-        const trailing = raw.match(/\s*$/)?.[0] ?? "";
-        texts.current.push({ node, text: raw });
-        node.nodeValue = `${leading}${localizeNumbers(hit)}${trailing}`;
-        const parent = node.parentElement;
-        if (parent && parent !== document.body && parent.childElementCount <= 2 && !parent.dataset.jcBidi) {
-          // A chip like "Time limit 2000 ms" must read in that order even inside
-          // the Arabic grid: isolate the element's own text direction, not the
-          // page's, so nothing moves.
-          parent.dataset.jcBidi = parent.getAttribute("style") ?? "";
-          parent.style.direction = "ltr";
-          parent.style.unicodeBidi = "isolate";
-        }
-      }
-      for (const item of elements) {
-        const hit = translated.get(item.value.trim());
-        if (!hit) continue;
-        attrs.current.push({ el: item.el, name: item.name, value: item.value });
-        item.el.setAttribute(item.name, hit);
-      }
     } catch {
       setFailed(true);
     } finally {
