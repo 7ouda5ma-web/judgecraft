@@ -4,7 +4,7 @@ import { getDb, getSettings } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
-import { sendMailOnce, welcomeEmail } from "@/lib/mail";
+import { recentlySent, requestReceivedEmail, sendMailOnce, welcomeEmail } from "@/lib/mail";
 import { encryptPassword, revealPassword } from "@/lib/credentials";
 import { saveEncryptedPassword } from "@/lib/credentials";
 import { notifyOwner } from "@/lib/notifications";
@@ -146,6 +146,13 @@ export async function POST(request: Request) {
     "/ops-7f21c9/users?status=pending",
     `New account request from ${displayName}`,
   );
+  // The welcome mail goes out once per address, the moment the request lands:
+  // it carries no password, only the news that the request is in. The password
+  // itself still waits for the owner's approval.
+  if (!recentlySent("welcome", email, 365 * 86_400)) {
+    const mail = requestReceivedEmail({ email, name: displayName });
+    await sendMailOnce({ kind: "welcome", to: email, subject: mail.subject, html: mail.html, text: mail.text, windowSeconds: 365 * 86_400 });
+  }
   // Nothing is handed over before the owner approves: no session, no password
   // mail. The member is told the request is in, and that is all.
   return NextResponse.json({

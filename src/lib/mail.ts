@@ -121,6 +121,43 @@ export async function sendMailOnce(input: MailInput & { kind: string; windowSeco
   }
 }
 
+/**
+ * The welcome a new account gets the moment it registers, before anyone has
+ * approved it: the request landed, and the password follows on approval. It
+ * carries no password, so nothing is handed over before the owner says yes.
+ */
+export function requestReceivedEmail(input: { email: string; name?: string }): { subject: string; html: string; text: string } {
+  const link = "https://thejudgecraft.xyz/";
+  const hello = input.name?.trim() ? `أهلاً بيك يا ${input.name.trim()}` : "أهلاً بيك";
+  const subject = "أهلاً بيك في JudgeCraft — طلب حسابك وصل";
+  const text = [
+    `${hello} في JudgeCraft.`,
+    "",
+    `استلمنا طلب حسابك على ${input.email}، وهو مستني موافقة مسؤول المنصة.`,
+    "أول ما يتم الطلب، هيوصلك على نفس الإيميل ده باسورد حسابك.",
+    "",
+    `تعرف على المنصة من هنا: ${link}`,
+    "",
+    "BATU ICPC Community — JudgeCraft",
+  ].join("\n");
+  const html = `<!doctype html>
+<html dir="rtl" lang="ar"><body style="margin:0;background:#060b13;font-family:Segoe UI,Tahoma,Arial,sans-serif;color:#e8eef6">
+  <div style="max-width:520px;margin:0 auto;padding:28px 20px">
+    <h1 style="font-size:22px;margin:0 0 6px;color:#d9b45a">${hello} في JudgeCraft</h1>
+    <p style="margin:0 0 18px;color:#8a9cb0;font-size:14px">منصة تدريب سقراط الذكي للبرمجة التنافسية — BATU ICPC</p>
+    <div style="background:#101f30;border:1px solid #1d2f45;border-radius:14px;padding:16px">
+      <p style="margin:0 0 10px;font-size:14px;color:#c8d4e2">استلمنا طلب حسابك على <span style="direction:ltr;font-family:monospace">${input.email}</span></p>
+      <p style="margin:0;font-size:14px;color:#c8d4e2">الطلب مستني موافقة مسؤول المنصة، وأول ما يتم هيوصلك باسوردك على نفس الإيميل.</p>
+    </div>
+    <p style="margin:18px 0 10px">
+      <a href="${link}" style="display:inline-block;background:#d9b45a;color:#0a1420;font-weight:800;padding:11px 18px;border-radius:8px;text-decoration:none">اتعرف على المنصة</a>
+    </p>
+    <p style="margin:0;font-size:12.5px;color:#8a9cb0">لو مش إنت اللي طلبت الحساب، اتجاهل الرسالة دي.</p>
+  </div>
+</body></html>`;
+  return { subject, html, text };
+}
+
 /** The welcome message that carries the generated password. */
 export function welcomeEmail(input: { email: string; password: string }): { subject: string; html: string; text: string } {
   const link = "https://thejudgecraft.xyz/ops-7f21c9/signin";
