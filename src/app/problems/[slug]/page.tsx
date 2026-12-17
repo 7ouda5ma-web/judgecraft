@@ -23,7 +23,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!problem) return { title: "مسألة غير موجودة" };
   return {
     title: problem.title_ar,
-    description: `${problem.title_ar} — مسألة تدريب على ${problem.topics.join("، ")} مع مصحّح آلي بلغتي بايثون وC++.`,
+    description: `${problem.title_ar} — مسألة تدريب على ${problem.topics.join("، ")} مع مصحّح آلي بخمس لغات: بايثون وC++ وC وجافا وجافاسكريبت.`,
     alternates: { canonical: `/problems/${problem.slug}` },
     openGraph: {
       title: `${problem.title_ar} | JudgeCraft`,
@@ -81,6 +81,9 @@ export default async function ProblemPage({ params }: PageProps) {
             <span className="chip tiny">حد زمني {problem.time_limit_ms} م.ث</span>
             <span className="chip tiny">ذاكرة {problem.memory_limit_mb} ميجابايت</span>
             <span className="chip tiny">{tests.length} اختبار</span>
+            <span className="chip tiny" title="Python 3 · C++ 17 · C 17 · Java · JavaScript">
+              5 لغات: Python · C++ · C · Java · JS
+            </span>
             {problem.topics.map((topic) => (
               <span key={topic} className="chip tiny">
                 {topic}

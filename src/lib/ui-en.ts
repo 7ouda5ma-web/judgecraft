@@ -131,6 +131,7 @@ export const UI_EN: Record<string, string> = {
   "اختبار آلي": "automated judge",
   "مادة منهجية": "curriculum unit",
   "بايثون وC++": "Python and C++",
+  "5 لغات: Python · C++ · C · Java · JS": "5 languages: Python · C++ · C · Java · JS",
   "لقطة من المنصة": "A view of the platform",
   "هذه هي الواجهة الحقيقية، لا صورة": "This is the real interface, not a picture",
   "المواد والكتب المنهجية الخمسة": "The five curriculum tracks",

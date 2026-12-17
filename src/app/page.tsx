@@ -195,8 +195,8 @@ export default async function HomePage() {
           <div className="stat-label">مادة منهجية</div>
         </div>
         <div className="stat">
-          <div className="stat-num">2</div>
-          <div className="stat-label">بايثون وC++</div>
+          <div className="stat-num">5</div>
+          <div className="stat-label">Python · C++ · C · Java · JS</div>
         </div>
       </section>
 
