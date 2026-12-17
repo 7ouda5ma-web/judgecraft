@@ -143,10 +143,14 @@ function seedIfEmpty(db: Database.Database) {
     tests: { input: string; expected: string }[];
   }
 
+  // The hand-written set wins any slug collision: it is the only one with hidden tests.
+  const handwrittenSlugs = new Set(PROBLEMS.map((p) => p.slug));
+
   const seedAll = db.transaction(() => {
     // 1. The migrated bank: the platform's own content, imported as data.
     let position = 0;
     for (const legacy of legacyBank as LegacyProblem[]) {
+      if (handwrittenSlugs.has(legacy.slug)) continue;
       const info = insertProblem.run({
         slug: legacy.slug,
         title_ar: legacy.titleAr,
