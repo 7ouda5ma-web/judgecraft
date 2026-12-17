@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { translateUiText } from "@/lib/ui-en";
 
 const FLAG = "jc_lang";
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "CODE", "PRE", "TEXTAREA", "INPUT", "SELECT", "OPTION", "SVG", "PATH", "KBD", "SAMP"]);
@@ -89,9 +90,17 @@ export default function LanguageToggle() {
       if (keys.length === 0) return;
 
       const translated = new Map<string, string>();
+      // The interface is never machine translated: the hand-written dictionary
+      // answers for labels, and only long prose is sent to a provider.
+      const keysToAsk: string[] = [];
+      for (const key of keys) {
+        const written = translateUiText(key);
+        if (written) translated.set(key, written);
+        else if (key.length > 80) keysToAsk.push(key);
+      }
       const chunkSize = 24;
       const chunks: string[][] = [];
-      for (let i = 0; i < keys.length; i += chunkSize) chunks.push(keys.slice(i, i + chunkSize));
+      for (let i = 0; i < keysToAsk.length; i += chunkSize) chunks.push(keysToAsk.slice(i, i + chunkSize));
       const responses = await Promise.all(
         chunks.map(async (chunk) => {
           const response = await fetch("/api/translate/batch", {
@@ -149,9 +158,16 @@ export default function LanguageToggle() {
     attrs.current = [];
   }, []);
 
+  const setDirection = (english: boolean) => {
+    const html = document.documentElement;
+    html.lang = english ? "en" : "ar";
+    html.dir = english ? "ltr" : "rtl";
+  };
+
   const toggle = useCallback(() => {
     if (on) {
       restore();
+      setDirection(false);
       setOn(false);
       try {
         window.localStorage.setItem(FLAG, "ar");
@@ -161,6 +177,7 @@ export default function LanguageToggle() {
       return;
     }
     setOn(true);
+    setDirection(true);
     try {
       window.localStorage.setItem(FLAG, "en");
     } catch {
@@ -178,6 +195,7 @@ export default function LanguageToggle() {
     }
     if (!wanted) return;
     setOn(true);
+    setDirection(true);
     const timer = window.setTimeout(() => void translatePage(), 250);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
