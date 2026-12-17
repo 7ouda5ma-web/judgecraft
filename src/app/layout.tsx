@@ -5,6 +5,7 @@ import HeaderMenu from "@/components/HeaderMenu";
 import JsonLd from "@/components/JsonLd";
 import AssistantDock from "@/components/AssistantDock";
 import "./globals.css";
+import Greeting from "@/components/Greeting";
 import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
@@ -121,6 +122,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="ar" dir="rtl" data-theme={tokens.mode} style={{ ...themeStyle(settings), colorScheme: tokens.mode }}>
       <body>
+        <Greeting name={user?.display_name || undefined} />
         <JsonLd
           data={{
             "@context": "https://schema.org",

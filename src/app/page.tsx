@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } from "@/lib/db";
 import { HeroLaptop, SocratesBust } from "@/components/HeroArt";
-import Greeting from "@/components/Greeting";
 import { currentUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -89,7 +88,6 @@ export default async function HomePage() {
         <span className="glyph glyph-6">{"// graph"}</span>
 
         <div className="poster-inner">
-          <Greeting name={user?.display_name || undefined} />
           <span className="poster-word">JudgeCraft</span>
           <div className="poster-tag">
             <span>منصة تدريب سقراط الذكي للبرمجة التنافسية</span>
