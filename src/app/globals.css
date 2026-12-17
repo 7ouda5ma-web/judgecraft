@@ -1004,3 +1004,47 @@ a:hover { opacity: 0.92; }
   background: #ff9b9b;
   margin-inline-start: 2px;
 }
+
+/* ---------- code editor with colouring, no dependency ---------- */
+.code-editor {
+  position: relative;
+  border-radius: 14px;
+  background: rgb(var(--primary-rgb) / 0.55);
+  border: 1px solid rgb(var(--line-rgb) / 0.14);
+  overflow: hidden;
+}
+.code-editor-mirror,
+.code-editor-input {
+  margin: 0;
+  padding: 14px 16px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  letter-spacing: 0;
+  tab-size: 4;
+  white-space: pre;
+  overflow: auto;
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+.code-editor-mirror {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  color: rgb(var(--text-rgb));
+}
+.code-editor-input {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  resize: vertical;
+  color: transparent;
+  caret-color: rgb(var(--accent-soft-rgb));
+  -webkit-text-fill-color: transparent;
+}
+.code-editor-input::selection { background: rgb(var(--accent-rgb) / 0.28); }
+.code-editor .tok-com { color: #7f8ea3; font-style: italic; }
+.code-editor .tok-str { color: #b7e08a; }
+.code-editor .tok-num { color: #e5b46a; }
+.code-editor .tok-kw { color: #7cc4ff; font-weight: 700; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CodeEditor from "@/components/CodeEditor";
 
 const STARTERS: Record<string, string> = {
   python: 'n = int(input())\nprint("المجموع:", sum(int(x) for x in input().split()))\n',
@@ -79,16 +80,7 @@ export default function PlaygroundEditor() {
           <span className="chip tiny">حد ٢ ثانية · ٢٥٦ ميجا</span>
         </div>
 
-        <textarea
-          className="input mono"
-          dir="ltr"
-          spellCheck={false}
-          value={code}
-          onChange={(event) => setCode(event.target.value)}
-          rows={14}
-          aria-label="الكود"
-          style={{ fontFamily: '"JetBrains Mono", monospace', fontSize: 13, lineHeight: 1.6, resize: "vertical" }}
-        />
+        <CodeEditor value={code} onChange={setCode} language={language} rows={14} ariaLabel="الكود" />
 
         <label className="stack small" style={{ gap: 4 }}>
           الإدخال (stdin)
