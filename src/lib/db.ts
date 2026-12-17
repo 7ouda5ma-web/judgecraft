@@ -143,6 +143,40 @@ CREATE TABLE IF NOT EXISTS quiz_questions (
   explanation TEXT NOT NULL DEFAULT ''
 );
 CREATE INDEX IF NOT EXISTS idx_quiz_questions_quiz ON quiz_questions(quiz_id, idx);
+CREATE TABLE IF NOT EXISTS contests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  title_ar TEXT NOT NULL,
+  description_ar TEXT NOT NULL DEFAULT '',
+  starts_at INTEGER NOT NULL,
+  ends_at INTEGER NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS contest_problems (
+  contest_id INTEGER NOT NULL REFERENCES contests(id) ON DELETE CASCADE,
+  problem_slug TEXT NOT NULL,
+  position INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (contest_id, problem_slug)
+);
+CREATE TABLE IF NOT EXISTS ratings (
+  guest_id TEXT PRIMARY KEY,
+  rating INTEGER NOT NULL DEFAULT 1200,
+  peak INTEGER NOT NULL DEFAULT 1200,
+  solved INTEGER NOT NULL DEFAULT 0,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS rating_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  guest_id TEXT NOT NULL,
+  rating INTEGER NOT NULL,
+  delta INTEGER NOT NULL,
+  problem_slug TEXT NOT NULL DEFAULT '',
+  verdict TEXT NOT NULL DEFAULT '',
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_rating_history_guest ON rating_history(guest_id, id);
+CREATE INDEX IF NOT EXISTS idx_ratings_rating ON ratings(rating DESC, solved DESC);
 CREATE TABLE IF NOT EXISTS meta (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -728,6 +762,209 @@ export function weaknessByTopic(guestId: string): WeaknessTopic[] {
       return entry;
     })
     .sort((a, b) => b.failures - a.failures || b.lastAt - a.lastAt);
+}
+
+/* ------------------------------ ratings ------------------------------ */
+
+const RATING_START = 1200;
+const RATING_FLOOR = 900;
+const RATING_GAIN: Record<string, number> = { easy: 8, medium: 14, hard: 22 };
+
+export interface RatingChange {
+  rating: number;
+  delta: number;
+  peak: number;
+  solved: number;
+}
+
+/**
+ * Moves a visitor's rating on a judged submission. A first accepted solve of a
+ * problem earns its full weight by difficulty, a repeat solve earns one point,
+ * and a rejected attempt costs a small amount so the number still reflects work
+ * that is not landing. Nothing here can move a rating below the floor.
+ */
+export function applyRating(input: {
+  guestId: string;
+  submissionId: string;
+  problemId: number;
+  slug: string;
+  verdict: string;
+  difficulty: string;
+}): RatingChange {
+  const db = getDb();
+  const row = db.prepare("SELECT rating, peak, solved, attempts FROM ratings WHERE guest_id = ?").get(input.guestId) as
+    | { rating: number; peak: number; solved: number; attempts: number }
+    | undefined;
+  const current = row?.rating ?? RATING_START;
+  const peak = row?.peak ?? RATING_START;
+  const solvedBefore = row?.solved ?? 0;
+  const attemptsBefore = row?.attempts ?? 0;
+
+  let delta: number;
+  let solved = solvedBefore;
+  if (input.verdict === "AC") {
+    const previous = db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM submissions
+         WHERE guest_id = ? AND problem_id = ? AND verdict = 'AC' AND id != ?`,
+      )
+      .get(input.guestId, input.problemId, input.submissionId) as { n: number };
+    delta = previous.n > 0 ? 1 : (RATING_GAIN[input.difficulty] ?? 10);
+    if (previous.n === 0) solved += 1;
+  } else {
+    delta = -3;
+  }
+
+  const next = Math.max(RATING_FLOOR, current + delta);
+  const effective = next - current;
+  const nextPeak = Math.max(peak, next);
+  const now = Math.floor(Date.now() / 1000);
+
+  db.prepare(
+    `INSERT INTO ratings (guest_id, rating, peak, solved, attempts, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(guest_id) DO UPDATE SET rating = excluded.rating, peak = excluded.peak,
+       solved = excluded.solved, attempts = excluded.attempts, updated_at = excluded.updated_at`,
+  ).run(input.guestId, next, nextPeak, solved, attemptsBefore + 1, now);
+  db.prepare(
+    `INSERT INTO rating_history (guest_id, rating, delta, problem_slug, verdict, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+  ).run(input.guestId, next, effective, input.slug, input.verdict, now);
+
+  return { rating: next, delta: effective, peak: nextPeak, solved };
+}
+
+export interface RatingRow {
+  guest_id: string;
+  rating: number;
+  peak: number;
+  solved: number;
+  attempts: number;
+  updated_at: number;
+}
+
+export function topRatings(limit = 25): RatingRow[] {
+  return getDb()
+    .prepare(
+      `SELECT guest_id, rating, peak, solved, attempts, updated_at FROM ratings
+       ORDER BY rating DESC, solved DESC, updated_at ASC LIMIT ?`,
+    )
+    .all(limit) as RatingRow[];
+}
+
+export function ratingFor(guestId: string): RatingRow | null {
+  if (!guestId) return null;
+  const row = getDb()
+    .prepare("SELECT guest_id, rating, peak, solved, attempts, updated_at FROM ratings WHERE guest_id = ?")
+    .get(guestId) as RatingRow | undefined;
+  return row ?? null;
+}
+
+/* ------------------------------ contests ------------------------------ */
+
+export interface ContestRow {
+  id: number;
+  slug: string;
+  title_ar: string;
+  description_ar: string;
+  starts_at: number;
+  ends_at: number;
+  problem_count: number;
+}
+
+export type ContestState = "upcoming" | "running" | "ended";
+
+export function contestState(contest: { starts_at: number; ends_at: number }): ContestState {
+  const now = Math.floor(Date.now() / 1000);
+  if (now < contest.starts_at) return "upcoming";
+  if (now > contest.ends_at) return "ended";
+  return "running";
+}
+
+export function listContests(): ContestRow[] {
+  return getDb()
+    .prepare(
+      `SELECT c.*, (SELECT COUNT(*) FROM contest_problems cp WHERE cp.contest_id = c.id) AS problem_count
+       FROM contests c ORDER BY c.starts_at DESC`,
+    )
+    .all() as ContestRow[];
+}
+
+export function getContest(slug: string): ContestRow | null {
+  const row = getDb()
+    .prepare(
+      `SELECT c.*, (SELECT COUNT(*) FROM contest_problems cp WHERE cp.contest_id = c.id) AS problem_count
+       FROM contests c WHERE c.slug = ?`,
+    )
+    .get(slug) as ContestRow | undefined;
+  return row ?? null;
+}
+
+export function contestProblems(contestId: number): { slug: string; title_ar: string; difficulty: string }[] {
+  return getDb()
+    .prepare(
+      `SELECT p.slug, p.title_ar, p.difficulty
+       FROM contest_problems cp JOIN problems p ON p.slug = cp.problem_slug
+       WHERE cp.contest_id = ? ORDER BY cp.position ASC, p.slug ASC`,
+    )
+    .all(contestId) as { slug: string; title_ar: string; difficulty: string }[];
+}
+
+export interface StandingRow {
+  guest_id: string;
+  solved: number;
+  penalty: number;
+  lastAcceptedAt: number;
+}
+
+/**
+ * ICPC standings: solved problems first, then the lowest penalty. A solve costs
+ * the minutes from the start to its first accepted submission, plus twenty
+ * minutes for each rejected attempt on that problem before it was solved.
+ */
+export function contestStandings(contest: ContestRow): StandingRow[] {
+  const rows = getDb()
+    .prepare(
+      `SELECT s.guest_id, s.verdict, s.created_at, s.problem_id
+       FROM submissions s
+       WHERE s.finished_at IS NOT NULL AND s.created_at >= ? AND s.created_at <= ?
+         AND s.problem_id IN (SELECT p.id FROM problems p JOIN contest_problems cp ON cp.problem_slug = p.slug
+                              WHERE cp.contest_id = ?)
+       ORDER BY s.created_at ASC`,
+    )
+    .all(contest.starts_at * 1000, contest.ends_at * 1000, contest.id) as {
+    guest_id: string;
+    verdict: string;
+    created_at: number;
+    problem_id: number;
+  }[];
+
+  const byGuest = new Map<string, { solved: Set<number>; penalty: number; wrong: Map<number, number>; last: number }>();
+  for (const row of rows) {
+    let entry = byGuest.get(row.guest_id);
+    if (!entry) {
+      entry = { solved: new Set<number>(), penalty: 0, wrong: new Map<number, number>(), last: 0 };
+      byGuest.set(row.guest_id, entry);
+    }
+    if (entry.solved.has(row.problem_id)) continue;
+    if (row.verdict === "AC") {
+      entry.solved.add(row.problem_id);
+      const minutes = Math.max(0, Math.round((row.created_at - contest.starts_at * 1000) / 60_000));
+      entry.penalty += minutes + 20 * (entry.wrong.get(row.problem_id) ?? 0);
+      entry.last = row.created_at;
+    } else {
+      entry.wrong.set(row.problem_id, (entry.wrong.get(row.problem_id) ?? 0) + 1);
+    }
+  }
+
+  return [...byGuest.entries()]
+    .map(([guest_id, entry]) => ({
+      guest_id,
+      solved: entry.solved.size,
+      penalty: entry.penalty,
+      lastAcceptedAt: entry.last,
+    }))
+    .filter((row) => row.solved > 0)
+    .sort((a, b) => b.solved - a.solved || a.penalty - b.penalty || a.lastAcceptedAt - b.lastAcceptedAt);
 }
 
 export function curriculumStats() {

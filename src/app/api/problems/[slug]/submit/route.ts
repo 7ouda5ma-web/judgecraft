@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
-import { getDb, getProblem, getTests } from "@/lib/db";
+import { applyRating, getDb, getProblem, getTests } from "@/lib/db";
 import { judgeSubmission, releaseSlot, tryAcquireSlot, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -85,7 +85,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
         Date.now(),
       );
 
-    return NextResponse.json({ id: submissionId, ...result }, { headers });
+    const rating = applyRating({
+      guestId,
+      submissionId,
+      problemId: problem.id,
+      slug: problem.slug,
+      verdict: result.verdict,
+      difficulty: problem.difficulty,
+    });
+
+    return NextResponse.json({ id: submissionId, ...result, rating }, { headers });
   } catch {
     return fail(500, "حدث خطأ داخلي في المصحّح. أعد المحاولة.");
   } finally {

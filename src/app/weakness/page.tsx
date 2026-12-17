@@ -21,9 +21,10 @@ const VERDICT_LABEL: Record<string, string> = {
   OLE: "مخرج أكبر من المسموح",
 };
 
-function when(seconds: number): string {
-  if (!seconds) return "";
-  const diff = Math.max(0, Math.floor(Date.now() / 1000) - seconds);
+/** Submission timestamps are stored in milliseconds. */
+function when(milliseconds: number): string {
+  if (!milliseconds) return "";
+  const diff = Math.max(0, Math.floor((Date.now() - milliseconds) / 1000));
   if (diff < 60) return "الآن";
   if (diff < 3600) return `قبل ${Math.floor(diff / 60)} دقيقة`;
   if (diff < 86400) return `قبل ${Math.floor(diff / 3600)} ساعة`;

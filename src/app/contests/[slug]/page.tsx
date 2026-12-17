@@ -1,0 +1,119 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { contestProblems, contestStandings, contestState, getContest } from "@/lib/db";
+
+export const dynamic = "force-dynamic";
+
+interface PageProps {
+  params: Promise<{ slug: string }>;
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const contest = getContest(slug);
+  if (!contest) return { title: "مسابقة غير موجودة" };
+  return {
+    title: contest.title_ar,
+    description: contest.description_ar || `${contest.title_ar} — مسابقة على JudgeCraft.`,
+    alternates: { canonical: `/contests/${contest.slug}` },
+  };
+}
+
+const STATE_LABEL: Record<string, string> = {
+  running: "جارية الآن",
+  upcoming: "قادمة",
+  ended: "منتهية",
+};
+
+function formatDate(seconds: number): string {
+  return new Date(seconds * 1000).toLocaleString("ar-EG", {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "Africa/Cairo",
+  });
+}
+
+export default async function ContestPage({ params }: PageProps) {
+  const { slug } = await params;
+  const contest = getContest(slug);
+  if (!contest) notFound();
+  const state = contestState(contest);
+  const problems = contestProblems(contest.id);
+  const standings = contestStandings(contest);
+
+  return (
+    <div className="stack" style={{ gap: 18 }}>
+      <nav className="row small muted" aria-label="مسار التنقل">
+        <Link href="/contests">المسابقات</Link>
+        <span>/</span>
+        <span className="gold">{contest.title_ar}</span>
+      </nav>
+
+      <div className="section-head">
+        <h1 className="h2" style={{ margin: 0 }}>
+          {contest.title_ar}
+        </h1>
+        <span className={`chip tiny${state === "running" ? " chip-gold" : ""}`}>{STATE_LABEL[state]}</span>
+      </div>
+      {contest.description_ar ? <p className="small muted" style={{ margin: 0 }}>{contest.description_ar}</p> : null}
+      <p className="tiny muted mono" style={{ margin: 0 }}>
+        من {formatDate(contest.starts_at)} إلى {formatDate(contest.ends_at)}
+      </p>
+
+      <section className="card stack" style={{ gap: 8 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          المسائل
+        </h2>
+        {problems.length === 0 ? (
+          <p className="small muted" style={{ margin: 0 }}>
+            المسائل هتظهر هنا أول ما تتضاف للمسابقة.
+          </p>
+        ) : (
+          <div className="stack" style={{ gap: 6 }}>
+            {problems.map((problem, index) => (
+              <div key={problem.slug} className="row" style={{ gap: 10 }}>
+                <span className="problem-num">{String.fromCharCode(65 + index)}</span>
+                <Link href={`/problems/${problem.slug}`}>{problem.title_ar}</Link>
+                <span className="spacer" />
+                <span className="chip tiny">{problem.difficulty}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="card stack" style={{ gap: 8 }}>
+        <div className="row">
+          <h2 className="h3" style={{ margin: 0 }}>
+            الترتيب
+          </h2>
+          <span className="spacer" />
+          <span className="chip tiny">{standings.length} متدرب</span>
+        </div>
+        {standings.length === 0 ? (
+          <p className="small muted" style={{ margin: 0 }}>
+            لسه محدش حل مسألة في وقت المسابقة. أول حل مقبول بيظهر هنا على طول.
+          </p>
+        ) : (
+          <div className="problem-table">
+            <div className="problem-row" style={{ fontSize: 12, color: "rgb(var(--muted-rgb))" }}>
+              <span className="problem-num">#</span>
+              <div>المتدرب</div>
+              <span>حل</span>
+              <span>جزاء</span>
+            </div>
+            {standings.map((row, index) => (
+              <div key={row.guest_id} className="problem-row">
+                <span className="problem-num">{index + 1}</span>
+                <div className="mono small">متدرب {row.guest_id.slice(-4)}</div>
+                <span>{row.solved}</span>
+                <span>{row.penalty}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
