@@ -8,6 +8,7 @@ const TABS = [
   { href: "/ops-7f21c9/users", label: "المستخدمون" },
   { href: "/ops-7f21c9/admins", label: "الأدمن" },
   { href: "/ops-7f21c9/uploads", label: "الملفات" },
+  { href: "/ops-7f21c9/releases", label: "الجديد في المنصة" },
   { href: "/ops-7f21c9/settings", label: "الإعدادات" },
 ];
 

@@ -4,11 +4,13 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { listNotifications, markAllRead, unreadCount } from "@/lib/notifications";
 import PushSetup from "@/components/PushSetup";
+import { listReleases } from "@/lib/releases";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الإشعارات", alternates: { canonical: "/notifications" } };
 
 const KIND_LABEL: Record<string, string> = {
+  release: "الجديد في المنصة",
   signup: "حساب جديد",
   login: "دخول",
   submit: "تسليم",
@@ -30,7 +32,8 @@ export default async function NotificationsPage() {
   const user = await currentUser();
   if (!user) redirect("/ops-7f21c9/signin");
 
-  const rows = listNotifications(user);
+  const releases = listReleases(8);
+  const rows = listNotifications(user).filter((row) => row.kind !== "release");
   const unread = unreadCount(user);
 
   async function markRead() {
@@ -60,6 +63,38 @@ export default async function NotificationsPage() {
           ) : null}
         </div>
       </div>
+
+      {releases.length > 0 ? (
+        <section className="card card-gold stack" style={{ gap: 10 }}>
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <strong className="gold">الجديد في المنصة</strong>
+            <span className="spacer" />
+            <span className="chip tiny">{releases.length} تحديث</span>
+          </div>
+          <div className="stack" style={{ gap: 8 }}>
+            {releases.map((release) => (
+              <div key={release.id} className="notif-row">
+                <div className="row" style={{ justifyContent: "space-between", gap: 10 }}>
+                  <span className="notif-title">{release.title_ar}</span>
+                  <span className="tiny muted">
+                    {new Date(release.created_at * 1000).toLocaleDateString("ar-EG", { day: "numeric", month: "long" })}
+                  </span>
+                </div>
+                {release.body_ar ? (
+                  <p className="small muted" style={{ margin: "4px 0 0" }}>
+                    {release.body_ar}
+                  </p>
+                ) : null}
+                {release.href ? (
+                  <Link href={release.href} className="tiny gold" style={{ display: "inline-block", marginTop: 4 }}>
+                    شوف التحديث
+                  </Link>
+                ) : null}
+              </div>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <div className="card stack" style={{ gap: 8 }}>
         <strong className="small">إشعارات النظام على الجهاز</strong>

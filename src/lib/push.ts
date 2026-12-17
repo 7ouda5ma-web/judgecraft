@@ -111,6 +111,19 @@ async function sendTo(userIds: number[], payload: Payload): Promise<void> {
   );
 }
 
+/** Sends to every phone that allowed notifications, for a platform-wide release note. */
+export function pushToAll(payload: Payload): void {
+  try {
+    ensure();
+    if (!configured) return;
+    const ids = (getDb().prepare("SELECT DISTINCT user_id AS id FROM push_subscriptions").all() as { id: number }[]).map((row) => row.id);
+    if (ids.length === 0) return;
+    void sendTo(ids, { title: payload.title, body: payload.body ?? "", url: payload.url ?? "/notifications" });
+  } catch {
+    /* a push must never break the action it describes */
+  }
+}
+
 /** Sends to one member, and to every admin account that asked for alerts. */
 export function pushNotification(input: { audience: "owner" | "user"; userId?: number | null; title: string; body?: string; url?: string }): void {
   try {

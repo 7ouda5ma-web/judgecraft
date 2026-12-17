@@ -9,6 +9,7 @@ import { hashPassword } from "@/lib/auth";
 import { revealPassword, setStatus } from "@/lib/credentials";
 import { notifyOwner, notifyUser } from "@/lib/notifications";
 import { pushReady } from "@/lib/push";
+import { publishRelease } from "@/lib/releases";
 
 /** Only the configured primary owner may act on other owner accounts. */
 async function requirePrimaryOwner() {
@@ -27,6 +28,20 @@ async function requireOwner() {
 /** Records who changed what. Every mutation below calls this before it returns. */
 function log(actor: string, action: string, target: string, detail = "") {
   audit(actor, action, target, detail);
+}
+
+/** Publishes a release note to every account and pushes it to their phones. */
+export async function publishReleaseNote(form: FormData) {
+  const user = await requireOwner();
+  const title = text(form, "title");
+  const body = text(form, "body");
+  const titleEn = text(form, "title_en");
+  const href = text(form, "href") || "/notifications";
+  if (!title) return;
+  publishRelease({ title, titleEn, body, href });
+  log(user.email, "release_publish", title);
+  revalidatePath("/notifications");
+  revalidatePath("/ops-7f21c9/releases");
 }
 
 function text(form: FormData, key: string): string {
