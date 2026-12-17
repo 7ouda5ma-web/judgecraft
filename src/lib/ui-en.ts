@@ -167,7 +167,8 @@ function latinDigits(text: string): string {
 
 /** Exact label, or a counter like "٥ اختبار" → "5 tests" and "٢٥٦ ميجابايت" → "256 MB". */
 export function translateUiText(raw: string): string | null {
-  const text = raw.trim();
+  // Invisible joiners and non-breaking spaces must not defeat a label match.
+  const text = raw.replace(/[\u200c-\u200f\u00a0]/g, " ").replace(/\s+/g, " ").trim();
   if (!text) return null;
   const exact = UI_EN[text];
   if (exact) return exact;
