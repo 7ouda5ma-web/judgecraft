@@ -65,6 +65,9 @@ export const metadata: Metadata = {
     images: ["/og-v2.png"],
   },
   robots: { index: true, follow: true },
+  // Mahmoud's own Google Search Console URL-prefix verification. It stays in
+  // the markup permanently, including after Google finishes verifying.
+  verification: { google: "v8uVQCaKqXchgxwIuBmAtjQ27G6xlIWnZD8BUzgK06A" },
 };
 
 export const viewport: Viewport = {
