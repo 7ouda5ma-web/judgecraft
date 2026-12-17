@@ -43,6 +43,20 @@ export function providerChain(): Provider[] {
 }
 
 async function callProvider(provider: Provider, messages: ChatTurn[], maxTokens: number): Promise<string | null> {
+  // A reasoning model spends the token budget on its own thinking first, so a
+  // short budget comes back with empty content and the caller sees no answer at
+  // all. Those models get a low effort setting and a budget big enough to leave
+  // room for the reply itself.
+  const reasoning = /gpt-oss|^o[0-9]|deepseek-r1|reasoning/i.test(provider.model);
+  const budget = reasoning ? Math.max(maxTokens, 700) : maxTokens;
+  const payload: Record<string, unknown> = {
+    model: provider.model,
+    messages,
+    temperature: 0.35,
+    max_tokens: budget,
+    stream: false,
+  };
+  if (reasoning) payload.reasoning_effort = "low";
   try {
     const response = await fetch(`${provider.baseUrl}/chat/completions`, {
       method: "POST",
@@ -50,13 +64,7 @@ async function callProvider(provider: Provider, messages: ChatTurn[], maxTokens:
         "content-type": "application/json",
         authorization: `Bearer ${provider.key}`,
       },
-      body: JSON.stringify({
-        model: provider.model,
-        messages,
-        temperature: 0.35,
-        max_tokens: maxTokens,
-        stream: false,
-      }),
+      body: JSON.stringify(payload),
       signal: AbortSignal.timeout(provider.timeoutMs),
     });
     if (!response.ok) return null;
