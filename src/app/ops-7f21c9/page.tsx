@@ -41,7 +41,7 @@ const ENTRIES = [
     desc: "دروس، مسائل، صفحات نصية، وملفات جوّه كل صندوق.",
   },
   {
-    href: "/ops-7f21c9/materials",
+    href: "/ops-7f21c9/pages/new",
     title: "صفحة جديدة",
     desc: "اكتب نص وأرفق ملفات (PDF مثلًا) في دقيقة.",
   },

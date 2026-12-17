@@ -376,7 +376,17 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
 .nav svg { opacity: 0.85; }
 .nav-mobile { display: flex; gap: 4px; flex-wrap: wrap; padding: 8px 0 0; }
 @media (min-width: 880px) { .nav-mobile { display: none; } }
-@media (max-width: 879px) { .nav-mobile { display: flex; } .header-inner { height: auto; padding-block: 10px; flex-wrap: wrap; } }
+@media (max-width: 879px) {
+  .nav-mobile { display: flex; }
+  /* One row: the three icons and the call to action on the left, the brand on the right. */
+  .header-inner { height: 58px; padding-block: 0; flex-wrap: nowrap; gap: 8px; }
+  .brand-name { font-size: 15px; }
+  .brand-sub { display: none; }
+  .brand-mark { width: 28px; height: 28px; }
+  .header-cta { font-size: 11px; padding: 7px 10px; white-space: nowrap; }
+  .header-icons { gap: 4px; }
+  .icon-btn { width: 30px; height: 30px; }
+}
 
 /* ---------- empty state ---------- */
 .empty-card { text-align: center; padding: 44px 18px; border-radius: 18px; border: 1px dashed rgb(var(--accent-rgb) / 0.25);

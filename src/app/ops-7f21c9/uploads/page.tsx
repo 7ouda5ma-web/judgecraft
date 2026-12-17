@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { listUploads } from "@/lib/db";
 import AdminNav from "../AdminNav";
-import { deleteUpload } from "../actions";
+import { deleteUpload, uploadFile } from "../actions";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الملفات المرفوعة", robots: { index: false, follow: false } };
@@ -25,9 +25,11 @@ export default async function AdminUploads() {
     <div className="stack" style={{ gap: 16 }}>
       <h1 className="h2" style={{ margin: 0 }}>الملفات المرفوعة</h1>
       <AdminNav active="/ops-7f21c9/uploads" />
-      <p className="tiny muted" style={{ margin: 0 }}>
-        الملفات بتترفع من محرر المادة (PDF أو صور)، وكل ملف هنا متاح للربط بأي مادة.
-      </p>
+      <form action={uploadFile} className="card row" style={{ gap: 10, flexWrap: "wrap" }}>
+        <input className="input" type="file" name="file" required />
+        <button type="submit" className="btn btn-gold btn-sm">ارفع الملف</button>
+        <span className="tiny muted">حتى ٢٠ م.ب لكل ملف، وكل ملف مرفوع هنا متاح للربط بأي مادة.</span>
+      </form>
 
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
         <div className="admin-list-head">الملفات ({uploads.length})</div>

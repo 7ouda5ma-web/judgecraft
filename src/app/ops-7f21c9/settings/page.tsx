@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { contestProblems, getSettings, listContests } from "@/lib/db";
 import ContestProblemEditor from "@/components/ContestProblemEditor";
+import ThemeEditor from "@/components/ThemeEditor";
 import AdminNav from "../AdminNav";
 import { createContest, saveContestProblems, saveSettings } from "../actions";
 
@@ -24,6 +25,8 @@ export default async function AdminSettings() {
       </div>
       <AdminNav active="/ops-7f21c9/settings" />
 
+      <ThemeEditor stored={settings.accent || "#d9b45a"} />
+
       <form action={saveSettings} className="card stack" style={{ gap: 10 }}>
         <h2 className="h3" style={{ margin: 0 }}>
           إعدادات الموقع
@@ -32,6 +35,18 @@ export default async function AdminSettings() {
           <label className="stack small" style={{ gap: 4 }}>
             اسم الموقع
             <input className="input" name="site_name" defaultValue={settings.site_name ?? "JudgeCraft"} />
+          </label>
+          <label className="stack small" style={{ gap: 4 }}>
+            حد أسئلة سقراط لكل محاولة
+            <input
+              className="input"
+              name="socrates_limit"
+              type="number"
+              min={1}
+              max={60}
+              defaultValue={settings.socrates_limit ?? "12"}
+              dir="ltr"
+            />
           </label>
           <label className="stack small" style={{ gap: 4 }}>
             السطر التعريفي

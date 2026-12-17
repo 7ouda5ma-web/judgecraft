@@ -218,6 +218,7 @@ export async function saveSettings(form: FormData) {
     ["accent", text(form, "accent")],
     ["announcement", text(form, "announcement")],
     ["registration_open", form.get("registration_open") ? "1" : "0"],
+    ["socrates_limit", String(Math.min(60, Math.max(1, Number(text(form, "socrates_limit")) || 12)))],
   ];
   const statement = db.prepare(
     "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
@@ -296,5 +297,33 @@ export async function deleteUpload(form: FormData) {
   const id = Number(text(form, "id"));
   log(owner.email, "upload.delete", String(id), "");
   getDb().prepare("DELETE FROM uploads WHERE id = ?").run(id);
+  revalidatePath("/ops-7f21c9/uploads");
+}
+
+/** The theme form saves the accent alone, so a preview can be committed on its own. */
+export async function saveAccent(form: FormData) {
+  const owner = await requireOwner();
+  const accent = text(form, "accent");
+  if (!/^#[0-9a-f]{6}$/i.test(accent)) return;
+  log(owner.email, "settings.accent", accent, "");
+  getDb()
+    .prepare("INSERT INTO settings (key, value) VALUES ('accent', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
+    .run(accent);
+  revalidatePath("/");
+  revalidatePath("/ops-7f21c9/settings");
+}
+
+/** Uploads land on the files tab itself, not only through the material editor. */
+export async function uploadFile(form: FormData) {
+  const owner = await requireOwner();
+  const file = form.get("file");
+  if (!(file instanceof File) || file.size === 0 || file.size > 20 * 1024 * 1024) return;
+  log(owner.email, "upload.create", file.name, String(file.size));
+  saveUpload({
+    filename: file.name || "file",
+    mimeType: file.type || "application/octet-stream",
+    bytes: Buffer.from(await file.arrayBuffer()),
+    uploadedBy: owner.email,
+  });
   revalidatePath("/ops-7f21c9/uploads");
 }

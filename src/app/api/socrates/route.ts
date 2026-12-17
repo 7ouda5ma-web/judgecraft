@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getDb, getProblem, getTests } from "@/lib/db";
+import { getDb, getProblem, getSettings, getTests } from "@/lib/db";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import {
@@ -90,7 +90,8 @@ export async function POST(request: Request) {
           .get(submission.id) as { n: number }
       ).n
     : 0;
-  if (turnCount >= MAX_TURNS) {
+  const limit = Number(getSettings().socrates_limit) || MAX_TURNS;
+  if (turnCount >= limit) {
     return NextResponse.json(
       {
         reply: "انتهت جلسة سقراط لهذا الإرسال. راجع خطواتك، أو أرسل حلًا جديدًا لتبدأ من جديد.",
