@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-export type Language = "python" | "cpp";
+export type Language = "python" | "cpp" | "c" | "java";
 
 export interface SampleTest {
   idx: number;
@@ -38,6 +38,8 @@ interface Props {
   titleAr: string;
   starterPy: string;
   starterCpp: string;
+  starterC: string;
+  starterJava: string;
   samples: SampleTest[];
   timeLimitMs: number;
   memoryLimitMb: number;
@@ -47,7 +49,8 @@ interface Props {
 const STORAGE_PREFIX = "jc_code_";
 
 export default function Workspace(props: Props) {
-  const { slug, titleAr, starterPy, starterCpp, samples, timeLimitMs, memoryLimitMb, testCount } = props;
+  const { slug, titleAr, starterPy, starterCpp, starterC, starterJava, samples, timeLimitMs, memoryLimitMb, testCount } = props;
+  const STARTERS: Record<Language, string> = { python: starterPy, cpp: starterCpp, c: starterC, java: starterJava };
   const [language, setLanguage] = useState<Language>("python");
   const [code, setCode] = useState(starterPy);
   const [result, setResult] = useState<SubmissionResult | null>(null);
@@ -58,8 +61,8 @@ export default function Workspace(props: Props) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem(`${STORAGE_PREFIX}${slug}_${language}`);
-    setCode(saved && saved.trim().length > 0 ? saved : language === "python" ? starterPy : starterCpp);
-  }, [slug, language, starterPy, starterCpp]);
+    setCode(saved && saved.trim().length > 0 ? saved : STARTERS[language]);
+  }, [slug, language, starterPy, starterCpp, starterC, starterJava]);
 
   const updateCode = useCallback(
     (value: string) => {
@@ -155,6 +158,12 @@ export default function Workspace(props: Props) {
             <button type="button" data-on={language === "cpp"} onClick={() => setLanguage("cpp")}>
               C++ 17
             </button>
+            <button type="button" data-on={language === "c"} onClick={() => setLanguage("c")}>
+              C 17
+            </button>
+            <button type="button" data-on={language === "java"} onClick={() => setLanguage("java")}>
+              Java
+            </button>
           </div>
           <span className="spacer" />
           <span className="chip tiny">حد {timeLimitMs} م.ث</span>
@@ -184,7 +193,7 @@ export default function Workspace(props: Props) {
           <button
             className="btn btn-ghost btn-sm"
             type="button"
-            onClick={() => updateCode(language === "python" ? starterPy : starterCpp)}
+            onClick={() => updateCode(STARTERS[language])}
           >
             إعادة الكود الأصلي
           </button>

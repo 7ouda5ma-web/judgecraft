@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 export type Verdict = "AC" | "WA" | "TLE" | "RTE" | "CE" | "OLE";
-export type Language = "python" | "cpp";
+export type Language = "python" | "cpp" | "c" | "java";
 
 export interface TestCase {
   idx: number;
@@ -128,14 +128,70 @@ async function hasHardenedRunner(): Promise<boolean> {
   return hardenedCache;
 }
 
+/**
+ * How each language's program is started inside the sandbox. Java gets a heap
+ * capped at the problem's memory limit plus fixed metaspace and code-cache
+ * sizes, so the JVM starts inside the address-space rlimit instead of reserving
+ * gigabytes it never touches.
+ */
+function invocationTarget(language: Language, execPath: string): string[] {
+  if (language === "cpp" || language === "c") return [execPath];
+  if (language === "java") {
+    const heap = Math.max(64, Number(process.env.JUDGE_JAVA_HEAP_MB || 256));
+    return [
+      "java",
+      `-Xmx${heap}m`,
+      "-Xss512k",
+      "-XX:MaxMetaspaceSize=96m",
+      "-XX:ReservedCodeCacheSize=48m",
+      "-XX:CompressedClassSpaceSize=32m",
+      "-XX:+UseSerialGC",
+      "-XX:-UsePerfData",
+      "-Djava.security.egd=file:/dev/urandom",
+      "-cp",
+      path.dirname(execPath),
+      "Main",
+    ];
+  }
+  return ["python3", execPath];
+}
+
+/** Compiles the source for a language that needs it; returns the run target. */
+async function compileSource(
+  language: Language,
+  code: string,
+  dir: string,
+): Promise<{ execPath?: string; error?: { output: string } }> {
+  if (language === "python") {
+    await writeFile(path.join(dir, "main.py"), code);
+    return { execPath: path.join(dir, "main.py") };
+  }
+  const run = async (cmd: string, args: string[]) => {
+    const compile = await spawnCollect(cmd, args, { cwd: dir, input: "", timeoutMs: COMPILE_TIMEOUT_MS, maxBytes: 65_536 });
+    return compile.code === 0 ? null : (compile.stderr || compile.stdout).slice(0, 4000);
+  };
+  if (language === "c") {
+    await writeFile(path.join(dir, "main.c"), code);
+    const err = await run("gcc", ["-O2", "-std=c17", "-pipe", "-o", "main", "main.c"]);
+    return err ? { error: { output: err } } : { execPath: path.join(dir, "main") };
+  }
+  if (language === "java") {
+    await writeFile(path.join(dir, "Main.java"), code);
+    const err = await run("javac", ["-encoding", "UTF-8", "-d", dir, "Main.java"]);
+    return err ? { error: { output: err } } : { execPath: path.join(dir, "Main.class") };
+  }
+  await writeFile(path.join(dir, "main.cpp"), code);
+  const err = await run("g++", ["-O2", "-std=c++17", "-pipe", "-o", "main", "main.cpp"]);
+  return err ? { error: { output: err } } : { execPath: path.join(dir, "main") };
+}
+
 function buildInvocation(language: Language, execPath: string, memoryMb: number, timeoutMs: number, hardened: boolean) {
   const memoryKb = String(Math.max(memoryMb, 64) * 1024);
   const cpuSec = String(Math.max(1, Math.ceil(timeoutMs / 1000) + 1));
   if (hardened) {
-    const target = language === "cpp" ? [execPath] : ["python3", execPath];
-    return { command: RUNNER_BIN, args: [memoryKb, cpuSec, ...target] };
+    return { command: RUNNER_BIN, args: [memoryKb, cpuSec, ...invocationTarget(language, execPath)] };
   }
-  const target = language === "cpp" ? [execPath] : ["python3", execPath];
+  const target = invocationTarget(language, execPath);
   return {
     command: "/bin/bash",
     args: [
@@ -154,6 +210,18 @@ function normalise(text: string): string {
     .map((line) => line.replace(/[ \t]+$/g, ""))
     .join("\n")
     .replace(/\n+$/g, "");
+}
+
+/**
+ * The address-space limit is looser than the problem's memory limit for the two
+ * runtimes that reserve memory they never touch: CPython allocates arenas, and
+ * the JVM maps its own runtime. What a solution may hold is still the problem's
+ * limit, because the Java heap is capped with -Xmx.
+ */
+function effectiveMemoryMb(language: Language, memoryMb: number): number {
+  if (language === "python") return Math.max(memoryMb, 512);
+  if (language === "java") return Math.max(memoryMb, 1024);
+  return memoryMb;
 }
 
 export async function judgeSubmission(params: {
@@ -183,24 +251,11 @@ export async function judgeSubmission(params: {
   const hardened = await hasHardenedRunner();
   const dir = await mkdtemp(path.join(tmpdir(), "jc-run-"));
   try {
-    let execPath: string;
-    if (language === "cpp") {
-      await writeFile(path.join(dir, "main.cpp"), code);
-      const compile = await spawnCollect(
-        "g++",
-        ["-O2", "-std=c++17", "-pipe", "-o", "main", "main.cpp"],
-        { cwd: dir, input: "", timeoutMs: COMPILE_TIMEOUT_MS, maxBytes: 65_536 },
-      );
-      if (compile.code !== 0) {
-        return bail("CE", "لم يُترجم الكود. راجع رسالة المترجم بالأسفل.", {
-          compileOutput: (compile.stderr || compile.stdout).slice(0, 4000),
-        });
-      }
-      execPath = path.join(dir, "main");
-    } else {
-      await writeFile(path.join(dir, "main.py"), code);
-      execPath = path.join(dir, "main.py");
+    const built = await compileSource(language, code, dir);
+    if (built.error) {
+      return bail("CE", "لم يُترجم الكود. راجع رسالة المترجم بالأسفل.", { compileOutput: built.error.output });
     }
+    const execPath = built.execPath as string;
 
     const outcomes: TestOutcome[] = [];
     let passed = 0;
@@ -208,7 +263,7 @@ export async function judgeSubmission(params: {
     let worstRuntime = 0;
 
     for (const test of tests) {
-      const effectiveMemory = language === "python" ? Math.max(memoryMb, 512) : memoryMb;
+      const effectiveMemory = effectiveMemoryMb(language, memoryMb);
       const { command, args } = buildInvocation(language, execPath, effectiveMemory, timeLimitMs, hardened);
       const result = await spawnCollect(command, args, {
         cwd: dir,
@@ -291,8 +346,13 @@ export async function judgeReady(): Promise<boolean> {
     const res = await spawnCollect(cmd, args, { cwd: tmpdir(), input: "", timeoutMs: 5000 });
     return res.code === 0;
   };
-  const [cpp, py] = await Promise.all([probe("g++", ["--version"]), probe("python3", ["--version"])]);
-  readyCache = { at: Date.now(), value: cpp && py };
+  const [cpp, py, cc, java] = await Promise.all([
+    probe("g++", ["--version"]),
+    probe("python3", ["--version"]),
+    probe("gcc", ["--version"]),
+    probe("javac", ["-version"]),
+  ]);
+  readyCache = { at: Date.now(), value: cpp && py && cc && java };
   return readyCache.value;
 }
 
@@ -336,7 +396,7 @@ export async function runCustom(params: {
       await writeFile(path.join(dir, "main.py"), code);
       execPath = path.join(dir, "main.py");
     }
-    const effectiveMemory = language === "python" ? Math.max(memoryMb, 512) : memoryMb;
+    const effectiveMemory = effectiveMemoryMb(language, memoryMb);
     const { command, args } = buildInvocation(language, execPath, effectiveMemory, timeLimitMs, hardened);
     const result = await spawnCollect(command, args, { cwd: dir, input, timeoutMs: timeLimitMs });
     const verdict: Verdict = result.timedOut
@@ -355,4 +415,20 @@ export async function runCustom(params: {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+}
+
+/** The languages this image can actually run, probed fresh. */
+export async function availableLanguages(): Promise<Language[]> {
+  const probe = async (cmd: string, args: string[]) => {
+    const res = await spawnCollect(cmd, args, { cwd: tmpdir(), input: "", timeoutMs: 5000 });
+    return res.code === 0;
+  };
+  const checks = await Promise.all([
+    probe("python3", ["--version"]),
+    probe("g++", ["--version"]),
+    probe("gcc", ["--version"]),
+    probe("javac", ["-version"]),
+  ]);
+  const all: Language[] = ["python", "cpp", "c", "java"];
+  return all.filter((_, index) => checks[index]);
 }

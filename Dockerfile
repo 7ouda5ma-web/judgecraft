@@ -14,7 +14,7 @@ ENV NODE_ENV=production \
     JUDGECRAFT_DATA_DIR=/data \
     JUDGE_RUNNER_BIN=/usr/local/bin/jcrun
 RUN apt-get update \
- && apt-get install -y --no-install-recommends python3 g++ gcc ca-certificates tini gosu \
+ && apt-get install -y --no-install-recommends python3 g++ gcc openjdk-17-jdk-headless ca-certificates tini gosu \
  && rm -rf /var/lib/apt/lists/*
 
 # The launcher that confines student code (rlimits + seccomp, no sockets).

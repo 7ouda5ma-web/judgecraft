@@ -116,6 +116,8 @@ export default async function ProblemPage({ params }: PageProps) {
           titleAr={problem.title_ar}
           starterPy={problem.starter_py}
           starterCpp={problem.starter_cpp}
+          starterC={problem.starter_c ?? ""}
+          starterJava={problem.starter_java ?? ""}
           samples={samples.map((sample) => ({ idx: sample.idx, input: sample.input, expected: sample.expected }))}
           timeLimitMs={problem.time_limit_ms}
           memoryLimitMb={problem.memory_limit_mb}

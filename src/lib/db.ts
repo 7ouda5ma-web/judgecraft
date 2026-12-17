@@ -25,6 +25,8 @@ export interface ProblemRow {
   memory_limit_mb: number;
   starter_py: string;
   starter_cpp: string;
+  starter_c: string;
+  starter_java: string;
   reference_py: string;
   reference_cpp: string;
   position: number;
@@ -48,6 +50,8 @@ CREATE TABLE IF NOT EXISTS problems (
   memory_limit_mb INTEGER NOT NULL DEFAULT 256,
   starter_py TEXT NOT NULL DEFAULT '',
   starter_cpp TEXT NOT NULL DEFAULT '',
+  starter_c TEXT NOT NULL DEFAULT '',
+  starter_java TEXT NOT NULL DEFAULT '',
   reference_py TEXT NOT NULL DEFAULT '',
   reference_cpp TEXT NOT NULL DEFAULT '',
   position INTEGER NOT NULL DEFAULT 0
@@ -264,6 +268,12 @@ function ensureColumns(db: Database.Database) {
   }
   if (!columns("contest_problems").includes("points")) {
     db.exec("ALTER TABLE contest_problems ADD COLUMN points INTEGER NOT NULL DEFAULT 100");
+  }
+  if (!columns("problems").includes("starter_c")) {
+    db.exec("ALTER TABLE problems ADD COLUMN starter_c TEXT NOT NULL DEFAULT ''");
+  }
+  if (!columns("problems").includes("starter_java")) {
+    db.exec("ALTER TABLE problems ADD COLUMN starter_java TEXT NOT NULL DEFAULT ''");
   }
   if (!columns("mistakes").includes("student_note")) {
     db.exec("ALTER TABLE mistakes ADD COLUMN student_note TEXT NOT NULL DEFAULT ''");
