@@ -2,26 +2,36 @@
 
 import { useState } from "react";
 
-/** One way in: an account an admin already created. There is no signup here. */
+type Mode = "login" | "signup";
+
 export default function SignInForm() {
+  const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [issued, setIssued] = useState<{ email: string; password: string } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      const response = await fetch("/api/auth/login", {
+      const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
+      const payload = mode === "login" ? { email, password } : { email };
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(payload),
       });
-      const data = (await response.json()) as { ok?: boolean; error?: string };
+      const data = (await response.json()) as { ok?: boolean; error?: string; password?: string; email?: string };
       if (!response.ok || !data.ok) {
         setError(data.error ?? "تعذّر إكمال الطلب.");
+        return;
+      }
+      if (mode === "signup" && data.password) {
+        setIssued({ email: data.email ?? email, password: data.password });
         return;
       }
       window.location.href = "/ops-7f21c9";
@@ -32,10 +42,60 @@ export default function SignInForm() {
     }
   }
 
+  async function copy() {
+    if (!issued) return;
+    try {
+      await navigator.clipboard.writeText(issued.password);
+      setCopied(true);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  if (issued) {
+    return (
+      <div className="card stack" style={{ gap: 12 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          حسابك جاهز
+        </h2>
+        <p className="small" style={{ margin: 0 }}>
+          الإيميل: <span dir="ltr">{issued.email}</span>
+        </p>
+        <p className="small muted" style={{ margin: 0 }}>
+          دي كلمة السر بتاعتك. هتظهر مرة واحدة بس — انسخها واحفظها في مكان آمن.
+        </p>
+        <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+          <code className="chip" dir="ltr" style={{ fontSize: 15, padding: "8px 12px" }}>
+            {issued.password}
+          </code>
+          <button type="button" className="btn btn-sm" onClick={copy}>
+            {copied ? "اتنسخت ✓" : "نسخ"}
+          </button>
+        </div>
+        <p className="tiny" style={{ margin: 0, color: "#f0c36a" }}>
+          مؤقتًا لحد ما نربط خدمة إيميل: كلمة السر مش هتتبعت على بريدك، ولو ضاعت كلّم مسؤول المنصة يعملك واحدة جديدة.
+        </p>
+        <button type="button" className="btn btn-gold" onClick={() => (window.location.href = "/ops-7f21c9")}>
+          دخول للوحة
+        </button>
+      </div>
+    );
+  }
+
   return (
     <form className="card stack" style={{ gap: 10 }} onSubmit={submit}>
+      <div className="seg" style={{ alignSelf: "center" }}>
+        <button type="button" data-on={mode === "login"} onClick={() => setMode("login")}>
+          دخول
+        </button>
+        <button type="button" data-on={mode === "signup"} onClick={() => setMode("signup")}>
+          إنشاء حساب
+        </button>
+      </div>
       <p className="tiny muted" style={{ margin: 0, textAlign: "center" }}>
-        الحسابات بتتضاف من لوحة التحكم. لو محتاج حساب، كلّم مسؤول المنصة.
+        {mode === "login"
+          ? "ادخل بإيميلك وكلمة السر."
+          : "اكتب إيميلك بس، وإحنا نعمل الحساب ونطلعلك كلمة سر قوية."}
       </p>
       <input
         className="search-input"
@@ -47,23 +107,25 @@ export default function SignInForm() {
         dir="ltr"
         required
       />
-      <input
-        className="search-input"
-        type="password"
-        placeholder="كلمة المرور"
-        value={password}
-        onChange={(event) => setPassword(event.target.value)}
-        autoComplete="current-password"
-        dir="ltr"
-        required
-      />
+      {mode === "login" ? (
+        <input
+          className="search-input"
+          type="password"
+          placeholder="كلمة المرور"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          autoComplete="current-password"
+          dir="ltr"
+          required
+        />
+      ) : null}
       {error ? (
         <p className="small" style={{ margin: 0, color: "#ff9b9b" }}>
           {error}
         </p>
       ) : null}
       <button className="btn btn-gold" type="submit" disabled={busy}>
-        {busy ? "جارٍ الدخول…" : "دخول"}
+        {busy ? "لحظة…" : mode === "login" ? "دخول" : "اعمل حساب"}
       </button>
     </form>
   );
