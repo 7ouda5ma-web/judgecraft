@@ -2,69 +2,104 @@
 
 import { useState } from "react";
 import { saveAccent } from "@/app/ops-7f21c9/actions";
-
-const PRESETS = ["#d9b45a", "#7ec8e3", "#8fe3a1", "#e39ac4", "#f0a45a"];
-
-function triplet(hex: string): string {
-  const value = parseInt(hex.replace("#", ""), 16);
-  return `${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255}`;
-}
+import { THEME_PRESETS, tokensFromSettings, themeVars, type ThemeTokens } from "@/lib/theme";
 
 /**
- * The accent is previewed on the whole site before it is saved: picking a colour
- * changes the CSS variable immediately, "حفظ الثيم" commits it, and "رجوع
- * للمحفوظ" puts back the colour the site is actually running with.
+ * The palette is previewed on the whole site before it is saved: picking a
+ * preset (or a custom accent) rewrites the CSS variables immediately, "حفظ
+ * الثيم" commits it for every visitor, and "رجوع للمحفوظ" puts back what the
+ * site is actually running with.
  */
-export default function ThemeEditor({ stored }: { stored: string }) {
-  const [accent, setAccent] = useState(stored);
+export default function ThemeEditor({ settings }: { settings: Record<string, string> }) {
+  const saved = tokensFromSettings(settings);
+  const [tokens, setTokens] = useState<ThemeTokens>(saved);
+  const [activeId, setActiveId] = useState<string | null>(
+    THEME_PRESETS.find((preset) => preset.tokens.accent === saved.accent && preset.tokens.bg === saved.bg)?.id ?? null
+  );
 
-  const preview = (next: string) => {
-    setAccent(next);
-    document.documentElement.style.setProperty("--accent-rgb", triplet(next));
+  const preview = (next: ThemeTokens, id: string | null) => {
+    setTokens(next);
+    setActiveId(id);
+    const vars = themeVars(next);
+    for (const [key, value] of Object.entries(vars)) {
+      document.documentElement.style.setProperty(key, value);
+    }
+    document.documentElement.setAttribute("data-theme", next.mode);
+    document.documentElement.style.colorScheme = next.mode;
   };
 
-  const revert = () => {
-    setAccent(stored);
-    document.documentElement.style.setProperty("--accent-rgb", triplet(stored));
-  };
+  const revert = () => preview(saved, null);
 
   return (
-    <form action={saveAccent} className="card stack" style={{ gap: 10 }}>
+    <form action={saveAccent} className="card stack" style={{ gap: 12 }}>
       <h2 className="h3" style={{ margin: 0 }}>
         الألوان والمظهر
       </h2>
       <p className="tiny muted" style={{ margin: 0 }}>
-        غيّر اللون وشوف النتيجة على الصفحة قبل الحفظ. «رجوع للمحفوظ» بيرجّع اللون اللي الموقع شغال بيه دلوقتي.
+        اختار ثيم جاهز وشوف النتيجة على الصفحة قبل الحفظ. «رجوع للمحفوظ» بيرجّع الألوان اللي الموقع شغال بيها دلوقتي.
       </p>
-      <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-        {PRESETS.map((preset) => (
-          <button
-            key={preset}
-            type="button"
-            onClick={() => preview(preset)}
-            aria-label={`لون ${preset}`}
-            style={{
-              width: 30,
-              height: 30,
-              borderRadius: 9,
-              background: preset,
-              border: accent === preset ? "2px solid #fff" : "1px solid rgb(255 255 255 / 0.25)",
-              cursor: "pointer",
-            }}
-          />
-        ))}
+
+      <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+        {THEME_PRESETS.map((preset) => {
+          const on = activeId === preset.id;
+          return (
+            <button
+              key={preset.id}
+              type="button"
+              onClick={() => preview(preset.tokens, preset.id)}
+              aria-pressed={on}
+              className="stack"
+              style={{
+                gap: 8,
+                padding: 10,
+                minWidth: 138,
+                borderRadius: 12,
+                cursor: "pointer",
+                textAlign: "right",
+                background: preset.tokens.bg,
+                border: on ? `2px solid ${preset.tokens.accent}` : "1px solid rgb(255 255 255 / 0.16)",
+                boxShadow: on ? `0 0 0 3px ${preset.tokens.accent}33` : "none",
+              }}
+            >
+              <span className="row" style={{ gap: 6 }}>
+                <span style={{ width: 18, height: 18, borderRadius: 6, background: preset.tokens.bg, border: "1px solid #ffffff33" }} />
+                <span style={{ width: 18, height: 18, borderRadius: 6, background: preset.tokens.surface, border: "1px solid #ffffff33" }} />
+                <span style={{ width: 18, height: 18, borderRadius: 6, background: preset.tokens.accent, border: "1px solid #ffffff33" }} />
+                <span style={{ width: 18, height: 18, borderRadius: 6, background: preset.tokens.text, border: "1px solid #ffffff33" }} />
+              </span>
+              <span style={{ color: preset.tokens.text, fontSize: 12.5, fontWeight: 700 }}>{preset.name_ar}</span>
+              <span style={{ color: preset.tokens.accent, fontSize: 10.5 }} dir="ltr">
+                {preset.tokens.mode === "light" ? "نهاري" : "ليلي"}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="row" style={{ gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+        <span className="small muted">لون مخصص:</span>
         <input
           type="color"
-          value={accent}
-          onChange={(event) => preview(event.target.value)}
+          value={tokens.accent}
+          onChange={(event) => preview({ ...tokens, accent: event.target.value }, null)}
           aria-label="لون مخصص"
           style={{ width: 40, height: 32, background: "transparent", border: 0, cursor: "pointer" }}
         />
         <span className="chip tiny" dir="ltr">
-          {accent}
+          {tokens.accent}
+        </span>
+        <span className="chip tiny" dir="ltr">
+          {tokens.mode === "light" ? "light" : "dark"}
         </span>
       </div>
-      <input type="hidden" name="accent" value={accent} />
+
+      <input type="hidden" name="accent" value={tokens.accent} />
+      <input type="hidden" name="theme_mode" value={tokens.mode} />
+      <input type="hidden" name="theme_bg" value={tokens.bg} />
+      <input type="hidden" name="theme_surface" value={tokens.surface} />
+      <input type="hidden" name="theme_text" value={tokens.text} />
+      <input type="hidden" name="theme_primary" value={tokens.primary} />
+
       <div className="row" style={{ gap: 8 }}>
         <button type="submit" className="btn btn-gold btn-sm">
           حفظ الثيم

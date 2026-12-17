@@ -25,7 +25,7 @@ export default async function AdminSettings() {
       </div>
       <AdminNav active="/ops-7f21c9/settings" />
 
-      <ThemeEditor stored={settings.accent || "#d9b45a"} />
+      <ThemeEditor settings={settings} />
 
       <form action={saveSettings} className="card stack" style={{ gap: 10 }}>
         <h2 className="h3" style={{ margin: 0 }}>
@@ -51,10 +51,6 @@ export default async function AdminSettings() {
           <label className="stack small" style={{ gap: 4 }}>
             السطر التعريفي
             <input className="input" name="tagline" defaultValue={settings.tagline ?? ""} />
-          </label>
-          <label className="stack small" style={{ gap: 4 }}>
-            اللون المميز
-            <input className="input" name="accent" dir="ltr" defaultValue={settings.accent ?? "#d4af37"} />
           </label>
         </div>
         <label className="stack small" style={{ gap: 4 }}>

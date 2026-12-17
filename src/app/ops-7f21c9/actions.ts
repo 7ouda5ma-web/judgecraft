@@ -241,8 +241,12 @@ export async function saveSettings(form: FormData) {
   const statement = db.prepare(
     "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value",
   );
-  for (const [key, value] of pairs) statement.run(key, value);
-  revalidatePath("/");
+  for (const [key, value] of pairs) {
+    // The accent is owned by the theme editor now; an empty field must not wipe it.
+    if (key === "accent" && !/^#[0-9a-f]{6}$/i.test(value)) continue;
+    statement.run(key, value);
+  }
+  revalidatePath("/", "layout");
   revalidatePath("/ops-7f21c9/settings");
 }
 
@@ -319,15 +323,26 @@ export async function deleteUpload(form: FormData) {
 }
 
 /** The theme form saves the accent alone, so a preview can be committed on its own. */
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Saves the palette the theme editor is previewing: accent plus the rest of the tokens. */
 export async function saveAccent(form: FormData) {
   const owner = await requireOwner();
   const accent = text(form, "accent");
-  if (!/^#[0-9a-f]{6}$/i.test(accent)) return;
-  log(owner.email, "settings.accent", accent, "");
-  getDb()
-    .prepare("INSERT INTO settings (key, value) VALUES ('accent', ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value")
-    .run(accent);
-  revalidatePath("/");
+  if (!HEX.test(accent)) return;
+  const entries: [string, string][] = [["accent", accent]];
+  const mode = text(form, "theme_mode") === "light" ? "light" : "dark";
+  entries.push(["theme_mode", mode]);
+  for (const key of ["theme_bg", "theme_surface", "theme_text", "theme_primary"]) {
+    const value = text(form, key);
+    if (HEX.test(value)) entries.push([key, value]);
+  }
+  const statement = getDb().prepare(
+    "INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value"
+  );
+  for (const [key, value] of entries) statement.run(key, value);
+  log(owner.email, "settings.theme", `${accent} / ${mode}`, "");
+  revalidatePath("/", "layout");
   revalidatePath("/ops-7f21c9/settings");
 }
 

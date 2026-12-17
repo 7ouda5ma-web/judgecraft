@@ -5,15 +5,10 @@ import HeaderMenu from "@/components/HeaderMenu";
 import JsonLd from "@/components/JsonLd";
 import AssistantDock from "@/components/AssistantDock";
 import "./globals.css";
+import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 
-function hexToRgbTriplet(hex: string): string {
-  const match = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
-  if (!match) return "217 180 90";
-  const value = parseInt(match[1], 16);
-  return `${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255}`;
-}
 
 /**
  * Every page is rendered per request. The nonce in the Content-Security-Policy
@@ -121,11 +116,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // The owner's accent colour is applied as the site-wide CSS variable, so one
   // setting changes the whole palette instead of a preview that goes nowhere.
   const settings = getSettings();
-  const accent = settings.accent || "#d9b45a";
+  const tokens = tokensFromSettings(settings);
   const user = await currentUser();
-  const accentStyle = { "--accent-rgb": hexToRgbTriplet(accent) } as React.CSSProperties;
   return (
-    <html lang="ar" dir="rtl" style={accentStyle}>
+    <html lang="ar" dir="rtl" data-theme={tokens.mode} style={{ ...themeStyle(settings), colorScheme: tokens.mode }}>
       <body>
         <JsonLd
           data={{
