@@ -32,6 +32,34 @@ export default function AssistantDock() {
     return () => window.removeEventListener("jc:assistant-ask", onAsk);
   }, []);
 
+  // A panel stays open until it is dismissed on purpose: the ✕ button, a click
+  // outside the dock, Escape, or the trigger button again. Moving the mouse away
+  // never closes it, so a student can read the help and still use the page.
+  const dockRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!open && !help) return;
+    function onPointerDown(event: MouseEvent | TouchEvent) {
+      const target = event.target as Node | null;
+      if (!target || !dockRef.current) return;
+      if (dockRef.current.contains(target)) return;
+      setOpen(false);
+      setHelp(false);
+    }
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      setHelp(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("touchstart", onPointerDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("touchstart", onPointerDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open, help]);
+
   async function send() {
     const question = draft.trim();
     if (!question || busy) return;
@@ -60,7 +88,7 @@ export default function AssistantDock() {
   }
 
   return (
-    <div className="dock">
+    <div className="dock" ref={dockRef}>
       <button
         type="button"
         className="btn btn-sm btn-ghost"
