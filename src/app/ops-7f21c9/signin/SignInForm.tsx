@@ -75,6 +75,30 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
     }
   }
 
+  /** Works from the login tab too: the stored password goes to that inbox. */
+  async function sendMeMyPassword() {
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const response = await fetch("/api/auth/register", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const data = (await response.json()) as { ok?: boolean; message?: string; error?: string };
+      if (!response.ok || !data.ok) {
+        setError(data.error ?? "تعذّر إرسال الباسورد دلوقتي.");
+        return;
+      }
+      setNotice(data.message ?? "بعتنالك باسوردك على إيميلك.");
+    } catch {
+      setError("تعذّر الوصول إلى الخادم.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function copy() {
     if (!issued || !issued.password) return;
     try {
@@ -201,6 +225,11 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
       <button className="btn btn-gold" type="submit" disabled={busy}>
         {busy ? "لحظة…" : mode === "login" ? "دخول" : "اعمل حساب"}
       </button>
+      {mode === "login" ? (
+        <button type="button" className="btn btn-sm btn-ghost" onClick={sendMeMyPassword} disabled={busy || !email.trim()}>
+          نسيت الباسورد؟ ابعتلي باسوردي على الإيميل
+        </button>
+      ) : null}
       {googleEnabled ? (
         <a className="btn btn-sm google-btn" href="/api/auth/google/start">
           <span className="google-g">G</span> الدخول بحساب جوجل
