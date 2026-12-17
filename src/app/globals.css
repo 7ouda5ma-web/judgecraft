@@ -483,7 +483,6 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
 
 /* ---------- phone header menu ---------- */
 .header-menu { position: relative; display: inline-flex; }
-@media (min-width: 880px) { .header-menu { display: none; } }
 .header-menu-panel {
   position: absolute;
   inset-inline-start: 0;
@@ -548,3 +547,9 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
   border-bottom: 1px solid var(--line);
 }
 .admin-list-row:last-child { border-bottom: 0; }
+
+/* The three header icons keep their order and size on every width. */
+.header-menu, .view-controls, .header-inner .icon-btn { flex: 0 0 auto; }
+
+/* Menu, brightness and (for the owner) settings, grouped at the header's left edge. */
+.header-icons { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }

@@ -145,16 +145,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 ))}
               </nav>
               <span className="spacer" />
-              {user && user.role === "owner" ? (
-                <Link href="/ops-7f21c9" className="icon-btn" aria-label="لوحة التحكم" title="لوحة التحكم">
-                  <NavIcon name="gear" />
-                </Link>
-              ) : null}
-              <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
-              <ViewControls />
-              <Link href="/problems" className="btn btn-gold btn-sm">
+              <Link href="/problems" className="btn btn-gold btn-sm header-cta">
                 ابدأ التدريب
               </Link>
+              <div className="header-icons">
+                <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
+                <ViewControls />
+                {user && user.role === "owner" ? (
+                  <Link href="/ops-7f21c9" className="icon-btn" aria-label="لوحة التحكم" title="لوحة التحكم">
+                    <NavIcon name="gear" />
+                  </Link>
+                ) : null}
+              </div>
             </div>
           </header>
           <main className="main">
