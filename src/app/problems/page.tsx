@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { collectionJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
+import ScrollToResults from "@/components/ScrollToResults";
 import { allTopics, difficultyCounts, listProblems } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -120,7 +121,9 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
         </div>
       </section>
 
-      <section className="card" style={{ padding: 0 }}>
+      {filtered ? <ScrollToResults id="results" /> : null}
+
+      <section className="card" id="results" style={{ padding: 0 }}>
         {problems.length === 0 ? (
           <div className="empty">
             لا توجد مسألة تطابق هذا البحث.
@@ -133,12 +136,10 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
         ) : (
           <div className="problem-table">
             {problems.map((problem) => (
-              <div key={problem.slug} className="problem-row">
+              <Link key={problem.slug} href={`/problems/${problem.slug}`} className="problem-row">
                 <span className="problem-num">#{problem.position + 1}</span>
                 <div>
-                  <Link href={`/problems/${problem.slug}`} className="problem-title">
-                    {problem.title_ar}
-                  </Link>
+                  <span className="problem-title">{problem.title_ar}</span>
                   <div className="problem-topics">
                     <span className="tiny muted">{problem.title_en}</span>
                     {problem.topics.map((item) => (
@@ -149,14 +150,11 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
                   </div>
                 </div>
                 <div className="problem-side">
-                  <span className="tiny muted" style={{ display: "none" }}>
-                    {problem.test_count} اختبار
-                  </span>
                   <span className={`chip chip-${problem.difficulty}`}>
                     {DIFFICULTIES.find((d) => d.key === problem.difficulty)?.label ?? problem.difficulty}
                   </span>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
         )}

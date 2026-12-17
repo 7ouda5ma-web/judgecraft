@@ -63,7 +63,7 @@ export default async function NotificationsPage() {
       {rows.length === 0 ? (
         <div className="card">
           <p className="small muted" style={{ margin: 0 }}>
-            مفيش إشعارات لسه. أول ما يحصل حاجة هتلاقيها هنا.
+            مفيش إشعارات لسه. أول ما يحصل حاجة على المنصة هتظهر هنا فورًا.
           </p>
         </div>
       ) : (

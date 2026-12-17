@@ -358,6 +358,13 @@ function ensureColumns(db: Database.Database) {
     );
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(audience, user_id, created_at DESC);
   `);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS translations (
+      key TEXT PRIMARY KEY,
+      out TEXT NOT NULL,
+      at INTEGER NOT NULL
+    );
+  `);
   if (!columns("notifications").includes("title_en")) {
     db.exec("ALTER TABLE notifications ADD COLUMN title_en TEXT NOT NULL DEFAULT ''");
   }

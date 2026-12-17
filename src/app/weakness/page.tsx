@@ -66,7 +66,7 @@ export default async function WeaknessPage() {
           <div className="empty-card">
             <h2>اعرف نوع خطئك المتكرر</h2>
             <p>
-              كل إرسال بيتحفظ بحكمه وموضوعه. أول ما تحل مسألة وتاخد حكم غير مقبول، هتلاقي هنا الموضوع
+              كل إرسال بيتحفظ بحكمه وموضوعه. أول ما تحل مسألة وتاخد حكم غير مقبول، الموضوع بيظهر هنا فورًا
               اللي محتاج ترجع له، ونوع الخطأ اللي بيتكرر فيه.
             </p>
             <div className="row" style={{ justifyContent: "center", marginTop: 14 }}>
