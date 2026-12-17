@@ -7,11 +7,18 @@ const LAST_KEY = "jc_welcome_last";
 // so the welcome shows on every load and refresh, and never on a soft nav.
 let shownThisLoad = false;
 
-const STUDENT_LINES = [
+const STUDENT_MORNING = [
+  (name: string) => `صباح الخير يا ${name}`,
+  (name: string) => `صباح الفل يا ${name}، يلا نبدأ`,
+];
+const STUDENT_DAY = [
   (name: string) => `أهلاً بيك يا ${name}`,
   (name: string) => `يلا نبدأ يا ${name}`,
   (name: string) => `نوّرت يا ${name}، جاهز لمسألة؟`,
-  (name: string) => `وحشتنا يا ${name}`,
+];
+const STUDENT_NIGHT = [
+  (name: string) => `مساء الخير يا ${name}`,
+  (name: string) => `مساء الفل يا ${name}، جاهز لمسألة؟`,
 ];
 
 const GUEST_MORNING = ["صباح الخير، أهلاً بيك في JudgeCraft", "صباح الفل، ابدأ من المسائل"];
@@ -67,6 +74,10 @@ export default function Greeting({
       new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Africa/Cairo" }).format(new Date()),
     );
 
+    // Same parts of the day as the guest card: morning until noon, evening
+    // from 6pm, plain hello in between.
+    const dayLines = hour >= 4 && hour < 12 ? STUDENT_MORNING : hour >= 18 || hour < 4 ? STUDENT_NIGHT : STUDENT_DAY;
+
     if (role) {
       const label = name?.trim() || "بطل";
       // A member who was somewhere gets the place they stopped at, so the card
@@ -74,14 +85,17 @@ export default function Greeting({
       // The place is cut short on purpose: the card is one line, not a banner
       // that covers the header.
       const place = resume?.label ? resume.label.trim().slice(0, 42) : "";
+      // The member's card greets by the same part of the day as the guest one:
+      // morning until noon, evening from 6pm, plain hello in between.
+      const lines = dayLines;
       setText(
         place
-          ? `${pickLine("student", STUDENT_LINES.map((line) => line(label)))} — كنت واقف عند ${place}${resume && resume.label.trim().length > 42 ? "…" : ""}`
-          : pickLine("student", STUDENT_LINES.map((line) => line(label))),
+          ? `${pickLine("student", lines.map((line) => line(label)))} — كنت واقف عند ${place}${resume && resume.label.trim().length > 42 ? "…" : ""}`
+          : pickLine("student", lines.map((line) => line(label))),
       );
     } else if (guestName?.trim()) {
       // A visitor who told us their name is greeted by it, exactly like a member.
-      setText(pickLine("student", STUDENT_LINES.map((line) => line(guestName.trim()))));
+      setText(pickLine("student", dayLines.map((line) => line(guestName.trim()))));
     } else if (hour >= 4 && hour < 12) {
       setText(pickLine("morning", GUEST_MORNING));
     } else if (hour >= 12 && hour < 18) {

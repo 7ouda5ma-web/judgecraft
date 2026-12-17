@@ -63,7 +63,10 @@ export default function ViewControls() {
     // or the brightness tone here restyles every page, card, input and panel.
     const chosen = resolvePalette(mode, brightness, variant);
     for (const [key, value] of Object.entries(chosen.vars)) root.style.setProperty(key, value);
-    root.style.filter = brightness === 100 ? "" : `brightness(${brightness}%)`;
+    // A bounded filter: enough to feel brighter or dimmer, never enough to wash
+    // text out or bury the controls. The colour shift above does the rest.
+    const filterPct = Math.round(100 + (brightness - 100) * 0.2);
+    root.style.filter = brightness === 100 ? "" : `brightness(${Math.min(106, Math.max(92, filterPct))}%)`;
     try {
       window.localStorage.setItem(KEY, JSON.stringify({ mode, brightness }));
     } catch {
