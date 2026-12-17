@@ -178,6 +178,39 @@ export default function LanguageToggle() {
         return;
       }
       paint();
+
+      // One retry for the few strings the first round left in Arabic (a provider
+      // that dropped a line, usually a long title). Bounded, and never blocking.
+      const leftovers = [...new Set(
+        nodes
+          .map((node) => (node.nodeValue ?? "").trim())
+          .filter((text) => text && ARABIC.test(text) && !translated.has(text)),
+      )].slice(0, 20);
+      if (leftovers.length > 0) {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 7000);
+        try {
+          const response = await fetch("/api/translate/batch", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ texts: leftovers, target: "en" }),
+            signal: controller.signal,
+          });
+          if (response.ok) {
+            const data = (await response.json()) as { results?: { text?: string }[] };
+            (data.results ?? []).forEach((result, index) => {
+              const source = leftovers[index];
+              if (source && typeof result?.text === "string" && result.text.trim()) translated.set(source, result.text);
+            });
+            paint();
+          }
+        } catch {
+          /* whatever is on screen stays */
+        } finally {
+          window.clearTimeout(timer);
+        }
+      }
+
       texts.current = [...savedNodes].map(([node, text]) => ({ node, text }));
       attrs.current = [...savedAttrs].flatMap(([el, list]) => list.map((entry) => ({ el, name: entry.name, value: entry.value })));
       return;

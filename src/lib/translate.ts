@@ -255,7 +255,9 @@ async function modelBatch(items: string[], target: string): Promise<string[] | n
     const response = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      signal: AbortSignal.timeout(25_000),
+      // A slow provider must not hold the page hostage: nine seconds, then the
+      // caller gets whatever the cache already had.
+      signal: AbortSignal.timeout(9_000),
       body: JSON.stringify({
         model,
         temperature: 0,
@@ -310,14 +312,18 @@ export async function translateBatch(items: string[], target = "ar"): Promise<Tr
       });
     }
   }
+  // Whatever the batch could not answer gets one bounded per-item pass: the
+  // response always comes back inside the deadline, even if the provider is
+  // crawling, and the client keeps whatever arrived.
+  const deadline = Date.now() + 6_000;
   const queue = list.map((item, index) => ({ item, index })).filter((job) => !out[job.index]);
   const worker = async () => {
     for (;;) {
       const job = queue.shift();
-      if (!job) return;
+      if (!job || Date.now() > deadline) return;
       out[job.index] = await translateText(job.item, target);
     }
   };
   await Promise.all(Array.from({ length: Math.min(12, queue.length) }, worker));
-  return out;
+  return list.map((item, index) => out[index] ?? { text: "", engine: "none" });
 }
