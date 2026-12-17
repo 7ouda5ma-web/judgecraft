@@ -26,7 +26,8 @@ type Result = {
 export default function PlaygroundEditor() {
   const [language, setLanguage] = useState("python");
   const [code, setCode] = useState(STARTERS.python);
-  const [input, setInput] = useState("5\n1 2 3 4 5\n");
+  // Empty on purpose: the run uses what the student typed, nothing prefilled.
+  const [input, setInput] = useState("");
   const [result, setResult] = useState<Result | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -39,6 +40,12 @@ export default function PlaygroundEditor() {
   };
 
   const run = async (save: boolean) => {
+    // Nothing runs on an empty box: the input has to come from the student.
+    if (!input.trim()) {
+      setError("اكتب المدخل في خانة stdin الأول، وبعدها شغّل.");
+      setResult(null);
+      return;
+    }
     setBusy(true);
     setError(null);
     setSaved(null);

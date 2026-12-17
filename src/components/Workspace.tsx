@@ -64,7 +64,9 @@ export default function Workspace(props: Props) {
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const [busy, setBusy] = useState<"submit" | "run" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [customInput, setCustomInput] = useState(samples[0]?.input ?? "");
+  // The custom input starts empty on purpose: what runs is exactly what the
+  // student typed, never the example from the statement.
+  const [customInput, setCustomInput] = useState("");
   const [runOutput, setRunOutput] = useState<string | null>(null);
 
   useEffect(() => {
@@ -111,9 +113,15 @@ export default function Workspace(props: Props) {
     } finally {
       setBusy(null);
     }
-  }, [slug, language, code]);
+  }, [slug, language, code, customInput]);
 
   const run = useCallback(async () => {
+    // Nothing runs on an empty box: the example in the statement is documentation.
+    if (!customInput.trim()) {
+      setError("اكتب المدخل في خانة «تشغيل بمدخل خاص» الأول، وبعدها شغّل.");
+      setRunOutput(null);
+      return;
+    }
     setBusy("run");
     setError(null);
     setRunOutput(null);
