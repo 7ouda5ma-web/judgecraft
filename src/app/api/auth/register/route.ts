@@ -107,9 +107,11 @@ export async function POST(request: Request) {
         ok: true,
         mailed: sent.ok,
         email,
-        message: sent.ok
-          ? "بعتنالك باسوردك على إيميلك. افتح الرسالة وخد الباسورد."
-          : "معرفناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.",
+        message: sent.skipped
+          ? "بعتنالك باسوردك على إيميلك من شوية — شوف الرسالة اللي وصلتك."
+          : sent.ok
+            ? "بعتنالك باسوردك على إيميلك. افتح الرسالة وخد الباسورد."
+            : "معرفناش نبعت الرسالة دلوقتي. جرّب تاني بعد شوية.",
       });
     }
     // The stored copy could not be read (the key is missing on this deployment).
