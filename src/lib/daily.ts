@@ -14,13 +14,12 @@ export interface DailyProblem {
   slug: string;
   title_ar: string;
   difficulty: string;
-  points: number;
 }
 
 /** One problem per day: the same for everyone, and the same all day long. */
 export function problemOfDay(day: string): DailyProblem | null {
   const db = getDb();
-  const rows = db.prepare("SELECT id, slug, title_ar, difficulty, points FROM problems ORDER BY id").all() as DailyProblem[];
+  const rows = db.prepare("SELECT id, slug, title_ar, difficulty FROM problems ORDER BY id").all() as DailyProblem[];
   if (rows.length === 0) return null;
   const seed = dayNumber(day) * 2654435761;
   return rows[Math.abs(seed) % rows.length];

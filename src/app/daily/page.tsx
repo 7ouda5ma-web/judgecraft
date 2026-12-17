@@ -47,7 +47,6 @@ export default async function DailyPage() {
               {problem.title_ar}
             </Link>
             <span className="chip tiny">{DIFFICULTY[problem.difficulty] ?? problem.difficulty}</span>
-            <span className="chip tiny">{problem.points} نقطة</span>
             <span className="spacer" />
             <Link href={`/problems/${problem.slug}`} className="btn btn-gold btn-sm">
               ابدأ الحل

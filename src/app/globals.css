@@ -834,32 +834,7 @@ a:hover { opacity: 0.92; }
   50% { translate: 0 -6px; rotate: 0.5deg; }
 }
 
-/* the laptop's own motion switch */
-.laptop-stage.is-paused { animation-play-state: paused; }
-.laptop-controls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-top: 10px;
-}
-.laptop-controls .btn { min-width: 38px; }
-.laptop-controls .laptop-zoom { padding: 4px 9px; font-size: 12px; }
 
-/* ---------- code blocks (playground and friends) ---------- */
-.code-block {
-  padding: 10px 12px;
-  border-radius: 12px;
-  background: rgb(var(--primary-rgb) / 0.85);
-  border: 1px solid rgb(var(--line-rgb) / 0.1);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 12.5px;
-  line-height: 1.65;
-  max-height: 320px;
-  overflow: auto;
-  color: rgb(var(--text-rgb));
-}
 
 /* ---------- header account area ---------- */
 .header-user { display: inline-flex; align-items: center; gap: 6px; }
