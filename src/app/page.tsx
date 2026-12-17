@@ -83,12 +83,6 @@ export default async function HomePage() {
   return (
     <div className="stack" style={{ gap: 30 }}>
       <section className="poster">
-        <span className="glyph glyph-1">a₁x + b₁y = c₁</span>
-        <span className="glyph glyph-2">π ≈ 3.14159</span>
-        <span className="glyph glyph-3">f(x) = ∫ x² dx</span>
-        <span className="glyph glyph-4">O(n log n)</span>
-        <span className="glyph glyph-5">{"{ }"}</span>
-        <span className="glyph glyph-6">{"// graph"}</span>
 
         <div className="poster-inner">
           <span className="poster-word">JudgeCraft</span>
