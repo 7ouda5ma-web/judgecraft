@@ -53,7 +53,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "أدخل بريدًا صحيحًا." }, { status: 400 });
   }
   if (isOwnerEmail(email)) {
-    return NextResponse.json({ error: "البريد ده مخصص لمالك المنصة. سجّل دخولك بكلمة السر بتاعتك." }, { status: 403 });
+    return NextResponse.json(
+      { error: "الإيميل ده إيميل المالك. سجّل دخول من تاب دخول", code: "owner" },
+      { status: 403 },
+    );
   }
 
   const db = getDb();

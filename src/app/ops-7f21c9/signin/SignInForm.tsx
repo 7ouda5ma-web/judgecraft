@@ -33,7 +33,8 @@ export default function SignInForm() {
         email?: string;
       };
       if (!response.ok || !data.ok) {
-        if (data.code === "exists") setMode("login");
+        // Both "already registered" and "this is the owner's address" belong in the login tab.
+        if (data.code === "exists" || data.code === "owner") setMode("login");
         setError(data.error ?? "تعذّر إكمال الطلب.");
         return;
       }
