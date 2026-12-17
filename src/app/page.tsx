@@ -48,43 +48,21 @@ const BOOKS = [
 function ProductPreview() {
   return (
     <div className="preview-wrap">
-      <span className="preview-tag tag-a">التحكيم الفوري<span>Live Judge</span></span>
-      <span className="preview-tag tag-b">الذكاء الاصطناعي<span>AI Coach</span></span>
-      <span className="preview-tag tag-c">خريطة نقاط الضعف<span>Weakness Map</span></span>
       <div className="preview-frame">
         <div className="preview-bar"><i /><i /><i /></div>
-        <div className="preview-body">
-          <div className="preview-panel">
-            <h4>مساحة الحل</h4>
-            <div className="preview-code">
-              {"n = int(input())"}
-              <br />
-              {"a = list(map(int, input().split()))"}
-              <br />
-              <b>{"print(sum(a))"}</b>
-            </div>
-            <div className="preview-line w85" />
-            <div className="preview-line w45" />
-            <div style={{ marginTop: 8 }} className="preview-verdict">
-              <span className="dot dot-ok" /> مقبول · 4/4 · 56 م.ث
-            </div>
-          </div>
-          <div className="preview-panel">
-            <h4>سقراط</h4>
-            <div className="preview-line w70" />
-            <div className="preview-line" />
-            <div className="preview-line w45" />
-            <div style={{ marginTop: 10 }}>
-              <h4>خريطة الأخطاء</h4>
-              <div className="preview-graph">
-                <span className="preview-node">WA</span>
-                <span className="preview-edge" />
-                <span className="preview-node">TLE</span>
-                <span className="preview-edge" />
-                <span className="preview-node">RTE</span>
-              </div>
-            </div>
-          </div>
+        <div className="preview-shots">
+          {["/art/preview-shot-1.png", "/art/preview-shot-2.png", "/art/preview-shot-3.png"].map((src, index) => (
+            <img
+              key={src}
+              src={src}
+              alt={index === 0 ? "صفحة المسائل" : index === 1 ? "صفحة مسألة مع المحرر والتحكيم" : "خريطة الأخطاء"}
+              width={1280}
+              height={720}
+              loading="lazy"
+              decoding="async"
+              style={{ animationDelay: `${index * 6}s` }}
+            />
+          ))}
         </div>
       </div>
     </div>

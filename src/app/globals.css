@@ -1094,3 +1094,34 @@ a:hover { opacity: 0.92; }
   color: #1a1206;
   background: linear-gradient(140deg, #f0d27a, #d8b25a);
 }
+
+/* «لقطة من المنصة»: لقطات حقيقية بتتبدل لوحدها، ومفيش نص ديكوري حوالينها. */
+.preview-shots {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgb(var(--surface-rgb));
+}
+.preview-shots img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  opacity: 0;
+  animation: previewShotFade 18s infinite;
+}
+@keyframes previewShotFade {
+  0%   { opacity: 0; }
+  3%   { opacity: 1; }
+  30%  { opacity: 1; }
+  33%  { opacity: 0; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .preview-shots img { animation: none; }
+  .preview-shots img:first-child { opacity: 1; }
+}
