@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import CodeEditor from "@/components/CodeEditor";
 
 export type Language = "python" | "cpp" | "c" | "java" | "js";
 
@@ -181,13 +182,12 @@ export default function Workspace(props: Props) {
           <span className="chip tiny">{testCount} اختبار</span>
         </div>
 
-        <textarea
-          className="code-area"
+        <CodeEditor
           value={code}
-          onChange={(event) => updateCode(event.target.value)}
-          spellCheck={false}
-          dir="ltr"
-          aria-label={`محرر الكود لمسألة ${titleAr}`}
+          onChange={updateCode}
+          language={language}
+          rows={16}
+          ariaLabel={`محرر الكود لمسألة ${titleAr}`}
         />
 
         <div className="row">
