@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { collectionJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { listBoxes } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
@@ -15,7 +16,9 @@ export const metadata: Metadata = pageMeta({
 export default function BoxesPage() {
   const boxes = listBoxes();
   return (
-    <div className="stack" style={{ gap: 20 }}>
+    <>
+      <JsonLd data={collectionJsonLd({ name: "المواد والكتب المنهجية — JudgeCraft", description: "خمس مسارات مرتبة من الأساسيات إلى الرسوم البيانية.", path: "/boxes" })} />
+      <div className="stack" style={{ gap: 20 }}>
       <div className="section-head">
         <h1 className="h2">المواد والكتب المنهجية</h1>
         <span className="chip chip-gold">{boxes.length} مواد</span>
@@ -50,5 +53,6 @@ export default function BoxesPage() {
         ))}
       </div>
     </div>
+      </>
   );
 }

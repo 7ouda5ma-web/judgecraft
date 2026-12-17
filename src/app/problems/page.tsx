@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { collectionJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { allTopics, difficultyCounts, listProblems } from "@/lib/db";
 
@@ -42,7 +43,9 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
   const filtered = Boolean(q || difficulty || topic);
 
   return (
-    <div className="stack" style={{ gap: 20 }}>
+    <>
+      <JsonLd data={collectionJsonLd({ name: "المسائل — JudgeCraft", description: "أكثر من ٣٥٠ مسألة برمجة بالعربية مع مصحّح آلي بأربع لغات.", path: "/problems" })} />
+      <div className="stack" style={{ gap: 20 }}>
       <header className="stack" style={{ gap: 8 }}>
         <div className="row">
           <h1 className="h2">المسائل</h1>
@@ -159,5 +162,6 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
         )}
       </section>
     </div>
+      </>
   );
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { pageMeta } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
+import { collectionJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { contestState, listContests } from "@/lib/db";
 
@@ -28,7 +29,9 @@ function formatDate(seconds: number): string {
 export default function ContestsPage() {
   const contests = listContests();
   return (
-    <div className="stack" style={{ gap: 18 }}>
+    <>
+      <JsonLd data={collectionJsonLd({ name: "المسابقات — JudgeCraft", description: "مسابقات برمجية بترتيب حي ونقاط وجزاء على وقت الحل.", path: "/contests" })} />
+      <div className="stack" style={{ gap: 18 }}>
       <div className="section-head">
         <h1 className="h2">المسابقات</h1>
         {contests.length > 0 ? <span className="chip chip-gold">{contests.length} مسابقة</span> : null}
@@ -78,5 +81,6 @@ export default function ContestsPage() {
         </div>
       )}
     </div>
+      </>
   );
 }
