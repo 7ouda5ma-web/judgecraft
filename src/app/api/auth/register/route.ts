@@ -4,7 +4,7 @@ import { getDb, getSettings } from "@/lib/db";
 import { createSession, hashPassword, isOwnerEmail, sessionCookieOptions, SESSION_COOKIE } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
-import { sendMail, welcomeEmail } from "@/lib/mail";
+import { deliveryStatus, sendMail, welcomeEmail } from "@/lib/mail";
 import { readGuestId } from "@/lib/identity";
 
 export const dynamic = "force-dynamic";
@@ -82,12 +82,17 @@ export async function POST(request: Request) {
   // does it fall back to the screen, clearly marked as a fallback.
   const mail = welcomeEmail({ email, password });
   const sent = await sendMail({ to: email, subject: mail.subject, html: mail.html, text: mail.text });
+  // Resend accepting the message is not the same as it being delivered: a bounce
+  // must never be reported to the student as "sent".
+  const state = sent.ok && sent.id ? await deliveryStatus(sent.id) : sent.error ?? "failed";
+  const delivered = sent.ok && !["bounced", "failed", "complained"].includes(state);
   const response = NextResponse.json({
     ok: true,
     email,
     role: "student",
-    emailSent: sent.ok,
-    ...(sent.ok ? {} : { password, emailError: sent.error ?? "send_failed" }),
+    emailSent: delivered,
+    mailStatus: state,
+    ...(delivered ? {} : { password, emailError: sent.ok ? `mail_${state}` : sent.error ?? "send_failed" }),
   });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);
   return response;

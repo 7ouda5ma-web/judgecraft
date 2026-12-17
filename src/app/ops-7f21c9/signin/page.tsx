@@ -17,7 +17,7 @@ export default function OwnerSignInPage() {
           سجّل دخولك، أو اعمل حساب بإيميلك في ثانية.
         </p>
       </div>
-      <SignInForm />
+      <SignInForm googleEnabled={Boolean((process.env.GOOGLE_CLIENT_ID || "").trim())} />
     </div>
   );
 }

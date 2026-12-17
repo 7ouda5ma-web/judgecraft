@@ -4,7 +4,7 @@ import { useState } from "react";
 
 type Mode = "login" | "signup";
 
-export default function SignInForm() {
+export default function SignInForm({ googleEnabled = false }: { googleEnabled?: boolean }) {
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -173,9 +173,11 @@ export default function SignInForm() {
       <button className="btn btn-gold" type="submit" disabled={busy}>
         {busy ? "لحظة…" : mode === "login" ? "دخول" : "اعمل حساب"}
       </button>
-      <a className="btn btn-sm google-btn" href="/api/auth/google/start">
-        <span className="google-g">G</span> الدخول بحساب جوجل
-      </a>
+      {googleEnabled ? (
+        <a className="btn btn-sm google-btn" href="/api/auth/google/start">
+          <span className="google-g">G</span> الدخول بحساب جوجل
+        </a>
+      ) : null}
     </form>
   );
 }

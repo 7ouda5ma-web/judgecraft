@@ -11,6 +11,23 @@ export interface MailResult {
   ok: boolean;
   id?: string;
   error?: string;
+  status?: string;
+}
+
+/** Asks Resend what actually happened to the message it just accepted. */
+export async function deliveryStatus(id: string): Promise<string> {
+  const key = (process.env.RESEND_API_KEY || "").trim();
+  if (!key || !id) return "unknown";
+  try {
+    const response = await fetch(`https://api.resend.com/emails/${id}`, {
+      headers: { authorization: `Bearer ${key}` },
+    });
+    if (!response.ok) return "unknown";
+    const data = (await response.json()) as { last_event?: string };
+    return data.last_event || "unknown";
+  } catch {
+    return "unknown";
+  }
 }
 
 /**
@@ -30,7 +47,7 @@ export async function sendMail(input: MailInput): Promise<MailResult> {
     });
     const data = (await response.json().catch(() => ({}))) as { id?: string; message?: string; error?: string };
     if (!response.ok) return { ok: false, error: data.message || data.error || `http_${response.status}` };
-    return { ok: true, id: data.id };
+    return { ok: true, id: data.id, status: "accepted" };
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "network" };
   }
