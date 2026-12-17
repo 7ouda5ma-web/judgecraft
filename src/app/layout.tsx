@@ -122,7 +122,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="ar" dir="rtl" data-theme={tokens.mode} style={{ ...themeStyle(settings), colorScheme: tokens.mode }}>
       <body>
-        <Greeting name={user?.display_name || undefined} />
+        <Greeting role={user?.role} name={user?.display_name || undefined} />
         <JsonLd
           data={{
             "@context": "https://schema.org",
