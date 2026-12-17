@@ -982,6 +982,15 @@ a:hover { opacity: 0.92; }
   font-size: 12px;
   color: rgb(var(--text-rgb));
 }
+.lang-btn,
+.lang-btn:hover,
+.lang-btn:active,
+.lang-btn:focus-visible {
+  /* The switch must never move: no transition, no hover shift, no transform. */
+  transition: none !important;
+  transform: translateX(-50%) !important;
+  animation: none !important;
+}
 .lang-btn:hover { border-color: rgb(var(--accent-rgb) / 0.8); color: rgb(var(--accent-soft-rgb)); }
 .lang-btn .lang-label { font-size: 12px; font-weight: 800; }
 .lang-btn.is-on { color: rgb(var(--accent-soft-rgb)); border-color: rgb(var(--accent-rgb) / 0.7); }

@@ -96,9 +96,9 @@ export default function LanguageToggle() {
       for (const key of keys) {
         const written = translateUiText(key);
         if (written) translated.set(key, written);
-        else if (key.length > 80) keysToAsk.push(key);
+        else keysToAsk.push(key);
       }
-      const chunkSize = 24;
+      const chunkSize = 30;
       const chunks: string[][] = [];
       for (let i = 0; i < keysToAsk.length; i += chunkSize) chunks.push(keysToAsk.slice(i, i + chunkSize));
       const responses = await Promise.all(

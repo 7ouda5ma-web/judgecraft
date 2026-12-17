@@ -118,6 +118,49 @@ function cacheSet(key: string, value: string) {
   }
 }
 
+/**
+ * The platform's own model provider (the one Socrates uses). Translation of
+ * long prose goes here and nowhere else: a hand-written dictionary covers the
+ * interface, and without a configured model the prose stays in Arabic rather
+ * than turning into broken English.
+ */
+async function tryModel(text: string, target: string): Promise<string | null> {
+  const key = (process.env.MODEL_API_KEY || "").trim();
+  const base = (process.env.MODEL_BASE_URL || "").trim().replace(/\/+$/, "");
+  const model = (process.env.MODEL_NAME || "").trim();
+  if (!key || !base || !model) return null;
+  const language = target === "en" ? "English" : "Arabic";
+  try {
+    const response = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      signal: AbortSignal.timeout(20_000),
+      body: JSON.stringify({
+        model,
+        temperature: 0,
+        max_tokens: 1600,
+        messages: [
+          {
+            role: "system",
+            content:
+              `You translate into ${language}. Return only the translation, with no preamble, no quotes and no notes. ` +
+              "Keep Markdown, code, numbers, variable names, URLs and inline math exactly as they are.",
+          },
+          { role: "user", content: text },
+        ],
+      }),
+    });
+    if (!response.ok) return null;
+    const data = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
+    const out = data.choices?.[0]?.message?.content;
+    if (typeof out !== "string") return null;
+    const clean = out.trim().replace(/^["'`]+|["'`]+$/g, "");
+    return clean || null;
+  } catch {
+    return null;
+  }
+}
+
 async function tryGoogle(text: string, target: string): Promise<string | null> {
   try {
     const url =
@@ -161,7 +204,7 @@ function glossary(text: string): string {
 
 export interface TranslationResult {
   text: string;
-  engine: "cache" | "google" | "mymemory" | "glossary";
+  engine: "cache" | "model" | "google" | "mymemory" | "glossary" | "none";
 }
 
 export async function translateText(raw: string, target = "ar"): Promise<TranslationResult> {
@@ -171,6 +214,16 @@ export async function translateText(raw: string, target = "ar"): Promise<Transla
   const cached = cacheGet(key);
   if (cached) return { text: cached, engine: "cache" };
 
+  const model = await tryModel(text, target);
+  if (model) {
+    cacheSet(key, model);
+    return { text: model, engine: "model" };
+  }
+  // The public engines are only used when a deployment asks for them; the
+  // default is to leave the prose alone rather than show broken English.
+  if ((process.env.TRANSLATE_FALLBACK || "") !== "1") {
+    return { text: "", engine: "none" };
+  }
   const google = await tryGoogle(text, target);
   if (google) {
     cacheSet(key, google);
@@ -191,7 +244,7 @@ export async function translateText(raw: string, target = "ar"): Promise<Transla
  * toggle has to feel instant, and a page is a few dozen short labels.
  */
 export async function translateBatch(items: string[], target = "ar"): Promise<TranslationResult[]> {
-  const list = items.slice(0, 80);
+  const list = items.slice(0, 120);
   const out: TranslationResult[] = new Array(list.length);
   const queue = list.map((item, index) => ({ item, index }));
   const worker = async () => {
@@ -201,6 +254,6 @@ export async function translateBatch(items: string[], target = "ar"): Promise<Tr
       out[job.index] = await translateText(job.item, target);
     }
   };
-  await Promise.all(Array.from({ length: Math.min(8, queue.length) }, worker));
+  await Promise.all(Array.from({ length: Math.min(12, queue.length) }, worker));
   return out;
 }
