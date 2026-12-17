@@ -222,7 +222,7 @@ export default function LanguageToggle() {
       className={`icon-btn lang-btn${on ? " is-on" : ""}`}
       onClick={toggle}
       aria-pressed={on}
-      aria-label={on ? "عربي" : "ترجم"}
+      aria-label={on ? "Arabic" : "ترجم"}
       title={on ? "رجّع الصفحة عربي" : "ترجم الصفحة إنجليزي"}
       data-no-translate
     >
@@ -230,7 +230,7 @@ export default function LanguageToggle() {
         <circle cx="12" cy="12" r="8.5" />
         <path d="M3.5 12h17M12 3.5c2.4 2.3 3.6 5.2 3.6 8.5s-1.2 6.2-3.6 8.5c-2.4-2.3-3.6-5.2-3.6-8.5S9.6 5.8 12 3.5z" />
       </svg>
-      <span className="lang-label">{busy ? "…" : on ? "عربي" : "ترجم"}</span>
+      <span className="lang-label">{busy ? "…" : on ? "Arabic" : "ترجم"}</span>
       {failed ? <span className="lang-fail" aria-hidden="true" /> : null}
     </button>
   );
