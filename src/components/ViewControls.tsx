@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MODE_TOKENS, themeVars } from "@/lib/theme";
+import { MODE_PALETTES, themeVars, type ThemeMode } from "@/lib/theme";
 
-const DARK_VARS = themeVars(MODE_TOKENS.dark);
-const LIGHT_VARS = themeVars(MODE_TOKENS.light);
+const VARIANTS = {
+  light: MODE_PALETTES.light.map((entry) => ({ id: entry.id, name: entry.name_ar, vars: themeVars(entry.tokens) })),
+  dark: MODE_PALETTES.dark.map((entry) => ({ id: entry.id, name: entry.name_ar, vars: themeVars(entry.tokens) })),
+};
 
 type Mode = "light" | "dark";
 const KEY = "jc_view";
@@ -12,6 +14,7 @@ const KEY = "jc_view";
 /** Per-visitor appearance: theme mode and brightness, stored in localStorage only. */
 export default function ViewControls() {
   const [mode, setMode] = useState<Mode>("dark");
+  const [variant, setVariant] = useState(0);
   const [brightness, setBrightness] = useState(100);
   const [open, setOpen] = useState(false);
 
@@ -33,10 +36,11 @@ export default function ViewControls() {
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = mode;
-    // The whole app reads these variables, so switching the mode here restyles
-    // every page, card, input and panel at once.
-    const palette = mode === "light" ? LIGHT_VARS : DARK_VARS;
-    for (const [key, value] of Object.entries(palette)) root.style.setProperty(key, value);
+    // The whole app reads these variables, so switching the mode or the palette
+    // here restyles every page, card, input and panel at once.
+    const list = VARIANTS[mode];
+    const chosen = list[variant % list.length];
+    for (const [key, value] of Object.entries(chosen.vars)) root.style.setProperty(key, value);
     root.style.filter = brightness === 100 ? "" : `brightness(${brightness}%)`;
     try {
       window.localStorage.setItem(KEY, JSON.stringify({ mode, brightness }));
@@ -50,11 +54,11 @@ export default function ViewControls() {
     void fetch("/api/theme", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ mode }),
+      body: JSON.stringify({ mode, palette: VARIANTS[mode][variant % VARIANTS[mode].length].id }),
     }).catch(() => {
       /* the choice still holds for this browser */
     });
-  }, [mode, brightness]);
+  }, [mode, brightness, variant]);
 
   return (
     <div className="view-controls">
@@ -80,12 +84,21 @@ export default function ViewControls() {
                 type="button"
                 className="filter-chip"
                 data-on={mode === item}
-                onClick={() => setMode(item)}
+                onClick={() => {
+                  // Pressing the mode you are already in walks to its next
+                  // palette; pressing the other one switches mode.
+                  if (mode === item) setVariant((current) => current + 1);
+                  else {
+                    setMode(item as ThemeMode);
+                    setVariant(0);
+                  }
+                }}
               >
                 {item === "light" ? "فاتح" : "داكن"}
               </button>
             ))}
           </div>
+          <span className="tiny muted">{VARIANTS[mode][variant % VARIANTS[mode].length].name}</span>
           <label className="tiny muted" htmlFor="jc-brightness">
             السطوع {brightness}%
           </label>
