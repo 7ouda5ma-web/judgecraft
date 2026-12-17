@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import ViewControls from "@/components/ViewControls";
 import HeaderMenu from "@/components/HeaderMenu";
+import JsonLd from "@/components/JsonLd";
 import AssistantDock from "@/components/AssistantDock";
 import "./globals.css";
 import { getSettings } from "@/lib/db";
@@ -42,7 +43,9 @@ export const metadata: Metadata = {
     url: SITE_URL,
     images: [
       {
-        url: "/og.png",
+        url: "/og-v2.png",
+        secureUrl: "/og-v2.png",
+        type: "image/png",
         width: 1200,
         height: 630,
         alt: "JudgeCraft — منصة تدريب للمسابقات البرمجية",
@@ -53,7 +56,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "JudgeCraft — منصة سقراط الذكي للبرمجة التنافسية",
     description: "تدرّب على مسائل ICPC بالعربية، مع مصحّح آلي حقيقي ومدرب لا يعطيك الحل.",
-    images: ["/og.png"],
+    images: ["/og-v2.png"],
   },
   robots: { index: true, follow: true },
 };
@@ -123,6 +126,32 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="ar" dir="rtl" style={accentStyle}>
       <body>
+        <JsonLd
+          data={{
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                name: "JudgeCraft",
+                url: "https://thejudgecraft.xyz",
+                inLanguage: "ar",
+                description: "منصة تدريب عربية للبرمجة التنافسية مع مصحّح آلي بأربع لغات ومدرب ذكي.",
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: "https://thejudgecraft.xyz/problems?q={search_term_string}",
+                  "query-input": "required name=search_term_string",
+                },
+              },
+              {
+                "@type": "Organization",
+                name: "JudgeCraft",
+                url: "https://thejudgecraft.xyz",
+                logo: "https://thejudgecraft.xyz/og-v2.png",
+                sameAs: ["https://github.com/7ouda5ma-web/judgecraft"],
+              },
+            ],
+          }}
+        />
         <div className="shell">
           <header className="header">
             <div className="container header-inner">

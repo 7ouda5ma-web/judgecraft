@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { listQuizzes } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "الامتحانات",
-  description: "امتحانات قصيرة بعد كل درس، بدرجة نجاح وتصحيح فوري وشرح لكل سؤال.",
-  alternates: { canonical: "/exams" },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'الامتحانات — JudgeCraft',
+  description: 'امتحانات قصيرة على كل صندوق منهجي مع تصحيح فوري.',
+  path: '/exams',
+});
 
 export default function ExamsPage() {
   const quizzes = listQuizzes();

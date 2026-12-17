@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { contestState, listContests } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "المسابقات",
-  description: "مسابقات JudgeCraft بترتيب ICPC: نقاط، جزاء زمني، وترتيب مباشر.",
-  alternates: { canonical: "/contests" },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'المسابقات — JudgeCraft',
+  description: 'مسابقات برمجية بترتيب حي ونقاط وجزاء على وقت الحل.',
+  path: '/contests',
+});
 
 const STATE_LABEL: Record<string, string> = {
   running: "جارية الآن",

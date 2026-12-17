@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { listBoxes } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "المواد والكتب المنهجية",
-  description: "خمس مواد مرتبة من أساسيات البرمجة إلى البرمجة الديناميكية والرسوم البيانية، بدروسها ومسائلها.",
-  alternates: { canonical: "/boxes" },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'المحتويات — JudgeCraft',
+  description: 'الصناديق المنهجية الخمسة: أساسيات البرمجة، الحلقات والدوال، البادئات والبحث الثنائي، الأمن السيبراني، والمسارات.',
+  path: '/boxes',
+});
 
 export default function BoxesPage() {
   const boxes = listBoxes();

@@ -42,6 +42,11 @@ export function middleware(request: NextRequest) {
   requestHeaders.set("content-security-policy", policy);
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("content-security-policy", policy);
+  // Crawlers and link previews must be able to read the HTML: never no-store, and
+  // always revalidate, so a cached copy can never carry a stale nonce.
+  if (request.method === "GET" && !pathname.startsWith("/ops-") && !request.headers.get("cookie")?.includes("jc_session")) {
+    response.headers.set("cache-control", "public, max-age=0, must-revalidate");
+  }
   return response;
 }
 

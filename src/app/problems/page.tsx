@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { allTopics, difficultyCounts, listProblems } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "المسائل",
-  description: "قائمة مسائل التدريب مع التصنيف والموضوعات، ومصحّح آلي لبايثون وC++.",
-  alternates: { canonical: "/problems" },
-};
+export const metadata: Metadata = pageMeta({
+  title: 'المسائل — JudgeCraft',
+  description: 'أكثر من ٣٥٠ مسألة برمجة بالعربية مع مصحّح آلي بأربع لغات: Python وC++ وC وJava.',
+  path: '/problems',
+});
 
 const DIFFICULTIES = [
   { key: "easy", label: "سهل" },
