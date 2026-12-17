@@ -53,7 +53,7 @@ export default async function MaterialPage({ params }: PageProps) {
       </article>
 
       {quiz ? (
-        <article className="card stack" style={{ gap: 14 }}>
+        <article id="quiz" className="card stack" style={{ gap: 14 }}>
           <h2 className="h3" style={{ margin: 0 }}>
             {quiz.title_ar || "اختبار قصير"}
           </h2>

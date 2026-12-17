@@ -640,6 +640,30 @@ export function gradeQuiz(materialId: number, answers: Record<string, number | s
   };
 }
 
+export interface QuizListing {
+  box_slug: string;
+  box_title: string;
+  material_id: number;
+  slug: string;
+  title_ar: string;
+  pass_pct: number;
+  question_count: number;
+}
+
+/** Every quiz in the curriculum, grouped by the box it belongs to. */
+export function listQuizzes(): QuizListing[] {
+  return getDb()
+    .prepare(
+      `SELECT b.slug AS box_slug, b.title_ar AS box_title, m.id AS material_id, q.slug, q.title_ar, q.pass_pct,
+              (SELECT COUNT(*) FROM quiz_questions qq WHERE qq.quiz_id = q.id) AS question_count
+       FROM quizzes q
+       JOIN materials m ON m.id = q.material_id
+       JOIN boxes b ON b.id = m.box_id
+       ORDER BY b.position ASC, m.position ASC, q.id ASC`,
+    )
+    .all() as QuizListing[];
+}
+
 export function curriculumStats() {
   const db = getDb();
   return {
