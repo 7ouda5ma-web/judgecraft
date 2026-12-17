@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { newGuestId, readGuestId, GUEST_COOKIE } from "@/lib/identity";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { askModel, ASSISTANT_SYSTEM_PROMPT, type ChatTurn } from "@/lib/socrates";
+
+export const dynamic = "force-dynamic";
+export const maxDuration = 60;
+
+interface Body {
+  question?: string;
+  history?: ChatTurn[];
+}
+
+/** The general helper: explains ideas and reviews code, without the coach's guard. */
+export async function POST(request: Request) {
+  const ip = clientIp(request);
+  const guestId = readGuestId(request.headers.get("cookie")) ?? newGuestId();
+  const headers = {
+    "set-cookie": `${GUEST_COOKIE}=${guestId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${process.env.COOKIE_SECURE === "1" ? "; Secure" : ""}`,
+  };
+
+  const blocked = [
+    rateLimit(`assistant:guest:${guestId}`, 12, 60_000),
+    rateLimit(`assistant:ip:${ip}`, 30, 60_000),
+    rateLimit("assistant:global", 60, 60_000),
+  ].find((limit) => !limit.ok);
+  if (blocked) {
+    return NextResponse.json(
+      { error: "تجاوزت عدد الأسئلة المسموح في الدقيقة. انتظر قليلًا.", retryAfter: blocked.retryAfterSeconds },
+      { status: 429, headers },
+    );
+  }
+
+  let body: Body;
+  try {
+    body = (await request.json()) as Body;
+  } catch {
+    return NextResponse.json({ error: "طلب غير صالح." }, { status: 400, headers });
+  }
+  const question = (body.question ?? "").trim().slice(0, 1200);
+  if (question.length < 2) return NextResponse.json({ error: "اكتب سؤالك أولًا." }, { status: 400, headers });
+
+  const history: ChatTurn[] = Array.isArray(body.history)
+    ? body.history
+        .filter((turn) => (turn.role === "user" || turn.role === "assistant") && typeof turn.content === "string")
+        .slice(-8)
+        .map((turn) => ({ role: turn.role, content: turn.content.slice(0, 1500) }))
+    : [];
+
+  const { text } = await askModel(
+    [{ role: "assistant", content: ASSISTANT_SYSTEM_PROMPT }, ...history, { role: "user", content: question }],
+    400,
+  );
+
+  if (!text) {
+    return NextResponse.json(
+      { reply: "المساعد غير متاح الآن. جرّب بعد قليل، أو اسأل سقراط داخل صفحة المسألة.", mode: "stub" },
+      { headers },
+    );
+  }
+  return NextResponse.json({ reply: text, mode: "model" }, { headers });
+}

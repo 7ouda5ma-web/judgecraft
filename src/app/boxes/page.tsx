@@ -1,0 +1,53 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { listBoxes } from "@/lib/db";
+import { renderMarkdown } from "@/lib/markdown";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "المواد والكتب المنهجية",
+  description: "خمس مواد مرتبة من أساسيات البرمجة إلى البرمجة الديناميكية والرسوم البيانية، بدروسها ومسائلها.",
+  alternates: { canonical: "/boxes" },
+};
+
+export default function BoxesPage() {
+  const boxes = listBoxes();
+  return (
+    <div className="stack" style={{ gap: 20 }}>
+      <div className="section-head">
+        <h1 className="h2">المواد والكتب المنهجية</h1>
+        <span className="chip chip-gold">{boxes.length} مواد</span>
+      </div>
+      <p className="muted small" style={{ margin: 0 }}>
+        خمس مسارات مرتبة من الأساسيات إلى الرسوم البيانية. كل مادة تحتوي دروسها وصفحاتها ومسائلها بالترتيب.
+      </p>
+
+      <div className="stack" style={{ gap: 14 }}>
+        {boxes.map((box, index) => (
+          <article key={box.slug} className="card stack" style={{ gap: 8 }}>
+            <div className="row">
+              <span className="book-tag">المادة {index + 1}</span>
+              <h2 className="h3" style={{ margin: 0 }}>
+                <Link href={`/boxes/${box.slug}`} className="gold">
+                  {box.title_ar}
+                </Link>
+              </h2>
+              <span className="spacer" />
+              <span className="chip tiny">{box.material_count} مادة</span>
+            </div>
+            {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{box.subtitle_ar}</p> : null}
+            {box.description_ar ? (
+              <div className="statement small" dangerouslySetInnerHTML={{ __html: renderMarkdown(box.description_ar) }} />
+            ) : null}
+            <div className="row">
+              <Link href={`/boxes/${box.slug}`} className="btn btn-sm btn-gold">
+                افتح المادة
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}

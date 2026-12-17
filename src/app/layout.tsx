@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import ViewControls from "@/components/ViewControls";
+import AssistantDock from "@/components/AssistantDock";
 import "./globals.css";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
@@ -122,6 +123,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <span>BATU ICPC Community · جامعة برج العرب التكنولوجية</span>
             </div>
           </footer>
+          <AssistantDock />
         </div>
       </body>
     </html>
