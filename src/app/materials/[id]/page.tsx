@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { OG_IMAGE } from "@/lib/seo";
+import JsonLd from "@/components/JsonLd";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getMaterial, getQuizForMaterial, getUpload } from "@/lib/db";
@@ -17,10 +19,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const material = getMaterial(Number(id));
   if (!material) return { title: "مادة غير موجودة" };
+  const description = `${material.title_ar} — ${material.box_title}`;
+  const path = `/materials/${material.id}`;
   return {
     title: material.title_ar,
-    description: `${material.title_ar} — ${material.box_title}`,
-    alternates: { canonical: `/materials/${material.id}` },
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "article",
+      locale: "ar_EG",
+      siteName: "JudgeCraft",
+      title: material.title_ar,
+      description,
+      url: path,
+      images: [{ url: OG_IMAGE, width: 1200, height: 630, type: "image/png", alt: material.title_ar }],
+    },
+    twitter: { card: "summary_large_image", title: material.title_ar, description, images: [OG_IMAGE] },
   };
 }
 
@@ -33,7 +47,18 @@ export default async function MaterialPage({ params }: PageProps) {
   const videoId = material.kind === "video" ? youtubeIdFrom(material.body_md || "") : null;
 
   return (
-    <div className="stack" style={{ gap: 18 }}>
+    <>
+      <JsonLd data={{
+        "@context": "https://schema.org",
+        "@type": "LearningResource",
+        name: material.title_ar,
+        description: `${material.title_ar} — ${material.box_title}`,
+        inLanguage: "ar",
+        learningResourceType: material.kind === "video" ? "Video" : "Article",
+        url: `https://thejudgecraft.xyz/materials/${material.id}`,
+        isPartOf: { "@type": "Course", name: material.box_title, provider: { "@type": "Organization", name: "JudgeCraft", url: "https://thejudgecraft.xyz" } },
+      }} />
+      <div className="stack" style={{ gap: 18 }}>
       <nav className="row small muted" aria-label="مسار التنقل">
         <Link href="/">الرئيسية</Link>
         <span>/</span>
@@ -93,5 +118,6 @@ export default async function MaterialPage({ params }: PageProps) {
         </article>
       ) : null}
     </div>
+      </>
   );
 }
