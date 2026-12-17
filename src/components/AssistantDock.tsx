@@ -139,10 +139,6 @@ export default function AssistantDock() {
         </div>
       ) : null}
       <button className="dock-btn" type="button" onClick={() => setOpen((value) => !value)} aria-label="المساعد">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-          <path d="M12 3a7 7 0 0 1 7 7c0 2.2-1 3.6-2.4 4.7-.9.7-1.6 1.3-1.6 2.3H9c0-1-.7-1.6-1.6-2.3C6 13.6 5 12.2 5 10a7 7 0 0 1 7-7z" />
-          <path d="M9.5 20h5" />
-        </svg>
         <span>المساعد</span>
       </button>
     </div>
