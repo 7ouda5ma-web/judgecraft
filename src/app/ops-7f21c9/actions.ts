@@ -8,6 +8,7 @@ import { audit, getDb, saveUpload } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { revealPassword, setStatus } from "@/lib/credentials";
 import { notifyOwner, notifyUser } from "@/lib/notifications";
+import { pushReady } from "@/lib/push";
 
 /** Only the configured primary owner may act on other owner accounts. */
 async function requirePrimaryOwner() {
@@ -549,4 +550,22 @@ export async function resendPassword(form: FormData) {
   }
   log(owner.email, "user.resend_password", row.email);
   revalidatePath("/ops-7f21c9/users");
+}
+
+
+/* ------------------------------- push test ------------------------------- */
+
+/** One press proves the phone can receive a system notification. */
+export async function sendTestPush() {
+  const owner = await requireOwner();
+  if (!pushReady()) return;
+  notifyOwner(
+    "system",
+    "إشعار تجربة من JudgeCraft",
+    "لو وصلتك الرسالة دي، إشعارات النظام شغالة.",
+    "/notifications",
+    "Test notification from JudgeCraft",
+  );
+  log(owner.email, "push.test", owner.email);
+  revalidatePath("/notifications");
 }

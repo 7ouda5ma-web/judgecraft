@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { listNotifications, markAllRead, unreadCount } from "@/lib/notifications";
+import PushSetup from "@/components/PushSetup";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الإشعارات", alternates: { canonical: "/notifications" } };
@@ -58,6 +59,11 @@ export default async function NotificationsPage() {
             </form>
           ) : null}
         </div>
+      </div>
+
+      <div className="card stack" style={{ gap: 8 }}>
+        <strong className="small">إشعارات النظام على الجهاز</strong>
+        <PushSetup />
       </div>
 
       {rows.length === 0 ? (

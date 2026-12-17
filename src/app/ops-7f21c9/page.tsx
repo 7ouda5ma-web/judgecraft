@@ -6,6 +6,7 @@ import { curriculumStats, getDb, platformStats } from "@/lib/db";
 import { judgeLoad, judgeReady, runnerMode } from "@/lib/judge";
 import { providerChain } from "@/lib/socrates";
 import AdminNav from "./AdminNav";
+import { sendTestPush } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -112,7 +113,14 @@ export default async function AdminDashboard() {
         <h1 className="h2" style={{ margin: 0 }}>
           لوحة المشرف
         </h1>
-        <p className="tiny muted" style={{ margin: "6px 0 0" }}>
+        <form action={sendTestPush} className="card row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
+        <strong className="small">إشعار تجربة</strong>
+        <span className="tiny muted">بيتبعت إشعار نظام للحسابات اللي فعّلت الإشعارات على جهازها.</span>
+        <span className="spacer" />
+        <button type="submit" className="btn btn-sm btn-gold">ابعت إشعار تجربة</button>
+      </form>
+
+      <p className="tiny muted" style={{ margin: "6px 0 0" }}>
           كل حاجة من الواجهة: صناديق، مواد، صفحات، ملفات، وإعدادات — بدون كود.
         </p>
       </div>

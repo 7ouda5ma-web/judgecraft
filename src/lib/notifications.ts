@@ -1,4 +1,5 @@
 import { getDb } from "./db";
+import { pushNotification } from "./push";
 import type { User } from "./auth";
 
 /**
@@ -56,7 +57,7 @@ export function notify(input: {
 }): void {
   try {
     ensure();
-    getDb()
+    const info = getDb()
       .prepare(
         "INSERT INTO notifications (audience, user_id, kind, title_ar, title_en, body_ar, href, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
       )
@@ -70,6 +71,16 @@ export function notify(input: {
         input.href ?? "",
         Math.floor(Date.now() / 1000),
       );
+    // The same event also goes out as a system notification, so a closed phone
+    // still gets it. The English line is what the notification shows.
+    pushNotification({
+      audience: input.audience === "all" ? "owner" : input.audience,
+      userId: input.userId ?? null,
+      title: input.titleEn || input.title,
+      body: input.body ?? "",
+      url: input.href || "/notifications",
+    });
+    void info;
   } catch {
     /* a notification must never break the action it describes */
   }
