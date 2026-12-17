@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } from "@/lib/db";
+import { LaptopFrame, SocratesBust } from "@/components/HeroArt";
 
 export const dynamic = "force-dynamic";
 
@@ -108,8 +109,11 @@ export default function HomePage() {
               تحدّي متوسط
             </Link>
           </div>
-          <ProductPreview />
+          <LaptopFrame>
+            <ProductPreview />
+          </LaptopFrame>
         </div>
+        <SocratesBust />
       </section>
 
       <section className="stat-row">
