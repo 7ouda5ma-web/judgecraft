@@ -664,6 +664,72 @@ export function listQuizzes(): QuizListing[] {
     .all() as QuizListing[];
 }
 
+export interface WeaknessTopic {
+  topic: string;
+  attempts: number;
+  failures: number;
+  verdicts: { verdict: string; count: number }[];
+  worst: string;
+  lastAt: number;
+  lastProblem: { slug: string; title_ar: string } | null;
+}
+
+/**
+ * Groups a visitor's own submissions by problem topic and verdict. A problem
+ * carries several topics, so one failed submission counts once for each topic
+ * it touches: that is what makes the map useful for choosing what to practise.
+ */
+export function weaknessByTopic(guestId: string): WeaknessTopic[] {
+  if (!guestId) return [];
+  const rows = getDb()
+    .prepare(
+      `SELECT p.slug, p.title_ar, p.topics, s.verdict, s.created_at
+       FROM submissions s JOIN problems p ON p.id = s.problem_id
+       WHERE s.guest_id = ? AND s.finished_at IS NOT NULL
+       ORDER BY s.created_at DESC`,
+    )
+    .all(guestId) as { slug: string; title_ar: string; topics: string; verdict: string; created_at: number }[];
+
+  const byTopic = new Map<string, WeaknessTopic>();
+  for (const row of rows) {
+    let topics: string[] = [];
+    try {
+      const parsed = JSON.parse(row.topics) as unknown;
+      if (Array.isArray(parsed)) topics = parsed.filter((item): item is string => typeof item === "string");
+    } catch {
+      topics = [];
+    }
+    if (topics.length === 0) topics = ["general"];
+    for (const topic of topics) {
+      let entry = byTopic.get(topic);
+      if (!entry) {
+        entry = { topic, attempts: 0, failures: 0, verdicts: [], worst: "", lastAt: 0, lastProblem: null };
+        byTopic.set(topic, entry);
+      }
+      entry.attempts += 1;
+      if (row.verdict !== "AC") {
+        entry.failures += 1;
+        const bucket = entry.verdicts.find((item) => item.verdict === row.verdict);
+        if (bucket) bucket.count += 1;
+        else entry.verdicts.push({ verdict: row.verdict, count: 1 });
+      }
+      if (row.created_at > entry.lastAt) {
+        entry.lastAt = row.created_at;
+        entry.lastProblem = { slug: row.slug, title_ar: row.title_ar };
+      }
+    }
+  }
+
+  return [...byTopic.values()]
+    .filter((entry) => entry.failures > 0)
+    .map((entry) => {
+      entry.verdicts.sort((a, b) => b.count - a.count);
+      entry.worst = entry.verdicts[0]?.verdict ?? "";
+      return entry;
+    })
+    .sort((a, b) => b.failures - a.failures || b.lastAt - a.lastAt);
+}
+
 export function curriculumStats() {
   const db = getDb();
   return {
