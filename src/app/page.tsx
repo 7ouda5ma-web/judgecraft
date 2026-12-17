@@ -48,10 +48,14 @@ const BOOKS = [
 function ProductPreview() {
   return (
     <div className="preview-wrap">
-      <div className="preview-frame">
-        <div className="preview-bar"><i /><i /><i /></div>
-        <div className="preview-shots">
-          <div className="preview-turn">
+      <div className="preview-turn-frame">
+        <div className="preview-frame">
+          <div className="preview-bar">
+            <i />
+            <i />
+            <i />
+          </div>
+          <div className="preview-shots">
             <div className="preview-clip">
               {["/art/preview-shot-1.png", "/art/preview-shot-2.png", "/art/preview-shot-3.png"].map((src, index) => (
                 <img
