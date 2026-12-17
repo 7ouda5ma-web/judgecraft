@@ -18,6 +18,7 @@ import { themeStyle, tokensFromSettings } from "@/lib/theme";
 import { getSettings } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { cookies } from "next/headers";
+import { lastActivity } from "@/lib/progress";
 
 
 /**
@@ -155,7 +156,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="ar" dir="rtl" data-theme={tokens.mode} style={{ ...themeStyle(settings), colorScheme: tokens.mode }}>
       <body>
-        <Greeting role={user?.role} name={user?.display_name || undefined} guestName={guestName} />
+        <Greeting
+          role={user?.role}
+          name={user?.display_name || undefined}
+          guestName={guestName}
+          resume={user ? lastActivity(user.id) : null}
+        />
         <CardInteractions />
         {user ? null : (
           <GoogleOneTap clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""} nonce={head.get("x-nonce") || ""} />

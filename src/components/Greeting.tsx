@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 
-const SEEN_KEY = "jc_welcome_seen";
 const LAST_KEY = "jc_welcome_last";
+// Module state survives client-side navigation but resets on a real page load,
+// so the welcome shows on every load and refresh, and never on a soft nav.
+let shownThisLoad = false;
 
 const STUDENT_LINES = [
   (name: string) => `أهلاً بيك يا ${name}`,
@@ -40,7 +42,17 @@ function pickLine(bucket: string, lines: string[]): string {
  * hour is read in the browser (Cairo time) so a cached page never shows the
  * wrong part of the day, and the banner slides away by itself.
  */
-export default function Greeting({ role, name, guestName }: { role?: string; name?: string; guestName?: string }) {
+export default function Greeting({
+  role,
+  name,
+  guestName,
+  resume,
+}: {
+  role?: string;
+  name?: string;
+  guestName?: string;
+  resume?: { label: string; kind: string } | null;
+}) {
   const [text, setText] = useState("");
   const [visible, setVisible] = useState(false);
   const [asked, setAsked] = useState(false);
@@ -48,12 +60,8 @@ export default function Greeting({ role, name, guestName }: { role?: string; nam
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    try {
-      if (window.sessionStorage.getItem(SEEN_KEY) === "1") return;
-      window.sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      /* the banner still shows without storage */
-    }
+    if (shownThisLoad) return;
+    shownThisLoad = true;
 
     const hour = Number(
       new Intl.DateTimeFormat("en-GB", { hour: "2-digit", hour12: false, timeZone: "Africa/Cairo" }).format(new Date()),
@@ -61,7 +69,13 @@ export default function Greeting({ role, name, guestName }: { role?: string; nam
 
     if (role) {
       const label = name?.trim() || "بطل";
-      setText(pickLine("student", STUDENT_LINES.map((line) => line(label))));
+      // A member who was somewhere gets the place they stopped at, so the card
+      // picks up the thread instead of just saying hello.
+      setText(
+        resume?.label
+          ? `${pickLine("student", STUDENT_LINES.map((line) => line(label)))} — كنت واقف عند ${resume.label}`
+          : pickLine("student", STUDENT_LINES.map((line) => line(label))),
+      );
     } else if (guestName?.trim()) {
       // A visitor who told us their name is greeted by it, exactly like a member.
       setText(pickLine("student", STUDENT_LINES.map((line) => line(guestName.trim()))));
@@ -82,7 +96,7 @@ export default function Greeting({ role, name, guestName }: { role?: string; nam
       window.clearTimeout(show);
       if (hide) window.clearTimeout(hide);
     };
-  }, [role, name, guestName]);
+  }, [role, name, guestName, resume]);
 
   async function saveName() {
     const value = typed.trim();
