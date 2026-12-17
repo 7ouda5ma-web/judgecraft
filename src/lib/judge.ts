@@ -220,7 +220,11 @@ function normalise(text: string): string {
  */
 function effectiveMemoryMb(language: Language, memoryMb: number): number {
   if (language === "python") return Math.max(memoryMb, 512);
-  if (language === "java") return Math.max(memoryMb, 1024);
+  // The JVM reserves address space for thread stacks, the code cache and its own
+  // mappings before it runs a line of student code; under 1 GB the address-space
+  // limit stops it from even starting a thread. The heap a solution may hold is
+  // still the problem's limit, because it is capped with -Xmx.
+  if (language === "java") return Math.max(memoryMb, 2048);
   return memoryMb;
 }
 
