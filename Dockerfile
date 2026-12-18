@@ -17,10 +17,14 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 g++ gcc openjdk-17-jdk-headless ca-certificates tini gosu \
  && rm -rf /var/lib/apt/lists/*
 
-# The launcher that confines student code (rlimits + seccomp, no sockets).
+# The launcher that confines student code (rlimits + seccomp, no sockets) and
+# then drops root to nobody. The server runs as node, so this is the one
+# setuid-root helper in the image: it needs that to be able to drop the
+# privilege at all, and it never runs anything as root.
 COPY runner/jcrun.c /tmp/jcrun.c
 RUN gcc -O2 -o /usr/local/bin/jcrun /tmp/jcrun.c \
- && chmod 755 /usr/local/bin/jcrun \
+ && chown root:root /usr/local/bin/jcrun \
+ && chmod 4755 /usr/local/bin/jcrun \
  && rm -f /tmp/jcrun.c
 
 WORKDIR /app
