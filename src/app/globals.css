@@ -196,6 +196,10 @@ code, pre, .mono {
 .statement code { background: rgb(var(--primary-rgb) / 0.8); padding: 1px 6px; border-radius: 6px; font-size: 13px; }
 .statement pre { background: rgb(var(--primary-rgb) / 0.85); padding: 12px; border-radius: 12px; overflow-x: auto; border: 1px solid rgb(var(--line-rgb) / 0.07); }
 .statement table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+/* A wide block inside a statement scrolls in its own box instead of stretching
+   the card past the screen, which on a phone pushed the card off the left edge. */
+.card, .statement { max-width: 100%; min-width: 0; }
+.statement table { display: block; overflow-x: auto; }
 .statement th, .statement td { border: 1px solid rgb(var(--line-rgb) / 0.1); padding: 6px 10px; text-align: start; }
 
 .sample { display: grid; gap: 10px; grid-template-columns: 1fr; }
