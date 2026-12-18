@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
+import { readGuestId } from "@/lib/identity";
+import { ownerKey } from "@/lib/ownership";
 import { getDb } from "@/lib/db";
 import { cairoDay, gradeAnswer } from "@/lib/daily";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -24,10 +26,12 @@ export async function POST(request: Request) {
 
   const graded = gradeAnswer(questionId, String(body.answer ?? ""));
   const user = await currentUser();
-  if (user) {
+  const guestId = readGuestId(request.headers.get("cookie")) ?? "";
+  const owner = ownerKey(user?.id ?? null, guestId);
+  if (owner && owner !== "g:") {
     getDb()
-      .prepare("INSERT INTO daily_answers (user_id, day, question_id, correct, created_at) VALUES (?, ?, ?, ?, ?)")
-      .run(user.id, cairoDay(), questionId, graded.correct ? 1 : 0, Math.floor(Date.now() / 1000));
+      .prepare("INSERT INTO daily_answers (owner, user_id, day, question_id, correct, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .run(owner, user?.id ?? null, cairoDay(), questionId, graded.correct ? 1 : 0, Math.floor(Date.now() / 1000));
   }
   return NextResponse.json(graded);
 }

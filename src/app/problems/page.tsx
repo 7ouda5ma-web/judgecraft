@@ -4,7 +4,8 @@ import { collectionJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { topicAr } from "@/lib/topics-ar";
 import ScrollToResults from "@/components/ScrollToResults";
-import { allTopics, difficultyCounts, listProblems } from "@/lib/db";
+import { allTopics, difficultyCounts, listProblems, solvedSlugsForOwner } from "@/lib/db";
+import { currentViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
 
@@ -40,6 +41,10 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
   const topic = params.topic || "";
 
   const problems = listProblems({ q, difficulty, topic });
+  // Solved problems are read from the student's own submissions, so the tick
+  // follows the account and not the browser.
+  const viewer = await currentViewer();
+  const solved = solvedSlugsForOwner(viewer.owner);
   const topics = allTopics();
   const counts = difficultyCounts();
   const filtered = Boolean(q || difficulty || topic);
@@ -151,6 +156,7 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
                   </div>
                 </div>
                 <div className="problem-side">
+                  {solved.has(problem.slug) ? <span className="chip chip-easy" title="محلولة على حسابك">✓ محلولة</span> : null}
                   <span className={`chip chip-${problem.difficulty}`}>
                     {DIFFICULTIES.find((d) => d.key === problem.difficulty)?.label ?? problem.difficulty}
                   </span>

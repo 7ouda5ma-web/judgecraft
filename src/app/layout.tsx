@@ -20,6 +20,7 @@ import { getDb, getSettings } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { cookies } from "next/headers";
 import { lastActivity } from "@/lib/progress";
+import { ownerKey } from "@/lib/ownership";
 
 
 /**
@@ -204,7 +205,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           role={user?.role}
           name={user?.display_name || undefined}
           guestName={guestName}
-          resume={user ? lastActivity(user.id) : null}
+          resume={lastActivity(ownerKey(user?.id ?? null, guestId))}
         />
         <CardInteractions />
         {user ? null : (

@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { topicAr } from "@/lib/topics-ar";
-import { cookies } from "next/headers";
 import { recentDiagnoses, weaknessByCategory, weaknessByTopic, weaknessSummary } from "@/lib/db";
-import { GUEST_COOKIE } from "@/lib/identity";
+import { currentViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
 
@@ -44,12 +43,11 @@ function when(milliseconds: number): string {
 }
 
 export default async function WeaknessPage() {
-  const cookieStore = await cookies();
-  const guestId = cookieStore.get(GUEST_COOKIE)?.value ?? "";
-  const topics = weaknessByTopic(guestId);
-  const categories = weaknessByCategory(guestId);
-  const summary = weaknessSummary(guestId);
-  const diagnoses = recentDiagnoses(guestId);
+  const viewer = await currentViewer();
+  const topics = weaknessByTopic(viewer.owner);
+  const categories = weaknessByCategory(viewer.owner);
+  const summary = weaknessSummary(viewer.owner);
+  const diagnoses = recentDiagnoses(viewer.owner);
   const failures = topics.reduce((sum, topic) => sum + topic.failures, 0);
 
   return (

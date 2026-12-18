@@ -1,17 +1,20 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
-import { newGuestId, readGuestId } from "@/lib/identity";
+import { currentUser } from "@/lib/auth";
+import { ownerKey } from "@/lib/ownership";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const guestId = readGuestId(request.headers.get("cookie")) ?? newGuestId();
+  const user = await currentUser();
+  const guestId = (request.headers.get("cookie") ?? "").match(/jc_guest=([A-Za-z0-9_-]{16,64})/)?.[1] ?? "";
+  const owner = ownerKey(user?.id ?? null, guestId);
   const row = getDb()
     .prepare(
-      "SELECT id, language, verdict, passed, total, runtime_ms, failed_idx, detail_ar, created_at FROM submissions WHERE id = ?",
+      "SELECT id, language, verdict, passed, total, runtime_ms, failed_idx, detail_ar, created_at FROM submissions WHERE id = ? AND owner = ?",
     )
-    .get(id) as
+    .get(id, owner) as
     | {
         id: string;
         language: string;
@@ -25,5 +28,5 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
       }
     | undefined;
   if (!row) return NextResponse.json({ error: "الإرسال غير موجود." }, { status: 404 });
-  return NextResponse.json({ ...row, guest: guestId.slice(0, 6) });
+  return NextResponse.json({ ...row, owner: owner.startsWith("g:") ? "guest" : "account" });
 }

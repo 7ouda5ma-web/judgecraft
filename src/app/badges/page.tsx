@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
-import { currentUser } from "@/lib/auth";
+import { currentViewer } from "@/lib/viewer";
 import { badgesFor } from "@/lib/badges";
 import { progressOverview } from "@/lib/progress";
 
@@ -14,9 +14,10 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default async function BadgesPage() {
-  const user = await currentUser();
-  const badges = badgesFor(user?.id ?? null);
-  const overview = progressOverview(user?.id ?? null);
+  const viewer = await currentViewer();
+  const user = viewer.user;
+  const badges = badgesFor(viewer.owner);
+  const overview = progressOverview(viewer.owner);
   const earned = badges.filter((badge) => badge.earned).length;
 
   return (

@@ -148,7 +148,11 @@ export async function POST(request: Request) {
     );
 
   const newId = Number(info.lastInsertRowid);
-  // Everything this browser did before asking for an account is now theirs.
+  // Everything this browser did before asking for an account is now theirs:
+  // solved problems, quiz answers, rating, mistakes and the streak move onto
+  // the account now, so they are waiting for the student whichever device they
+  // sign in from once the request is approved.
+  adoptGuest(newId, readGuestId(request.headers.get("cookie")));
   linkVisits(readGuestId(request.headers.get("cookie")) ?? "", newId);
   // The password is generated once and kept encrypted so the same one can be sent
   // again later; nothing goes out to the member before the owner approves.

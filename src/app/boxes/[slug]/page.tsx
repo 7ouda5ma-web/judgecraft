@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getBox, listMaterials, videosForBox } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
 import { embedUrl, watchUrl } from "@/lib/videos";
-import { currentUser } from "@/lib/auth";
+import { currentViewer } from "@/lib/viewer";
 import { boxProgress, doneMaterialIds } from "@/lib/progress";
 
 export const dynamic = "force-dynamic";
@@ -38,9 +38,10 @@ export default async function BoxPage({ params }: PageProps) {
   if (!box) notFound();
   const materials = listMaterials(box.id);
   const videos = videosForBox(box.slug);
-  const user = await currentUser();
-  const progress = boxProgress(user?.id ?? null, box.id);
-  const finished = doneMaterialIds(user?.id ?? null, box.id);
+  const viewer = await currentViewer();
+  const user = viewer.user;
+  const progress = boxProgress(viewer.owner, box.id);
+  const finished = doneMaterialIds(viewer.owner, box.id);
   const pct = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (

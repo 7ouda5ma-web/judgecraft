@@ -62,11 +62,11 @@ export function dailyQuestions(_guestId: string | null, day: string): DailyQuest
 }
 
 /** How many days in a row the student showed up, counting back from today (or yesterday). */
-export function streakFor(userId: number | null, day: string): number {
-  if (!userId) return 0;
+export function streakFor(owner: string, day: string): number {
+  if (!owner) return 0;
   const rows = getDb()
-    .prepare("SELECT day FROM daily_activity WHERE user_id = ? ORDER BY day DESC LIMIT 400")
-    .all(userId) as { day: string }[];
+    .prepare("SELECT day FROM daily_activity WHERE owner = ? ORDER BY day DESC LIMIT 400")
+    .all(owner) as { day: string }[];
   const days = new Set(rows.map((row) => row.day));
   let cursor = day;
   if (!days.has(cursor)) {
@@ -82,10 +82,11 @@ export function streakFor(userId: number | null, day: string): number {
   return streak;
 }
 
-export function markToday(userId: number, day: string): void {
+export function markToday(owner: string, day: string): void {
+  if (!owner) return;
   getDb()
-    .prepare("INSERT INTO daily_activity (user_id, day, created_at) VALUES (?, ?, ?) ON CONFLICT(user_id, day) DO NOTHING")
-    .run(userId, day, Math.floor(Date.now() / 1000));
+    .prepare("INSERT INTO daily_activity (owner, day, created_at) VALUES (?, ?, ?) ON CONFLICT(owner, day) DO NOTHING")
+    .run(owner, day, Math.floor(Date.now() / 1000));
 }
 
 /** Grades one answer on the server; the key never reaches the browser. */

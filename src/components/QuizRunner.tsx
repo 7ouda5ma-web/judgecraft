@@ -1,12 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 export interface QuizQuestion {
   idx: number;
   type: string;
   prompt: string;
   options: string[];
+}
+
+/** One question this student already answered, read back from the server. */
+export interface SavedAnswer {
+  idx: number;
+  given: number | string;
+  correct: boolean;
 }
 
 interface GradeResult {
@@ -30,12 +37,22 @@ export default function QuizRunner({
   materialId,
   questions,
   passPct,
+  saved = [],
 }: {
   materialId: number;
   questions: QuizQuestion[];
   passPct: number;
+  saved?: SavedAnswer[];
 }) {
-  const [answers, setAnswers] = useState<Record<number, number | string>>({});
+  // The answers the server already holds for this student are the starting
+  // point: a question they solved is shown solved the moment the page opens,
+  // on this device or any other.
+  const savedByIndex = useMemo(() => new Map(saved.map((item) => [item.idx, item])), [saved]);
+  const [answers, setAnswers] = useState<Record<number, number | string>>(() => {
+    const initial: Record<number, number | string> = {};
+    for (const item of saved) initial[item.idx] = item.given;
+    return initial;
+  });
   const [grade, setGrade] = useState<Grade | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -43,6 +60,12 @@ export default function QuizRunner({
   const answered = questions.filter((question) => {
     const value = answers[question.idx];
     return typeof value === "string" ? value.trim().length > 0 : typeof value === "number";
+  }).length;
+
+  const solvedCount = questions.filter((question) => {
+    const result = grade?.results.find((item) => item.idx === question.idx);
+    if (result) return result.correct;
+    return savedByIndex.get(question.idx)?.correct === true;
   }).length;
 
   async function submit() {
@@ -85,13 +108,29 @@ export default function QuizRunner({
             {grade.passed ? "ناجح" : "مش ناجح"} — النجاح بيحتاج {grade.passPct}%
           </span>
         </div>
+      ) : solvedCount > 0 ? (
+        <div className="card stack" style={{ gap: 6 }}>
+          <strong>
+            إجاباتك محفوظة على حسابك: {solvedCount} من {questions.length} صح
+          </strong>
+          <span className="small muted">الأسئلة اللي حليتها صح متعلّمة تحت، وتقدر تعيد المحاولة في أي وقت.</span>
+        </div>
       ) : null}
 
       {questions.map((question, index) => {
         const result = resultFor(question.idx);
+        const prior = savedByIndex.get(question.idx);
+        const solved = result ? result.correct : prior?.correct === true;
         return (
-          <fieldset key={question.idx} className="card stack" style={{ gap: 8, border: 0, margin: 0 }}>
-            <legend className="small muted">سؤال {index + 1}</legend>
+          <fieldset
+            key={question.idx}
+            className="card stack"
+            style={{ gap: 8, border: 0, margin: 0, outline: solved ? "1px solid var(--ok, #2f9e6f)" : undefined }}
+          >
+            <legend className="small muted">
+              سؤال {index + 1}
+              {solved ? <span className="chip chip-easy tiny" style={{ marginInlineStart: 8 }}>✓ محلولة</span> : null}
+            </legend>
             <p style={{ margin: 0, fontWeight: 600 }}>{question.prompt}</p>
             {question.options.length === 0 ? (
               <input

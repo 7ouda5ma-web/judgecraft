@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
 import { pageMeta } from "@/lib/seo";
-import { currentUser } from "@/lib/auth";
-import { GUEST_COOKIE } from "@/lib/identity";
+import { currentViewer } from "@/lib/viewer";
 import { cairoDay, dailyQuestions, problemOfDay, streakFor } from "@/lib/daily";
 import DailyQuiz from "@/components/DailyQuiz";
 
@@ -19,11 +17,11 @@ const DIFFICULTY: Record<string, string> = { easy: "سهل", medium: "متوسط
 
 export default async function DailyPage() {
   const day = cairoDay();
-  const user = await currentUser();
-  const guestId = (await cookies()).get(GUEST_COOKIE)?.value ?? null;
+  const viewer = await currentViewer();
+  const user = viewer.user;
   const problem = problemOfDay(day);
-  const questions = dailyQuestions(guestId, day);
-  const streak = streakFor(user?.id ?? null, day);
+  const questions = dailyQuestions(viewer.guestId || null, day);
+  const streak = streakFor(viewer.owner, day);
   const prettyDay = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "full" }).format(new Date());
 
   return (

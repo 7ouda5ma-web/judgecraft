@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cookies } from "next/headers";
 import { contestParticipantCount, contestProblems, contestSolvedSlugs, contestStandings, contestState, getContest, isContestParticipant } from "@/lib/db";
-import { GUEST_COOKIE } from "@/lib/identity";
+import { currentViewer } from "@/lib/viewer";
 import Countdown from "@/components/Countdown";
 import JoinContest from "@/components/JoinContest";
 import { topicAr } from "@/lib/topics-ar";
@@ -46,9 +45,9 @@ export default async function ContestPage({ params }: PageProps) {
   const state = contestState(contest);
   const problems = contestProblems(contest.id);
   const standings = contestStandings(contest);
-  const guestId = (await cookies()).get(GUEST_COOKIE)?.value ?? "";
-  const joined = isContestParticipant(contest.id, guestId);
-  const solvedSlugs = contestSolvedSlugs(contest, guestId);
+  const viewer = await currentViewer();
+  const joined = isContestParticipant(contest.id, viewer.owner);
+  const solvedSlugs = contestSolvedSlugs(contest, viewer.owner);
   const participants = contestParticipantCount(contest.id);
   const topics = [...new Set(problems.flatMap((problem) => (problem as { topics?: string[] }).topics ?? []))].slice(0, 6);
   const totalPoints = problems.reduce((sum, problem) => sum + (problem.points ?? 0), 0);

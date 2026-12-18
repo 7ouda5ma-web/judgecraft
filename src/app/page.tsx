@@ -3,7 +3,7 @@ import { allTopics, curriculumStats, listBoxes, listProblems, platformStats } fr
 import { SocratesBust } from "@/components/HeroArt";
 import InteractiveLaptop from "@/components/InteractiveLaptop";
 import PreviewFlip from "@/components/PreviewFlip";
-import { currentUser } from "@/lib/auth";
+import { currentViewer } from "@/lib/viewer";
 import { lastActivity, progressOverview } from "@/lib/progress";
 
 export const dynamic = "force-dynamic";
@@ -48,14 +48,15 @@ const BOOKS = [
 
 
 export default async function HomePage() {
-  const user = await currentUser();
+  const viewer = await currentViewer();
+  const user = viewer.user;
   const stats = platformStats();
   const topics = allTopics().slice(0, 8);
   const featured = listProblems().slice(0, 6);
   const boxes = listBoxes();
   const curriculum = curriculumStats();
-  const resume = lastActivity(user?.id ?? null);
-  const overview = progressOverview(user?.id ?? null);
+  const resume = lastActivity(viewer.owner);
+  const overview = progressOverview(viewer.owner);
   const RESUME_KIND: Record<string, string> = { material: "درس", quiz: "كويز", problem: "مسألة" };
 
   return (

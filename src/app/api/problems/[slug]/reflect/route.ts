@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import { getProblem, saveReflection, submissionForGuest } from "@/lib/db";
+import { getProblem, saveReflection, submissionForOwner } from "@/lib/db";
+import { currentUser } from "@/lib/auth";
+import { ownerKey } from "@/lib/ownership";
 import { classifyReflection } from "@/lib/diagnose";
 import { readGuestId } from "@/lib/identity";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -21,15 +23,17 @@ interface Body {
 export async function POST(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const guestId = readGuestId(request.headers.get("cookie"));
+  const user = await currentUser();
+  const owner = ownerKey(user?.id ?? null, guestId);
   const ip = clientIp(request);
 
   const fail = (status: number, error: string, retryAfter?: number) =>
     NextResponse.json({ error, retryAfter }, { status });
 
-  if (!guestId) return fail(400, "ابدأ من صفحة المسألة بعد إرسال محاولة.");
+  if (!guestId && !user) return fail(400, "ابدأ من صفحة المسألة بعد إرسال محاولة.");
 
   const blocked = [
-    rateLimit(`reflect:guest:${guestId}`, 6, 60_000),
+    rateLimit(`reflect:guest:${owner}`, 6, 60_000),
     rateLimit(`reflect:ip:${ip}`, 20, 60_000),
   ].find((limit) => !limit.ok);
   if (blocked) return fail(429, "تجاوزت عدد المحاولات المسموح. انتظر قليلًا ثم أعد الإرسال.", blocked.retryAfterSeconds);
@@ -50,7 +54,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const problem = getProblem(slug);
   if (!problem) return fail(404, "المسألة غير موجودة.");
 
-  const submission = submissionForGuest(submissionId, guestId);
+  const submission = submissionForOwner(submissionId, owner);
   if (!submission) return fail(404, "المحاولة غير موجودة.");
   if (submission.verdict === "AC") return fail(400, "المحاولة دي مقبولة، مفيش خطأ يتصنّف.");
 
@@ -63,7 +67,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
   saveReflection({
     submissionId: submission.id,
-    guestId,
+    owner,
     problemId: problem.id,
     verdict: submission.verdict,
     category: reflection.category,

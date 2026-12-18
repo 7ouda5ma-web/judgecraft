@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { platformStats, ratingFor, topRatings } from "@/lib/db";
-import { GUEST_COOKIE } from "@/lib/identity";
+import { ownerLabel, platformStats, ratingFor, topRatings } from "@/lib/db";
+import { currentViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
 
@@ -12,16 +11,15 @@ export const metadata: Metadata = {
   alternates: { canonical: "/leaderboard" },
 };
 
-function label(guestId: string): string {
-  return `متدرب ${guestId.slice(-4)}`;
+function label(owner: string): string {
+  return ownerLabel(owner);
 }
 
 export default async function LeaderboardPage() {
   const stats = platformStats();
-  const cookieStore = await cookies();
-  const guestId = cookieStore.get(GUEST_COOKIE)?.value ?? "";
+  const viewer = await currentViewer();
   const rows = topRatings(25);
-  const mine = ratingFor(guestId);
+  const mine = ratingFor(viewer.owner);
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -66,9 +64,9 @@ export default async function LeaderboardPage() {
               <span>التقييم</span>
             </div>
             {rows.map((row, index) => (
-              <div key={row.guest_id} className="problem-row">
+              <div key={row.owner} className="problem-row">
                 <span className="problem-num">{index + 1}</span>
-                <div className={row.guest_id === guestId ? "gold" : undefined}>{label(row.guest_id)}</div>
+                <div className={row.owner === viewer.owner ? "gold" : undefined}>{label(row.owner)}</div>
                 <span>{row.solved}</span>
                 <span className="mono">{row.rating}</span>
               </div>

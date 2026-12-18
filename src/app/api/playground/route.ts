@@ -3,6 +3,7 @@ import { getDb } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { EXECUTION_PAUSED_AR, executionPaused, releaseSlot, runCustom, tryAcquireSlot, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
+import { ownerKey } from "@/lib/ownership";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
@@ -68,12 +69,13 @@ export async function POST(request: Request) {
     if (payload.save) {
       const info = getDb()
         .prepare(
-          `INSERT INTO playground_runs (user_id, guest_id, language, code, input, verdict, stdout, stderr, runtime_ms, created_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          `INSERT INTO playground_runs (user_id, guest_id, owner, language, code, input, verdict, stdout, stderr, runtime_ms, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
         )
         .run(
           user?.id ?? null,
           guestId,
+          ownerKey(user?.id ?? null, guestId),
           language,
           code,
           input,

@@ -1,4 +1,5 @@
 import { getDb, isVisitorBlocked } from "./db";
+import { claimGuestWork } from "./ownership";
 
 export interface VisitorInfo {
   guestId: string;
@@ -100,13 +101,16 @@ export function trackVisitor(info: VisitorInfo): void {
 }
 
 /**
- * When a guest creates an account or signs in, the same row becomes that
- * account: the guest history (visits, attempts) stays on it and the separate
- * guest row disappears.
+ * When a guest creates an account or signs in, everything that browser did as a
+ * visitor is moved onto the account: submissions, solved problems, rating,
+ * mistakes, quiz answers, finished lessons and the daily streak. The visitor id
+ * stays on the account row so visit history follows too, and the separate guest
+ * row disappears.
  */
 export function adoptGuest(userId: number, guestId: string | null): void {
   if (!guestId) return;
   const db = getDb();
+  claimGuestWork(db, userId, guestId);
   const guestRow = db
     .prepare("SELECT id FROM users WHERE guest_id = ? AND role = 'guest'")
     .get(guestId) as { id: number } | undefined;

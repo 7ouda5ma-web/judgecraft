@@ -46,7 +46,7 @@ export default async function AdminUsers({
   const rows = getDb()
     .prepare(
       `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at, COALESCE(u.active, 1) AS active, COALESCE(u.status, 'active') AS status,
-        (SELECT COUNT(*) FROM submissions s WHERE s.guest_id = u.guest_id) AS attempts,
+        (SELECT COUNT(*) FROM submissions s WHERE s.owner = 'u:' || u.id) AS attempts,
         u.guest_id, u.last_ip, u.ua, u.first_seen, u.last_seen, u.visits
        FROM users u ${where} ORDER BY u.id ASC LIMIT 400`,
     )

@@ -22,29 +22,29 @@ function count(sql: string, ...params: unknown[]): number {
   return row?.n ?? 0;
 }
 
-export function badgesFor(userId: number | null): Badge[] {
-  if (!userId) {
+export function badgesFor(owner: string): Badge[] {
+  if (!owner) {
     return BADGE_DEFS.map((def) => ({ id: def.id, title: def.title, desc: def.desc, now: 0, target: def.target, earned: false }));
   }
   ensureProgressTables();
   const db = getDb();
 
-  const lessonsDone = count("SELECT COUNT(*) AS n FROM material_progress WHERE user_id = ?", userId);
+  const lessonsDone = count("SELECT COUNT(*) AS n FROM material_progress WHERE owner = ?", owner);
   const quizzesPassed = count(
-    "SELECT COUNT(DISTINCT material_id) AS n FROM quiz_attempts WHERE user_id = ? AND passed = 1",
-    userId,
+    "SELECT COUNT(DISTINCT material_id) AS n FROM quiz_attempts WHERE owner = ? AND passed = 1",
+    owner,
   );
-  const dailyAnswers = count("SELECT COUNT(*) AS n FROM daily_answers WHERE user_id = ?", userId);
-  const streak = streakFor(userId, cairoDay());
+  const dailyAnswers = count("SELECT COUNT(*) AS n FROM daily_answers WHERE owner = ?", owner);
+  const streak = streakFor(owner, cairoDay());
   const finishedTracks = count(
     `SELECT COUNT(*) AS n FROM (
        SELECT m.box_id
        FROM materials m
-       JOIN material_progress p ON p.material_id = m.id AND p.user_id = ?
+       JOIN material_progress p ON p.material_id = m.id AND p.owner = ?
        GROUP BY m.box_id
        HAVING COUNT(*) >= (SELECT COUNT(*) FROM materials m2 WHERE m2.box_id = m.box_id)
      )`,
-    userId,
+    owner,
   );
   void db;
 

@@ -93,7 +93,7 @@ export default async function AdminDashboard() {
     .prepare(
       `SELECT s.verdict, s.created_at, p.title_ar, COALESCE(u.display_name, 'زائر') AS display_name
        FROM submissions s JOIN problems p ON p.id = s.problem_id
-       LEFT JOIN users u ON u.email = s.guest_id
+       LEFT JOIN users u ON ('u:' || u.id) = s.owner
        ORDER BY s.created_at DESC LIMIT 8`,
     )
     .all() as { verdict: string; created_at: number; title_ar: string; display_name: string }[];

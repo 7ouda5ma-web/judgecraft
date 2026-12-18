@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Workspace from "@/components/Workspace";
-import { getProblem, getTests, listProblems } from "@/lib/db";
+import { getProblem, getTests, listProblems, solvedSlugsForOwner } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
 import StatementText from "@/components/StatementText";
-import { currentUser } from "@/lib/auth";
+import { currentViewer } from "@/lib/viewer";
 import { touchActivity } from "@/lib/progress";
 import { topicAr } from "@/lib/topics-ar";
 
@@ -39,8 +39,9 @@ export default async function ProblemPage({ params }: PageProps) {
   const problem = getProblem(slug);
   if (!problem) notFound();
 
-  const viewer = await currentUser();
-  if (viewer) touchActivity(viewer.id, "problem", `/problems/${problem.slug}`, problem.title_ar);
+  const viewer = await currentViewer();
+  touchActivity(viewer.owner, "problem", `/problems/${problem.slug}`, problem.title_ar);
+  const solvedHere = solvedSlugsForOwner(viewer.owner).has(problem.slug);
 
   const tests = getTests(problem.id);
   const samples = tests.filter((test) => test.visible === 1);
@@ -77,6 +78,7 @@ export default async function ProblemPage({ params }: PageProps) {
               {problem.title_ar}
             </h1>
             <span className={`chip chip-${problem.difficulty}`}>{DIFFICULTY_LABEL[problem.difficulty]}</span>
+            {solvedHere ? <span className="chip chip-easy" title="عندك حل مقبول على حسابك">✓ محلولة</span> : null}
           </div>
           <div className="row" style={{ gap: 6 }}>
             <span className="chip tiny">حد زمني {problem.time_limit_ms} م.ث</span>

@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { gradeQuiz } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
-import { recordQuizAttempt, touchActivity } from "@/lib/progress";
+import { readGuestId } from "@/lib/identity";
+import { ownerKey } from "@/lib/ownership";
+import { recordQuizAttempt, saveQuizAnswer, touchActivity } from "@/lib/progress";
 
 export const dynamic = "force-dynamic";
 
@@ -31,11 +33,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   }
   const grade = gradeQuiz(materialId, answers);
   if (!grade) return NextResponse.json({ error: "not found" }, { status: 404 });
-  // The attempt belongs to the account, not the browser: the same email sees it on any device.
+  // The attempt belongs to the account, not the browser: the same email sees it
+  // on any device. A visitor's attempt is kept on the server under their visitor
+  // id too, and moves onto the account when they sign up.
   const user = await currentUser();
-  if (user) {
-    recordQuizAttempt(user.id, materialId, grade.score, grade.passed, answers);
-    touchActivity(user.id, "quiz", `/materials/${materialId}#quiz`, `كويز — ${grade.score}%`);
+  const guestId = readGuestId(request.headers.get("cookie")) ?? "";
+  const owner = ownerKey(user?.id ?? null, guestId);
+  if (owner && owner !== "g:") {
+    recordQuizAttempt(owner, materialId, grade.score, grade.passed, answers);
+    // One row per question: this is what makes a solved question stay solved,
+    // and what keeps a second tab from erasing the first tab's answers.
+    for (const result of grade.results) {
+      if (result.given === null) continue;
+      saveQuizAnswer(owner, materialId, result.idx, result.given, result.correct);
+    }
+    touchActivity(owner, "quiz", `/materials/${materialId}#quiz`, `كويز — ${grade.score}%`);
   }
-  return NextResponse.json({ ...grade, saved: Boolean(user) });
+  return NextResponse.json({ ...grade, saved: Boolean(user), savedForVisitor: !user && Boolean(guestId) });
 }

@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import { TOPIC_ALIASES, matchingTopics, textMatches } from "./search";
 import { TRACK_VIDEOS } from "./videos";
+import { ensureOwnedTables } from "./ownership";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import { PROBLEMS } from "./content/problems";
@@ -70,6 +71,7 @@ CREATE INDEX IF NOT EXISTS idx_tests_problem ON tests(problem_id, idx);
 CREATE TABLE IF NOT EXISTS submissions (
   id TEXT PRIMARY KEY,
   guest_id TEXT NOT NULL,
+  owner TEXT NOT NULL DEFAULT '',
   problem_id INTEGER NOT NULL REFERENCES problems(id) ON DELETE CASCADE,
   language TEXT NOT NULL,
   code TEXT NOT NULL,
@@ -145,6 +147,7 @@ CREATE TABLE IF NOT EXISTS coach_messages (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   submission_id TEXT,
   guest_id TEXT NOT NULL,
+  owner TEXT NOT NULL DEFAULT '',
   role TEXT NOT NULL,
   content TEXT NOT NULL,
   turn INTEGER NOT NULL DEFAULT 0,
@@ -184,6 +187,7 @@ CREATE TABLE IF NOT EXISTS contests (
 CREATE TABLE IF NOT EXISTS contest_participants (
   contest_id INTEGER NOT NULL REFERENCES contests(id) ON DELETE CASCADE,
   guest_id TEXT NOT NULL,
+  owner TEXT NOT NULL DEFAULT '',
   joined_at INTEGER NOT NULL,
   PRIMARY KEY (contest_id, guest_id)
 );
@@ -194,7 +198,7 @@ CREATE TABLE IF NOT EXISTS contest_problems (
   PRIMARY KEY (contest_id, problem_slug)
 );
 CREATE TABLE IF NOT EXISTS ratings (
-  guest_id TEXT PRIMARY KEY,
+  owner TEXT PRIMARY KEY,
   rating INTEGER NOT NULL DEFAULT 1200,
   peak INTEGER NOT NULL DEFAULT 1200,
   solved INTEGER NOT NULL DEFAULT 0,
@@ -204,6 +208,7 @@ CREATE TABLE IF NOT EXISTS ratings (
 CREATE TABLE IF NOT EXISTS rating_history (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   guest_id TEXT NOT NULL,
+  owner TEXT NOT NULL DEFAULT '',
   rating INTEGER NOT NULL,
   delta INTEGER NOT NULL,
   problem_slug TEXT NOT NULL DEFAULT '',
@@ -234,6 +239,7 @@ CREATE TABLE IF NOT EXISTS mistakes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   submission_id TEXT NOT NULL DEFAULT '',
   guest_id TEXT NOT NULL DEFAULT '',
+  owner TEXT NOT NULL DEFAULT '',
   problem_id INTEGER NOT NULL,
   verdict TEXT NOT NULL DEFAULT '',
   category TEXT NOT NULL DEFAULT 'other',
@@ -259,14 +265,15 @@ CREATE TABLE IF NOT EXISTS admin_audit (
   created_at INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS daily_activity (
-  user_id INTEGER NOT NULL,
+  owner TEXT NOT NULL,
   day TEXT NOT NULL,
   created_at INTEGER NOT NULL,
-  PRIMARY KEY (user_id, day)
+  PRIMARY KEY (owner, day)
 );
 CREATE TABLE IF NOT EXISTS daily_answers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  user_id INTEGER NOT NULL,
+  user_id INTEGER,
+  owner TEXT NOT NULL DEFAULT '',
   day TEXT NOT NULL,
   question_id INTEGER NOT NULL,
   correct INTEGER NOT NULL DEFAULT 0,
@@ -276,6 +283,7 @@ CREATE TABLE IF NOT EXISTS playground_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,
   guest_id TEXT NOT NULL DEFAULT '',
+  owner TEXT NOT NULL DEFAULT '',
   language TEXT NOT NULL,
   code TEXT NOT NULL,
   input TEXT NOT NULL DEFAULT '',
@@ -319,6 +327,7 @@ function open(): Database.Database {
   db.pragma("foreign_keys = ON");
   db.exec(SCHEMA);
   ensureColumns(db);
+  ensureOwnedTables(db);
   syncContent(db);
   scrubLegacyCredits(db);
   syncTrackVideos(db, TRACK_VIDEOS);
@@ -982,16 +991,16 @@ export interface WeaknessTopic {
  * carries several topics, so one failed submission counts once for each topic
  * it touches: that is what makes the map useful for choosing what to practise.
  */
-export function weaknessByTopic(guestId: string): WeaknessTopic[] {
-  if (!guestId) return [];
+export function weaknessByTopic(owner: string): WeaknessTopic[] {
+  if (!owner) return [];
   const rows = getDb()
     .prepare(
       `SELECT p.slug, p.title_ar, p.topics, s.verdict, s.created_at
        FROM submissions s JOIN problems p ON p.id = s.problem_id
-       WHERE s.guest_id = ? AND s.finished_at IS NOT NULL
+       WHERE s.owner = ? AND s.finished_at IS NOT NULL
        ORDER BY s.created_at DESC`,
     )
-    .all(guestId) as { slug: string; title_ar: string; topics: string; verdict: string; created_at: number }[];
+    .all(owner) as { slug: string; title_ar: string; topics: string; verdict: string; created_at: number }[];
 
   const byTopic = new Map<string, WeaknessTopic>();
   for (const row of rows) {
@@ -1053,7 +1062,7 @@ export interface RatingChange {
  * that is not landing. Nothing here can move a rating below the floor.
  */
 export function applyRating(input: {
-  guestId: string;
+  owner: string;
   submissionId: string;
   problemId: number;
   slug: string;
@@ -1061,7 +1070,7 @@ export function applyRating(input: {
   difficulty: string;
 }): RatingChange {
   const db = getDb();
-  const row = db.prepare("SELECT rating, peak, solved, attempts FROM ratings WHERE guest_id = ?").get(input.guestId) as
+  const row = db.prepare("SELECT rating, peak, solved, attempts FROM ratings WHERE owner = ?").get(input.owner) as
     | { rating: number; peak: number; solved: number; attempts: number }
     | undefined;
   const current = row?.rating ?? RATING_START;
@@ -1075,9 +1084,9 @@ export function applyRating(input: {
     const previous = db
       .prepare(
         `SELECT COUNT(*) AS n FROM submissions
-         WHERE guest_id = ? AND problem_id = ? AND verdict = 'AC' AND id != ?`,
+         WHERE owner = ? AND problem_id = ? AND verdict = 'AC' AND id != ?`,
       )
-      .get(input.guestId, input.problemId, input.submissionId) as { n: number };
+      .get(input.owner, input.problemId, input.submissionId) as { n: number };
     delta = previous.n > 0 ? 1 : (RATING_GAIN[input.difficulty] ?? 10);
     if (previous.n === 0) solved += 1;
   } else {
@@ -1090,20 +1099,20 @@ export function applyRating(input: {
   const now = Math.floor(Date.now() / 1000);
 
   db.prepare(
-    `INSERT INTO ratings (guest_id, rating, peak, solved, attempts, updated_at) VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT(guest_id) DO UPDATE SET rating = excluded.rating, peak = excluded.peak,
+    `INSERT INTO ratings (owner, rating, peak, solved, attempts, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT(owner) DO UPDATE SET rating = excluded.rating, peak = excluded.peak,
        solved = excluded.solved, attempts = excluded.attempts, updated_at = excluded.updated_at`,
-  ).run(input.guestId, next, nextPeak, solved, attemptsBefore + 1, now);
+  ).run(input.owner, next, nextPeak, solved, attemptsBefore + 1, now);
   db.prepare(
-    `INSERT INTO rating_history (guest_id, rating, delta, problem_slug, verdict, created_at)
-     VALUES (?, ?, ?, ?, ?, ?)`,
-  ).run(input.guestId, next, effective, input.slug, input.verdict, now);
+    `INSERT INTO rating_history (guest_id, owner, rating, delta, problem_slug, verdict, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+  ).run(input.owner.startsWith("g:") ? input.owner.slice(2) : "", input.owner, next, effective, input.slug, input.verdict, now);
 
   return { rating: next, delta: effective, peak: nextPeak, solved };
 }
 
 export interface RatingRow {
-  guest_id: string;
+  owner: string;
   rating: number;
   peak: number;
   solved: number;
@@ -1114,18 +1123,40 @@ export interface RatingRow {
 export function topRatings(limit = 25): RatingRow[] {
   return getDb()
     .prepare(
-      `SELECT guest_id, rating, peak, solved, attempts, updated_at FROM ratings
+      `SELECT owner, rating, peak, solved, attempts, updated_at FROM ratings
        ORDER BY rating DESC, solved DESC, updated_at ASC LIMIT ?`,
     )
     .all(limit) as RatingRow[];
 }
 
-export function ratingFor(guestId: string): RatingRow | null {
-  if (!guestId) return null;
+export function ratingFor(owner: string): RatingRow | null {
+  if (!owner) return null;
   const row = getDb()
-    .prepare("SELECT guest_id, rating, peak, solved, attempts, updated_at FROM ratings WHERE guest_id = ?")
-    .get(guestId) as RatingRow | undefined;
+    .prepare("SELECT owner, rating, peak, solved, attempts, updated_at FROM ratings WHERE owner = ?")
+    .get(owner) as RatingRow | undefined;
   return row ?? null;
+}
+
+/**
+ * The name a leaderboard row is shown under. An account shows its display name,
+ * a visitor the name they typed on the welcome box, and anything else a short
+ * readable label so no raw id ever reaches the page.
+ */
+export function ownerLabel(owner: string): string {
+  const db = getDb();
+  if (owner.startsWith("u:")) {
+    const id = Number(owner.slice(2));
+    const row = db.prepare("SELECT display_name, email FROM users WHERE id = ?").get(id) as
+      | { display_name: string; email: string }
+      | undefined;
+    if (row) return (row.display_name || row.email || "").trim() || `متدرب ${String(id).slice(-4)}`;
+    return `متدرب ${String(id).slice(-4)}`;
+  }
+  const guestId = owner.slice(2);
+  if (!guestId) return "زائر";
+  const named = db.prepare("SELECT name FROM guest_names WHERE guest_id = ?").get(guestId) as { name: string } | undefined;
+  if (named?.name) return named.name;
+  return `متدرب ${guestId.slice(-4)}`;
 }
 
 /* ------------------------------ contests ------------------------------ */
@@ -1191,18 +1222,25 @@ export interface StandingRow {
 }
 
 /** Joining is explicit: it records the visitor as a participant of the contest. */
-export function joinContest(contestId: number, guestId: string): void {
-  getDb()
-    .prepare("INSERT OR IGNORE INTO contest_participants (contest_id, guest_id, joined_at) VALUES (?, ?, ?)")
-    .run(contestId, guestId, Date.now());
+export function joinContest(contestId: number, owner: string): void {
+  if (!owner) return;
+  const db = getDb();
+  const guestId = owner.startsWith("g:") ? owner.slice(2) : owner;
+  db.prepare("INSERT OR IGNORE INTO contest_participants (contest_id, guest_id, owner, joined_at) VALUES (?, ?, ?, ?)").run(
+    contestId,
+    guestId,
+    owner,
+    Date.now(),
+  );
+  db.prepare("UPDATE contest_participants SET owner = ? WHERE contest_id = ? AND guest_id = ?").run(owner, contestId, guestId);
 }
 
-export function isContestParticipant(contestId: number, guestId: string): boolean {
-  if (!guestId) return false;
+export function isContestParticipant(contestId: number, owner: string): boolean {
+  if (!owner) return false;
   return Boolean(
     getDb()
-      .prepare("SELECT 1 AS yes FROM contest_participants WHERE contest_id = ? AND guest_id = ?")
-      .get(contestId, guestId),
+      .prepare("SELECT 1 AS yes FROM contest_participants WHERE contest_id = ? AND owner = ?")
+      .get(contestId, owner),
   );
 }
 
@@ -1211,9 +1249,9 @@ export function contestParticipantCount(contestId: number): number {
     getDb()
       .prepare(
         `SELECT COUNT(*) AS n FROM (
-           SELECT guest_id FROM contest_participants WHERE contest_id = ?
+           SELECT owner AS guest_id FROM contest_participants WHERE contest_id = ?
            UNION
-           SELECT s.guest_id FROM submissions s
+           SELECT s.owner AS guest_id FROM submissions s
              JOIN problems p ON p.id = s.problem_id
              JOIN contest_problems cp ON cp.problem_slug = p.slug
              JOIN contests c ON c.id = cp.contest_id
@@ -1224,18 +1262,18 @@ export function contestParticipantCount(contestId: number): number {
   ).n;
 }
 
-/** Which contest problems this visitor has already solved inside the window. */
-export function contestSolvedSlugs(contest: ContestRow, guestId: string): string[] {
-  if (!guestId) return [];
+/** Which contest problems this student has already solved inside the window. */
+export function contestSolvedSlugs(contest: ContestRow, owner: string): string[] {
+  if (!owner) return [];
   const rows = getDb()
     .prepare(
       `SELECT DISTINCT p.slug FROM submissions s
        JOIN problems p ON p.id = s.problem_id
        JOIN contest_problems cp ON cp.problem_slug = p.slug
-       WHERE cp.contest_id = ? AND s.guest_id = ? AND s.verdict = 'AC'
+       WHERE cp.contest_id = ? AND s.owner = ? AND s.verdict = 'AC'
          AND s.created_at >= ? AND s.created_at <= ?`,
     )
-    .all(contest.id, guestId, contest.starts_at * 1000, contest.ends_at * 1000) as { slug: string }[];
+    .all(contest.id, owner, contest.starts_at * 1000, contest.ends_at * 1000) as { slug: string }[];
   return rows.map((row) => row.slug);
 }
 
@@ -1247,7 +1285,7 @@ export function contestSolvedSlugs(contest: ContestRow, guestId: string): string
 export function contestStandings(contest: ContestRow): StandingRow[] {
   const rows = getDb()
     .prepare(
-      `SELECT s.guest_id, s.verdict, s.created_at, s.problem_id
+      `SELECT s.owner AS guest_id, s.verdict, s.created_at, s.problem_id
        FROM submissions s
        WHERE s.finished_at IS NOT NULL AND s.created_at >= ? AND s.created_at <= ?
          AND s.problem_id IN (SELECT p.id FROM problems p JOIN contest_problems cp ON cp.problem_slug = p.slug
@@ -1293,12 +1331,11 @@ export function contestStandings(contest: ContestRow): StandingRow[] {
     }
   }
 
-  const ratingFor = getDb().prepare("SELECT rating FROM ratings WHERE guest_id = ?");
-  const nameFor = getDb().prepare("SELECT display_name FROM users WHERE email = ?");
+  const ratingFor = getDb().prepare("SELECT rating FROM ratings WHERE owner = ?");
   return [...byGuest.entries()]
     .map(([guest_id, entry]) => ({
       guest_id,
-      name: (nameFor.get(guest_id) as { display_name: string } | undefined)?.display_name || guest_id.slice(0, 8),
+      name: ownerLabel(guest_id),
       rating: (ratingFor.get(guest_id) as { rating: number } | undefined)?.rating ?? 1200,
       solved: entry.solved.size,
       points: entry.points,
@@ -1371,7 +1408,7 @@ export interface MistakeRow {
 
 export function recordMistake(input: {
   submissionId: string;
-  guestId: string;
+  owner: string;
   problemId: number;
   verdict: string;
   category: string;
@@ -1380,12 +1417,13 @@ export function recordMistake(input: {
 }): void {
   getDb()
     .prepare(
-      `INSERT INTO mistakes (submission_id, guest_id, problem_id, verdict, category, diagnosis, source, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO mistakes (submission_id, guest_id, owner, problem_id, verdict, category, diagnosis, source, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       input.submissionId,
-      input.guestId,
+      input.owner.startsWith("g:") ? input.owner.slice(2) : "",
+      input.owner,
       input.problemId,
       input.verdict,
       input.category,
@@ -1402,7 +1440,7 @@ export function recordMistake(input: {
  */
 export function saveReflection(input: {
   submissionId: string;
-  guestId: string;
+  owner: string;
   problemId: number;
   verdict: string;
   category: string;
@@ -1412,8 +1450,8 @@ export function saveReflection(input: {
 }): void {
   const db = getDb();
   const existing = db
-    .prepare("SELECT id FROM mistakes WHERE submission_id = ? AND guest_id = ?")
-    .get(input.submissionId, input.guestId) as { id: number } | undefined;
+    .prepare("SELECT id FROM mistakes WHERE submission_id = ? AND owner = ?")
+    .get(input.submissionId, input.owner) as { id: number } | undefined;
   if (existing) {
     db.prepare(
       `UPDATE mistakes SET category = ?, diagnosis = ?, source = ?, student_note = ?, reflected_at = ?
@@ -1422,11 +1460,12 @@ export function saveReflection(input: {
     return;
   }
   db.prepare(
-    `INSERT INTO mistakes (submission_id, guest_id, problem_id, verdict, category, diagnosis, source, created_at, student_note, reflected_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO mistakes (submission_id, guest_id, owner, problem_id, verdict, category, diagnosis, source, created_at, student_note, reflected_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).run(
     input.submissionId,
-    input.guestId,
+    input.owner.startsWith("g:") ? input.owner.slice(2) : "",
+    input.owner,
     input.problemId,
     input.verdict,
     input.category,
@@ -1438,12 +1477,12 @@ export function saveReflection(input: {
   );
 }
 
-/** The attempt a reflection belongs to, scoped to the visitor who made it. */
-export function submissionForGuest(submissionId: string, guestId: string) {
-  if (!guestId || !submissionId) return null;
+/** The attempt a reflection belongs to, scoped to the student who made it. */
+export function submissionForOwner(submissionId: string, owner: string) {
+  if (!owner || !submissionId) return null;
   return getDb()
-    .prepare("SELECT id, guest_id, problem_id, verdict FROM submissions WHERE id = ? AND guest_id = ?")
-    .get(submissionId, guestId) as { id: string; guest_id: string; problem_id: number; verdict: string } | undefined;
+    .prepare("SELECT id, owner, problem_id, verdict FROM submissions WHERE id = ? AND owner = ?")
+    .get(submissionId, owner) as { id: string; owner: string; problem_id: number; verdict: string } | undefined;
 }
 
 export interface CategoryRow {
@@ -1459,15 +1498,15 @@ export interface CategoryRow {
  * The weakness map's primary grouping: what kind of mistake the student keeps
  * making, counted from the classified mistakes rather than from problem topics.
  */
-export function weaknessByCategory(guestId: string): CategoryRow[] {
-  if (!guestId) return [];
+export function weaknessByCategory(owner: string): CategoryRow[] {
+  if (!owner) return [];
   const rows = getDb()
     .prepare(
       `SELECT m.category, m.student_note, m.reflected_at, m.created_at, p.slug, p.title_ar
        FROM mistakes m JOIN problems p ON p.id = m.problem_id
-       WHERE m.guest_id = ? ORDER BY m.created_at DESC`,
+       WHERE m.owner = ? ORDER BY m.created_at DESC`,
     )
-    .all(guestId) as {
+    .all(owner) as {
     category: string;
     student_note: string;
     reflected_at: number;
@@ -1497,14 +1536,14 @@ export function weaknessByCategory(guestId: string): CategoryRow[] {
 }
 
 /** The most recent diagnosis per problem for a visitor, newest first. */
-export function recentDiagnoses(guestId: string, limit = 12): (MistakeRow & { slug: string; title_ar: string })[] {
-  if (!guestId) return [];
+export function recentDiagnoses(owner: string, limit = 12): (MistakeRow & { slug: string; title_ar: string })[] {
+  if (!owner) return [];
   return getDb()
     .prepare(
       `SELECT m.*, p.slug, p.title_ar FROM mistakes m JOIN problems p ON p.id = m.problem_id
-       WHERE m.guest_id = ? ORDER BY m.created_at DESC LIMIT ?`,
+       WHERE m.owner = ? ORDER BY m.created_at DESC LIMIT ?`,
     )
-    .all(guestId, limit) as (MistakeRow & { slug: string; title_ar: string })[];
+    .all(owner, limit) as (MistakeRow & { slug: string; title_ar: string })[];
 }
 
 export interface FlagRow {
@@ -1623,15 +1662,15 @@ export interface WeaknessSummary {
 }
 
 /** The three headline numbers above the weakness map. */
-export function weaknessSummary(guestId: string): WeaknessSummary {
-  if (!guestId) return { classified: 0, kinds: 0, solved: 0 };
+export function weaknessSummary(owner: string): WeaknessSummary {
+  if (!owner) return { classified: 0, kinds: 0, solved: 0 };
   const db = getDb();
-  const classified = (db.prepare("SELECT COUNT(*) AS n FROM mistakes WHERE guest_id = ?").get(guestId) as { n: number }).n;
+  const classified = (db.prepare("SELECT COUNT(*) AS n FROM mistakes WHERE owner = ?").get(owner) as { n: number }).n;
   const kinds = (
-    db.prepare("SELECT COUNT(DISTINCT category) AS n FROM mistakes WHERE guest_id = ?").get(guestId) as { n: number }
+    db.prepare("SELECT COUNT(DISTINCT category) AS n FROM mistakes WHERE owner = ?").get(owner) as { n: number }
   ).n;
   const solved = (
-    db.prepare("SELECT COUNT(DISTINCT problem_id) AS n FROM submissions WHERE guest_id = ? AND verdict = 'AC'").get(guestId) as { n: number }
+    db.prepare("SELECT COUNT(DISTINCT problem_id) AS n FROM submissions WHERE owner = ? AND verdict = 'AC'").get(owner) as { n: number }
   ).n;
   return { classified, kinds, solved };
 }
@@ -1813,3 +1852,46 @@ export function peopleCounts(): PeopleCounts {
   return { visitors, guests, accounts, students, admins };
 }
 
+
+/* --------------------------- one student's work --------------------------- */
+
+export interface OwnerSubmissionRow {
+  id: string;
+  verdict: string;
+  language: string;
+  passed: number;
+  total: number;
+  runtime_ms: number;
+  created_at: number;
+  title_ar: string;
+  slug: string;
+}
+
+/**
+ * Every attempt this student made, newest first. Read by owner string, so a
+ * signed-in student sees the same list on any device and a visitor sees the work
+ * they did in this browser.
+ */
+export function submissionsForOwner(owner: string, verdict = "", limit = 100): OwnerSubmissionRow[] {
+  if (!owner) return [];
+  return getDb()
+    .prepare(
+      `SELECT s.id, s.verdict, s.language, s.passed, s.total, s.runtime_ms, s.created_at,
+              p.title_ar, p.slug
+       FROM submissions s JOIN problems p ON p.id = s.problem_id
+       WHERE s.owner = ? AND (? = '' OR s.verdict = ?) ORDER BY s.created_at DESC LIMIT ?`,
+    )
+    .all(owner, verdict, verdict, limit) as OwnerSubmissionRow[];
+}
+
+/** Problem slugs this student has an accepted submission on. */
+export function solvedSlugsForOwner(owner: string): Set<string> {
+  if (!owner) return new Set<string>();
+  const rows = getDb()
+    .prepare(
+      `SELECT DISTINCT p.slug AS slug FROM submissions s JOIN problems p ON p.id = s.problem_id
+       WHERE s.owner = ? AND s.verdict = 'AC'`,
+    )
+    .all(owner) as { slug: string }[];
+  return new Set(rows.map((row) => row.slug));
+}

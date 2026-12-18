@@ -8,17 +8,17 @@ interface Props {
   signedIn: boolean;
 }
 
-/** «خلصت» — saves the lesson as finished on the account, so it follows the student to any device. */
+/**
+ * «خلصت» — saves the lesson as finished on the server. A signed-in student's
+ * mark lives on the account and follows them to any device; a visitor's mark is
+ * kept too and moves onto the account when they sign up.
+ */
 export default function MaterialDone({ materialId, initialDone, signedIn }: Props) {
   const [done, setDone] = useState(initialDone);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
 
   async function toggle() {
-    if (!signedIn) {
-      setNote("سجّل دخولك الأول عشان تقدّمك يتحفظ على حسابك.");
-      return;
-    }
     setBusy(true);
     setNote("");
     try {
@@ -28,12 +28,18 @@ export default function MaterialDone({ materialId, initialDone, signedIn }: Prop
         body: JSON.stringify({ undo: done }),
       });
       if (!response.ok) {
-        setNote(response.status === 401 ? "سجّل دخولك الأول عشان تقدّمك يتحفظ على حسابك." : "مقدرناش نحفظ، جرّب تاني.");
+        setNote("مقدرناش نحفظ، جرّب تاني.");
         return;
       }
-      const data = (await response.json()) as { done?: boolean };
+      const data = (await response.json()) as { done?: boolean; saved?: boolean };
       setDone(Boolean(data.done));
-      setNote(data.done ? "اتحفظت على حسابك ✓" : "");
+      setNote(
+        data.done
+          ? data.saved === false || !signedIn
+            ? "اتحفظت هنا ✓ — سجّل دخولك وتنقل معاك على أي جهاز."
+            : "اتحفظت على حسابك ✓"
+          : "",
+      );
     } catch {
       setNote("مقدرناش نحفظ، جرّب تاني.");
     } finally {

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { cookies } from "next/headers";
-import { getDb } from "@/lib/db";
-import { GUEST_COOKIE } from "@/lib/identity";
+import { submissionsForOwner } from "@/lib/db";
+import { currentViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
 
@@ -21,18 +20,6 @@ const VERDICT_LABEL: Record<string, string> = {
   OLE: "مخرج أكبر من المسموح",
 };
 
-interface Row {
-  id: string;
-  verdict: string;
-  language: string;
-  passed: number;
-  total: number;
-  runtime_ms: number;
-  created_at: number;
-  title_ar: string;
-  slug: string;
-}
-
 interface PageProps {
   searchParams: Promise<{ verdict?: string }>;
 }
@@ -49,18 +36,10 @@ const FILTERS = [
 export default async function SubmissionsPage({ searchParams }: PageProps) {
   const { verdict } = await searchParams;
   const filter = verdict && VERDICT_LABEL[verdict] ? verdict : "";
-  const cookieStore = await cookies();
-  const guestId = cookieStore.get(GUEST_COOKIE)?.value ?? "";
-  const rows = guestId
-    ? (getDb()
-        .prepare(
-          `SELECT s.id, s.verdict, s.language, s.passed, s.total, s.runtime_ms, s.created_at,
-                  p.title_ar, p.slug
-           FROM submissions s JOIN problems p ON p.id = s.problem_id
-           WHERE s.guest_id = ? AND (? = '' OR s.verdict = ?) ORDER BY s.created_at DESC LIMIT 100`,
-        )
-        .all(guestId, filter, filter) as Row[])
-    : [];
+  const viewer = await currentViewer();
+  // Read by account, so the list is the same on every device the student signs
+  // in from; a visitor sees the attempts made in this browser until they sign up.
+  const rows = submissionsForOwner(viewer.owner, filter);
 
   return (
     <div className="stack" style={{ gap: 18 }}>

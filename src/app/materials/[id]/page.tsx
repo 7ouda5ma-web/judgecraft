@@ -6,8 +6,8 @@ import { notFound } from "next/navigation";
 import { getMaterial, getQuizForMaterial, getUpload } from "@/lib/db";
 import QuizRunner from "@/components/QuizRunner";
 import MaterialDone from "@/components/MaterialDone";
-import { currentUser } from "@/lib/auth";
-import { bestQuizScore, isMaterialDone, touchActivity } from "@/lib/progress";
+import { currentViewer } from "@/lib/viewer";
+import { bestQuizScore, isMaterialDone, savedQuizAnswers, touchActivity } from "@/lib/progress";
 import { renderMarkdown } from "@/lib/markdown";
 import { embedUrl, watchUrl, youtubeIdFrom } from "@/lib/videos";
 
@@ -47,10 +47,13 @@ export default async function MaterialPage({ params }: PageProps) {
   const quiz = getQuizForMaterial(material.id);
   const upload = material.upload_id ? getUpload(Number(material.upload_id)) : null;
   const videoId = material.kind === "video" ? youtubeIdFrom(material.body_md || "") : null;
-  const user = await currentUser();
-  const done = isMaterialDone(user?.id ?? null, material.id);
-  const best = bestQuizScore(user?.id ?? null, material.id);
-  touchActivity(user?.id ?? null, "material", `/materials/${material.id}`, material.title_ar);
+  const viewer = await currentViewer();
+  const done = isMaterialDone(viewer.owner, material.id);
+  const best = bestQuizScore(viewer.owner, material.id);
+  // The answers this student already gave, read from the server, so a question
+  // they solved shows as solved when they come back on any device.
+  const saved = savedQuizAnswers(viewer.owner, material.id);
+  touchActivity(viewer.owner, "material", `/materials/${material.id}`, material.title_ar);
 
   return (
     <>
@@ -103,7 +106,7 @@ export default async function MaterialPage({ params }: PageProps) {
           </div>
         ) : null}
         <div className="row" style={{ gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-          <MaterialDone materialId={material.id} initialDone={done} signedIn={Boolean(user)} />
+          <MaterialDone materialId={material.id} initialDone={done} signedIn={viewer.signedIn} />
           {best !== null ? <span className="chip tiny chip-gold">أعلى نتيجة في الكويز: {best}%</span> : null}
         </div>
         {material.problem_slug ? (
@@ -123,7 +126,12 @@ export default async function MaterialPage({ params }: PageProps) {
           <p className="small muted" style={{ margin: 0 }}>
             {quiz.questions.length} أسئلة — النجاح بيحتاج {quiz.pass_pct}%
           </p>
-          <QuizRunner materialId={material.id} questions={quiz.questions} passPct={quiz.pass_pct} />
+          <QuizRunner
+            materialId={material.id}
+            questions={quiz.questions}
+            passPct={quiz.pass_pct}
+            saved={[...saved.values()]}
+          />
         </article>
       ) : null}
     </div>

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getDb, getProblem, getSettings, getTests } from "@/lib/db";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
+import { currentUser } from "@/lib/auth";
+import { ownerKey } from "@/lib/ownership";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import {
   askModel,
@@ -24,6 +26,7 @@ interface Body {
 interface SubmissionRow {
   id: string;
   guest_id: string;
+  owner: string;
   problem_id: number;
   language: string;
   code: string;
@@ -37,6 +40,8 @@ const MAX_TURNS = 12;
 export async function POST(request: Request) {
   const ip = clientIp(request);
   const guestId = readGuestId(request.headers.get("cookie")) ?? newGuestId();
+  const signedIn = await currentUser();
+  const owner = ownerKey(signedIn?.id ?? null, guestId);
   const setCookie = `${GUEST_COOKIE}=${guestId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${process.env.COOKIE_SECURE === "1" ? "; Secure" : ""}`;
   const headers = { "set-cookie": setCookie };
 
@@ -80,7 +85,7 @@ export async function POST(request: Request) {
       | SubmissionRow
       | undefined;
     // A guest may only coach their own submission.
-    if (row && row.guest_id === guestId) submission = row;
+    if (row && row.owner === owner) submission = row;
   }
 
   const turnCount = submission
@@ -133,11 +138,11 @@ export async function POST(request: Request) {
   }
 
   db.prepare(
-    "INSERT INTO coach_messages (submission_id, guest_id, role, content, turn, mode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  ).run(submission?.id ?? null, guestId, "user", question, turnCount, mode, Date.now());
+    "INSERT INTO coach_messages (submission_id, guest_id, owner, role, content, turn, mode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+  ).run(submission?.id ?? null, guestId, owner, "user", question, turnCount, mode, Date.now());
   db.prepare(
-    "INSERT INTO coach_messages (submission_id, guest_id, role, content, turn, mode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-  ).run(submission?.id ?? null, guestId, "coach", reply, turnCount, mode, Date.now());
+    "INSERT INTO coach_messages (submission_id, guest_id, owner, role, content, turn, mode, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+  ).run(submission?.id ?? null, guestId, owner, "coach", reply, turnCount, mode, Date.now());
 
   return NextResponse.json({ reply, mode, provider: provider ?? null }, { headers });
 }

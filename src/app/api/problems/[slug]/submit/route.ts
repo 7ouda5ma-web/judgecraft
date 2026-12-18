@@ -5,6 +5,8 @@ import { applyRating, findDuplicate, flagSubmission, getDb, getProblem, getTests
 import { diagnoseMistake } from "@/lib/diagnose";
 import { EXECUTION_PAUSED_AR, executionPaused, judgeSubmission, releaseSlot, tryAcquireSlot, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
+import { currentUser } from "@/lib/auth";
+import { ownerKey } from "@/lib/ownership";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +22,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const ip = clientIp(request);
   const existingGuest = readGuestId(request.headers.get("cookie"));
   const guestId = existingGuest ?? newGuestId();
+  // The account is the identity that has to survive a new device; the browser id
+  // only carries a visitor's work until they sign up.
+  const user = await currentUser();
+  const owner = ownerKey(user?.id ?? null, guestId);
   const setCookie = existingGuest
     ? undefined
     : `${GUEST_COOKIE}=${guestId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${process.env.COOKIE_SECURE === "1" ? "; Secure" : ""}`;
@@ -84,12 +90,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
     getDb()
       .prepare(
-        `INSERT INTO submissions (id, guest_id, problem_id, language, code, verdict, passed, total, runtime_ms, failed_idx, detail_ar, created_at, finished_at, fingerprint)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO submissions (id, guest_id, owner, problem_id, language, code, verdict, passed, total, runtime_ms, failed_idx, detail_ar, created_at, finished_at, fingerprint)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         submissionId,
         guestId,
+        owner,
         problem.id,
         language,
         code,
@@ -122,7 +129,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       });
       recordMistake({
         submissionId,
-        guestId,
+        owner,
         problemId: problem.id,
         verdict: result.verdict,
         category: diagnosis.category,
@@ -132,7 +139,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
     }
 
     const rating = applyRating({
-      guestId,
+      owner,
       submissionId,
       problemId: problem.id,
       slug: problem.slug,

@@ -34,7 +34,7 @@ export default async function AdminContests() {
     .prepare(
       `SELECT c.*,
         (SELECT COUNT(*) FROM contest_problems cp WHERE cp.contest_id = c.id) AS problem_count,
-        (SELECT COUNT(DISTINCT s.guest_id) FROM submissions s
+        (SELECT COUNT(DISTINCT s.owner) FROM submissions s
           WHERE s.problem_id IN (SELECT p.id FROM problems p JOIN contest_problems cp ON cp.problem_slug = p.slug WHERE cp.contest_id = c.id)
             AND s.created_at >= c.starts_at * 1000 AND s.created_at <= c.ends_at * 1000) AS participants
        FROM contests c ORDER BY c.starts_at DESC`,
