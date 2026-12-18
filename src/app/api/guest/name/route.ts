@@ -30,13 +30,29 @@ export async function POST(request: Request) {
     maxAge: 365 * 86_400,
   });
 
-  // The guest row gets the same name, so a later sign-in keeps the person attached.
+  // The visitor's own row gets the name they typed, so the admin table shows the
+  // person instead of the label the platform made up. The row is keyed by the
+  // visitor id, not by an email: a guest has no email.
   const guestId = store.get(GUEST_COOKIE)?.value;
   if (guestId) {
     try {
-      getDb().prepare("UPDATE users SET display_name = ? WHERE email = ? AND role = 'guest'").run(name, guestId);
+      const db = getDb();
+      const row = db.prepare("SELECT id, role FROM users WHERE guest_id = ? LIMIT 1").get(guestId) as
+        | { id: number; role: string }
+        | undefined;
+      if (row) {
+        // An account keeps its own name; only a guest row is renamed.
+        if (row.role === "guest") db.prepare("UPDATE users SET display_name = ? WHERE id = ?").run(name, row.id);
+      } else {
+        // The name can arrive before the first tracked page view wrote the row.
+        const now = Math.floor(Date.now() / 1000);
+        db.prepare(
+          `INSERT INTO users (email, password_hash, display_name, role, created_at, guest_id, first_seen, last_seen, visits, active)
+           VALUES ('', '', ?, 'guest', ?, ?, ?, ?, 1, 1)`,
+        ).run(name, now, guestId, now, now);
+      }
     } catch {
-      /* the cookie is the source of truth for the greeting */
+      /* the cookie still carries the name for the greeting */
     }
   }
   return NextResponse.json({ ok: true, name });

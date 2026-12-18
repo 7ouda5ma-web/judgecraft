@@ -182,27 +182,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {
     guestName = undefined;
   }
-  // The theme every visitor gets is the one saved from the dashboard, and only
-  // that one. The switch in the header is a per-visit preference that lives in
-  // sessionStorage (see ViewControls): it is never stored on the account, never
-  // sent to the server and never reaches another browser, so nothing pressed
-  // there can change the site for anyone else, and a new visit starts from the
-  // site's own colours again.
+  // The base theme every visitor gets is the one saved from the dashboard, and
+  // only that one. The switch in the header is held in memory by ViewControls:
+  // it is never stored, never sent and never reaches another browser, and every
+  // page load starts from this base again.
   const chosenMode = tokens.mode;
   const palette = tokens;
   return (
     <html lang="ar" dir="rtl" data-theme={chosenMode} style={{ colorScheme: chosenMode }}>
       <head>
-        {/* The header switch keeps its choice in sessionStorage; this paints it
-            before the first frame so a visitor who changed it does not see the
-            site default flash on every page. It reads storage only. */}
-        <script
-          nonce={head.get("x-nonce") || undefined}
-          dangerouslySetInnerHTML={{
-            __html:
-              "try{var s=JSON.parse(sessionStorage.getItem('jc_view_v2')||'null');if(s&&s.mode){var r=document.documentElement;r.dataset.theme=s.mode;r.style.colorScheme=s.mode;var v=s.vars||{};for(var k in v){if(Object.prototype.hasOwnProperty.call(v,k))r.style.setProperty(k,v[k]);}}}catch(e){}",
-          }}
-        />
         <style dangerouslySetInnerHTML={{ __html: themeCss(palette) }} />
       </head>
       <body>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { MODE_PALETTES, themeVars, type ThemeMode } from "@/lib/theme";
 
 const VARIANTS = {
@@ -9,7 +9,6 @@ const VARIANTS = {
 };
 
 type Mode = "light" | "dark";
-const KEY = "jc_view_v2";
 
 /**
  * سلّم الدرجات اللي شريط السطوع بيمشي عليه، مرتّب من أقل سطوع لأعلاه:
@@ -36,38 +35,21 @@ function resolvePalette(mode: Mode, brightness: number, variant: number) {
 
 /**
  * The appearance switch in the header is for the person pressing it, and only
- * for as long as they are on the site: the choice lives in sessionStorage, so
- * it is never written to the account, never sent to the server, never reaches
- * another visitor, and a new visit starts from the site's own theme again.
- * The theme that everyone sees is the one saved from the admin dashboard.
+ * while the page is open. The choice is React state: no cookie, no storage, no
+ * request. A refresh, a new page or a return tomorrow starts again from the
+ * base theme saved in the admin panel, and no other visitor ever sees it.
  */
 export default function ViewControls() {
   const [mode, setMode] = useState<Mode>("dark");
   const [variant, setVariant] = useState(0);
   const [brightness, setBrightness] = useState(100);
   const [open, setOpen] = useState(false);
-  // Only a press from the visitor is worth remembering. Applying the server's
-  // own theme on mount is not a choice, and storing it would pin this session
-  // to a theme the site may no longer have.
-  const touched = useRef(false);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(window.sessionStorage.getItem(KEY) ?? "{}") as {
-        mode?: Mode;
-        brightness?: number;
-        variant?: number;
-      };
-      // The server rendered the site's own theme; this only fills in a choice
-      // the visitor made earlier in this same session.
-      const server = document.documentElement.dataset.theme;
-      if (saved.mode === "light" || saved.mode === "dark") setMode(saved.mode);
-      else if (server === "light" || server === "dark") setMode(server);
-      if (typeof saved.brightness === "number") setBrightness(saved.brightness);
-      if (typeof saved.variant === "number") setVariant(saved.variant);
-    } catch {
-      /* ignore malformed storage */
-    }
+    // The page arrives already painted with the base theme from the database;
+    // this only lines the controls up with it.
+    const server = document.documentElement.dataset.theme;
+    if (server === "light" || server === "dark") setMode(server);
   }, []);
 
   useEffect(() => {
@@ -81,15 +63,8 @@ export default function ViewControls() {
     // text out or bury the controls. The colour shift above does the rest.
     const filterPct = Math.round(100 + (brightness - 100) * 0.2);
     root.style.filter = brightness === 100 ? "" : `brightness(${Math.min(106, Math.max(92, filterPct))}%)`;
-    if (!touched.current) return;
-    try {
-      // Session storage, not local storage and not a cookie: the switch is for
-      // this visit only. The values are kept alongside so the next page can
-      // paint them before it renders instead of flashing the site default.
-      window.sessionStorage.setItem(KEY, JSON.stringify({ mode, brightness, variant, vars: chosen.vars }));
-    } catch {
-      /* storage can be unavailable */
-    }
+    // Nothing is stored and nothing is sent: this is the whole life of the
+    // choice, and the next page load starts from the base theme again.
   }, [mode, brightness, variant]);
 
   const shown = resolvePalette(mode, brightness, variant);
@@ -121,7 +96,6 @@ export default function ViewControls() {
                 onClick={() => {
                   // Pressing the mode you are already in walks to its next
                   // palette; pressing the other one switches mode.
-                  touched.current = true;
                   if (mode === item) setVariant((current) => current + 1);
                   else {
                     setMode(item as ThemeMode);
@@ -143,10 +117,7 @@ export default function ViewControls() {
             min={60}
             max={130}
             value={brightness}
-            onChange={(event) => {
-              touched.current = true;
-              setBrightness(Number(event.target.value));
-            }}
+            onChange={(event) => setBrightness(Number(event.target.value))}
           />
         </div>
       ) : null}
