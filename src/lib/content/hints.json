@@ -1060,5 +1060,149 @@
     "a2": "دوّر على أول موضع أكبر من x، واللي قبله هو الإجابة.",
     "e1": "The order lets one position tell you how many are below x.",
     "e2": "Find the first position holding something bigger than x; everything before it is the answer."
+  },
+  "max-window-sum": {
+    "a1": "كل المقاطع بنفس الطول، فمش محتاج تعيد الجمع من الأول كل مرة.",
+    "a2": "احسب مجموع أول مقطع، وبعدين حرّكه: اشيل اللي خرج وزوّد اللي دخل، واحتفظ بالأكبر.",
+    "e1": "Every window has the same length, so no window needs a fresh sum.",
+    "e2": "Sum the first window, then slide it: drop the one that left, add the one that came in, and keep the largest."
+  },
+  "balanced-brackets": {
+    "a1": "كل قوس مقفول لازم يقفل آخر قوس مفتوح من نوعه.",
+    "a2": "مكدس: اضغط المفتوح، وعند الإقفال قارن بالقمة، وفي الآخر لازم المكدس يبقى فاضي.",
+    "e1": "A closing bracket must close the last opening one of its own kind.",
+    "e2": "A stack: push openings, compare with the top on a close, and the stack must be empty at the end."
+  },
+  "postfix-eval": {
+    "a1": "الترتيب postfix معناه العملية بتتطبّق على آخر قيمتين.",
+    "a2": "مكدس: الأرقام تتخزن، وكل عملية تاخد اتنين من القمة وتحط الناتج.",
+    "e1": "In postfix, an operation applies to the last two values.",
+    "e2": "A stack: numbers go on, and each operation takes two from the top and puts the result back."
+  },
+  "matrix-transpose": {
+    "a1": "الصفوف والأعمدة بيتبدلوا أماكنهم.",
+    "a2": "اطبع العنصر (i,j) في مكان (j,i)، أو امشي على الأعمدة الأول.",
+    "e1": "Rows and columns swap places.",
+    "e2": "Print element (i,j) at (j,i), or walk the columns first."
+  },
+  "ticket-counter": {
+    "a1": "محتاج تعرف كل شخص هياخد كام ثانية وهو مستني، مش تحاكي ثانية بثانية.",
+    "a2": "امشي على الطابور بالترتيب: وقت انتظار كل شخص = وقت ما يوصل لدوره + عدد تذاكره.",
+    "e1": "You need how long each person waits, not a second-by-second simulation.",
+    "e2": "Walk the queue in order: a person's wait is when their turn comes plus their own tickets."
+  },
+  "matrix-row-max-sum": {
+    "a1": "لكل صف مجموع، والمطلوب أكبرهم مع رقمه.",
+    "a2": "احسب مجموع كل صف وانت ماشي، واحتفظ بالأكبر ورقمه؛ التعادل بيروح للأول.",
+    "e1": "Each row has a sum, and the biggest one with its number is wanted.",
+    "e2": "Sum each row as you go, keeping the largest and its number; a tie goes to the first."
+  },
+  "spiral-order": {
+    "a1": "الطبقات بتتقشر من بره لجوه.",
+    "a2": "حافظ على أربع حدود (فوق وتحت ويمين وشمال) وقلّصهم بعد كل لفة.",
+    "e1": "The layers peel from the outside in.",
+    "e2": "Keep four bounds (top, bottom, right, left) and shrink them after each lap."
+  },
+  "top-word": {
+    "a1": "عدّ الكلمات الأول، وبعدين قارن.",
+    "a2": "عدّ كل كلمة، وخد الأعلى، والتعادل بالأصغر أبجديًا.",
+    "e1": "Count the words first, then compare.",
+    "e2": "Count each word, take the highest, and break a tie by the alphabetically smaller word."
+  },
+  "run-length-encoding": {
+    "a1": "كل مجموعة حروف متساوية بتتحول لحرف وعدد.",
+    "a2": "امشي وعدّ طول المجموعة الحالية، ولما الحرف يتغير اطبع الحرف والعدد وابدأ من جديد.",
+    "e1": "Each run of equal letters becomes one letter and a count.",
+    "e2": "Walk and count the current run; when the letter changes, print the letter and count and start again."
+  },
+  "isbn-10-check": {
+    "a1": "الأوزان من 10 لـ1، وX معناها 10.",
+    "a2": "اضرب كل رمز في وزنه واجمع، وشوف الباقي على 11.",
+    "e1": "The weights run from 10 down to 1, and X means 10.",
+    "e2": "Multiply each symbol by its weight, add them, and look at the remainder by 11."
+  },
+  "roman-to-int": {
+    "a1": "الرمز الأصغر قبل الأكبر بيتطرح.",
+    "a2": "امشي على الرموز وقارن كل رمز باللي بعده: لو أصغر اطرح، وإلا اجمع.",
+    "e1": "A smaller symbol before a larger one is subtracted.",
+    "e2": "Walk the symbols comparing each with the next: subtract when it is smaller, add otherwise."
+  },
+  "int-to-roman": {
+    "a1": "ابدأ من أكبر قيمة ممكنة واطرحها.",
+    "a2": "رتّب القيم تنازليًا (ومعاها الحالات المركبة زي 900 و400)، وكل مرة خد أكبر قيمة تنفع.",
+    "e1": "Start from the largest value that fits and subtract it.",
+    "e2": "List the values in descending order (with the compound ones like 900 and 400) and take the largest that fits each time."
+  },
+  "collatz-steps": {
+    "a1": "المطلوب عدد الخطوات، مش القيمة النهائية.",
+    "a2": "كرر القاعدة وعدّ كل خطوة لحد ما توصل 1، وخد بالك من n=1.",
+    "e1": "The number of steps is wanted, not the final value.",
+    "e2": "Repeat the rule and count each step until you reach 1, handling n=1 on its own."
+  },
+  "josephus-k2": {
+    "a1": "مش محتاج تحاكي الدايرة كلها؛ فيه نمط في الإجابة.",
+    "a2": "جرّب n صغيرة وشوف الناتج، هتلاقي علاقة بين إجابة n وإجابة n-1.",
+    "e1": "The whole circle does not need simulating; the answer follows a pattern.",
+    "e2": "Try small n and look at the answers; the answer for n relates to the one for n-1."
+  },
+  "modular-power": {
+    "a1": "الأس كبير، فالقوة الكاملة مستحيلة.",
+    "a2": "اضرب وخذ الباقي في كل خطوة، وقلّل الأس بالنص كل مرة.",
+    "e1": "The exponent is huge, so the full power is impossible.",
+    "e2": "Multiply and take the remainder at every step, halving the exponent each time."
+  },
+  "binomial-mod": {
+    "a1": "المضروب المباشر كبير جدًا.",
+    "a2": "احسب بالضرب والقسمة مع الباقي في كل خطوة، أو استخدم مثلث باسكال للصفوف الصغيرة.",
+    "e1": "The direct factorial is far too large.",
+    "e2": "Multiply and divide keeping the remainder at each step, or build Pascal's triangle for small rows."
+  },
+  "gcd-array": {
+    "a1": "القاسم المشترك لكل المصفوفة، مش لأول عنصرين.",
+    "a2": "ابدأ بأول عنصر وحدّثه مع كل عنصر جديد بالقاسم المشترك بينهم؛ ولو كلهم أصفار اطبع 0.",
+    "e1": "The divisor shared by the whole array, not just the first two.",
+    "e2": "Start with the first element and update it with each new one; if all are zero, print 0."
+  },
+  "sort-words-by-length": {
+    "a1": "مفتاحين للترتيب: الطول الأول، وبعدين الأبجدية.",
+    "a2": "رتّب بمفتاح مركّب (الطول، الكلمة).",
+    "e1": "Two keys: length first, then the alphabet.",
+    "e2": "Sort on a combined key of length and the word itself."
+  },
+  "merge-intervals": {
+    "a1": "الفترات المتقاطعة بتتدمج في واحدة.",
+    "a2": "رتّب بالبداية، وبعدين امشي ووسّع الفترة الحالية لو التالية بتتقاطع معاها.",
+    "e1": "Overlapping intervals merge into one.",
+    "e2": "Sort by start, then walk and widen the current interval whenever the next one overlaps."
+  },
+  "activity-selection": {
+    "a1": "المطلوب أكبر عدد، مش أطول مدة.",
+    "a2": "رتّب بالنهاية، وخد كل نشاط يبدأ بعد آخر نهاية اخترتها.",
+    "e1": "The most activities, not the longest ones.",
+    "e2": "Sort by end time and take every activity that starts after the last end you accepted."
+  },
+  "coin-change-greedy": {
+    "a1": "القيم كل واحدة من مضاعفات اللي قبلها، فالأكبر دايمًا أأمن.",
+    "a2": "خد أكبر عملة تنفع أكتر مرة ممكنة، وبعدين اللي بعدها.",
+    "e1": "Each value is a multiple of the one before it, so the biggest coin is always safe.",
+    "e2": "Take the biggest coin that fits as often as it fits, then move to the next."
+  },
+  "max-subarray-sum": {
+    "a1": "المقطع لازم يكون متصل، وممكن يكون عنصر واحد.",
+    "a2": "امشي واحتفظ بأفضل مجموع منتهي عندك، وابدأ من جديد لو الناقص بقى أسوأ.",
+    "e1": "The stretch must be contiguous, and a single element is allowed.",
+    "e2": "Walk keeping the best sum ending here, and start over when the running total turns worse."
+  },
+  "zero-sum-subarray": {
+    "a1": "مجموع أي مقطع = فرق مجموعين بادئة.",
+    "a2": "امشي واجمع، ولو نفس المجموع اتكرر يبقى فيه مقطع صفري بينهم.",
+    "e1": "Any stretch's total is the difference of two running totals.",
+    "e2": "Walk and add up; a repeated running total means a zero-sum stretch between the two."
+  },
+  "majority-element": {
+    "a1": "العنصر الأغلبي أكتر من نص المصفوفة، فمش ممكن يكون فيه اتنين.",
+    "a2": "امشي واحتفظ بمرشح وعدّاد: زوّد لو نفس المرشح وقلّل لو مختلف، وبعدين تحقق.",
+    "e1": "A majority element is more than half the array, so there can only be one.",
+    "e2": "Walk keeping a candidate and a counter: raise it on the same value, lower it on a different one, then verify."
   }
 }
