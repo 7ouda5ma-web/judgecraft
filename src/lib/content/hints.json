@@ -1648,5 +1648,149 @@
     "a2": "n ^ (n >> 1) هو الحل مباشرة.",
     "e1": "The formula is given in the problem.",
     "e2": "n XOR (n shifted right by one) is the answer directly."
+  },
+  "count-elements-in-range": {
+    "a1": "المصفوفة مرتبة وأسئلة كتير.",
+    "a2": "لكل سؤال، دوّر على أول موضع ≥l وأول موضع >r، والفرق بينهم هو العدد.",
+    "e1": "A sorted array and many questions.",
+    "e2": "For each question find the first position at or above l and the first above r; the difference is the count."
+  },
+  "count-pairs-sum-k": {
+    "a1": "كل زوج بيتحسب مرة، والترتيب مهم.",
+    "a2": "عدّ تكرار كل قيمة، وكل قيمة x خد عدد k-x، وخد بالك من الحالة x = k-x.",
+    "e1": "Each pair counts once, and order matters.",
+    "e2": "Count each value, and for each x take how often k-x appears, watching the x = k-x case."
+  },
+  "sum-distance-to-median": {
+    "a1": "المطلوب أقل مجموع مسافات من عدد واحد.",
+    "a2": "الوسيط هو اللي بيقلل المجموع؛ رتّب وخد العنصر اللي في النص.",
+    "e1": "The smallest total distance from one number is wanted.",
+    "e2": "The median minimises that total; sort and take the middle element."
+  },
+  "run-length-encode-string": {
+    "a1": "كل مجموعة متساوية بتتحول لحرف وعدد، والعدد بيظهر دايمًا.",
+    "a2": "امشي وعدّ المجموعة، واطبع الحرف والعدد لما الحرف يتغير.",
+    "e1": "Each run becomes a letter and a count, and the count always appears.",
+    "e2": "Walk counting the run, and print the letter and count when the letter changes."
+  },
+  "even-fibonacci-sum": {
+    "a1": "المطلوب الزوجي بس من فيبوناتشي.",
+    "a2": "ولّد المتتابعة وانت ماشي، واجمع اللي زوجي لحد n.",
+    "e1": "Only the even Fibonacci numbers count.",
+    "e2": "Generate the sequence as you go and add the even ones up to n."
+  },
+  "rows-with-more-ones": {
+    "a1": "كل صف مرتب، فالواحدات في الآخر.",
+    "a2": "لكل صف، دوّر على أول 1، واللي بعده واحدات، وقارن بالنص.",
+    "e1": "Each row is sorted, so the ones sit at the end.",
+    "e2": "For each row find the first 1; everything after it is a 1, so compare with half."
+  },
+  "perfect-squares-in-range": {
+    "a1": "مش محتاج تفحص كل عدد.",
+    "a2": "أكبر مربع ≤ r جذره floor(sqrt(r))، والأصغر ≥ l جذره ceil(sqrt(l)).",
+    "e1": "Not every number needs checking.",
+    "e2": "The largest square ≤ r has root floor(sqrt(r)), the smallest ≥ l has root ceil(sqrt(l))."
+  },
+  "lab-longest-free-window": {
+    "a1": "المطلوب أطول فترة فاضية، فالفترات المشغولة هي اللي بتقطع.",
+    "a2": "رتّب الفترات بالبداية، والفرق بين نهاية فترة وبداية اللي بعدها هو الفترة الفاضية.",
+    "e1": "The longest free stretch is wanted, and busy intervals are what cut it.",
+    "e2": "Sort the intervals by start; the gap between one end and the next start is a free stretch."
+  },
+  "training-budget-subarrays": {
+    "a1": "الأعداد موجبة، فالنافذة الأكبر مجموعها أكبر.",
+    "a2": "نافذة بمؤشرين: وسّع اليمين، ولما الميزانية تتعدى حرّك الشمال.",
+    "e1": "The numbers are positive, so a wider window costs more.",
+    "e2": "A two-pointer window: widen right, and move left when the budget is exceeded."
+  },
+  "clubs-union-find": {
+    "a1": "الانضمام بيقلل عدد الأندية.",
+    "a2": "كل اتحاد بين ناديين مختلفين يقلل العدد بواحد؛ عدّ الأندية المختلفة.",
+    "e1": "Joining reduces the number of clubs.",
+    "e2": "Each join between two different clubs drops the count by one; count the distinct clubs."
+  },
+  "hall-grid-shortest-path": {
+    "a1": "أقصر مسار في شبكة.",
+    "a2": "انتشار طبقة طبقة من البداية، وكل خطوة بتحط +1.",
+    "e1": "A shortest path across a grid.",
+    "e2": "Spread layer by layer from the start, adding one each step."
+  },
+  "merge-sheet-piles": {
+    "a1": "كل دمج بيكلف مجموع الرزمتين.",
+    "a2": "خد أصغر رزمتين في كل خطوة لجمع أقل تكلفة.",
+    "e1": "Each merge costs the sum of the two piles.",
+    "e2": "Take the two smallest piles each time to keep the total cost lowest."
+  },
+  "range-max-queries": {
+    "a1": "أسئلة كتير على نفس المصفوفة.",
+    "a2": "جهّز أعلى قيمة لكل مقطع بطول قوة 2، وبعدين أي مقطع بيتبني من اتنين.",
+    "e1": "Many questions over the same array.",
+    "e2": "Precompute the maximum of every power-of-two block; any range is then built from two of them."
+  },
+  "divisible-by-at-least-one": {
+    "a1": "لو جمعت مضاعفات a وb وc هتحسب المشترك أكتر من مرة.",
+    "a2": "اجمع الثلاثة، اطرح التقاطعات الثنائية، وزوّد التقاطع الثلاثي.",
+    "e1": "Adding the multiples of a, b and c counts the shared ones more than once.",
+    "e2": "Add the three, subtract the pairwise overlaps, and add back the triple overlap."
+  },
+  "course-prerequisites-order": {
+    "a1": "كل مادة بعد متطلباتها، فمحتاج ترتيب مش بيخالف الاتجاهات.",
+    "a2": "احسب لكل مادة عدد متطلباتها، وابدأ باللي ملهاش، وكل ما تخلص مادة قلّل من اللي بعدها.",
+    "e1": "Every course comes after its prerequisites, so the order must respect the arrows.",
+    "e2": "Count the prerequisites of each course, start with the ones at zero, and lower the count of each follower as you finish."
+  },
+  "tree-diameter": {
+    "a1": "أطول مسار في شجرة بين أي عقدتين.",
+    "a2": "ابدأ من أي عقدة ووصل لأبعد عقدة عنها، وبعدين من دي لأبعد واحدة تانية.",
+    "e1": "The longest path between any two nodes in a tree.",
+    "e2": "Start anywhere, find the farthest node, then find the farthest node from that one."
+  },
+  "count-subarrays-sum-k-v3": {
+    "a1": "القيم موجبة وسالبة، فالنافذة مش هتنفع.",
+    "a2": "امشي بالمجموع التراكمي واحتفظ بعدد مرات كل مجموع؛ كل تكرار لـ sum-k يضيف مقاطع.",
+    "e1": "The values go both ways, so a sliding window will not work.",
+    "e2": "Walk the running total and count how often each total appeared; each earlier sum-k adds stretches."
+  },
+  "next-greater-element-v3": {
+    "a1": "المطلوب أول أكبر على اليمين.",
+    "a2": "امشي من اليمين بمكدس، وشيل الأصغر لحد ما تلاقي أكبر.",
+    "e1": "The first bigger one to the right is wanted.",
+    "e2": "Walk from the right with a stack, dropping the smaller ones until a bigger one shows."
+  },
+  "job-sequencing-deadlines": {
+    "a1": "كل مهمة وحدة زمن، والموعد النهائي بيحدد آخر لحظة.",
+    "a2": "رتّب بالربح تنازليًا، وكل مهمة حطها في آخر فتحة متاحة قبل موعدها.",
+    "e1": "Each job takes one unit, and the deadline fixes its latest slot.",
+    "e2": "Sort by profit descending and place each job in the latest free slot before its deadline."
+  },
+  "min-ship-capacity-days": {
+    "a1": "المطلوب أقل سعة، والسعة الأكبر دايمًا تنفع.",
+    "a2": "جرّب السعات ببحث ثنائي: شوف هل سعة معينة تخلص في D رحلة.",
+    "e1": "The smallest capacity is wanted, and a bigger one always works.",
+    "e2": "Search the capacities by halving: test whether a given capacity finishes within D trips."
+  },
+  "count-triplets-sum-at-most": {
+    "a1": "عدّ الثلاثيات مباشرة بطيء.",
+    "a2": "رتّب، وثبّت أول عنصر، وبعدين مؤشرين على الباقي زي مسألة الزوج.",
+    "e1": "Counting triplets directly is too slow.",
+    "e2": "Sort, fix the first element, then use two pointers on the rest as in the pair problem."
+  },
+  "grid-paths-with-walls": {
+    "a1": "الحركة لتحت ولليمين بس.",
+    "a2": "كل خلية بتتجمع من فوق ومن الشمال، والجدار صفر.",
+    "e1": "Moving only down and right.",
+    "e2": "Each cell comes from above plus from the left, and a wall is zero."
+  },
+  "minimum-points-cover-intervals": {
+    "a1": "المطلوب أقل عدد نقاط تغطي كل الفترات.",
+    "a2": "رتّب بالنهاية، وحط نقطة عند نهاية أول فترة مش مغطاة، وشيل كل الفترات اللي بتغطيها.",
+    "e1": "The fewest points covering every interval is wanted.",
+    "e2": "Sort by end, put a point at the end of the first uncovered interval, and drop every interval it covers."
+  },
+  "knapsack-01-v3": {
+    "a1": "كل كتاب مرة واحدة، والقرار خده أو سيبه.",
+    "a2": "امشي على الكتب، ولكل سعة احتفظ بأفضل قيمة، وبالعكس عشان متاخدش الكتاب مرتين.",
+    "e1": "Each book is taken once, and the choice is take it or leave it.",
+    "e2": "Walk the books keeping the best value per capacity, going backwards so a book is not taken twice."
   }
 }
