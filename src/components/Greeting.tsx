@@ -158,17 +158,23 @@ export default function Greeting({
 
   if (!text) return null;
 
+  // Asking for a name is a real step, not a passing hello: it sits in the page
+  // flow above the header instead of floating over it, so the nav stays usable
+  // on a phone. The hello itself keeps its short slide-in.
+  const placement: React.CSSProperties = asked
+    ? { position: "relative", margin: "10px auto" }
+    : { position: "fixed", top: 16 };
+
   return (
     <div
       aria-live="polite"
       style={{
-        position: "fixed",
+        ...placement,
         insetInline: 0,
-        top: 16,
         margin: "0 auto",
         width: "fit-content",
         maxWidth: "min(620px, calc(100vw - 32px))",
-        whiteSpace: "nowrap",
+        whiteSpace: asked ? "normal" : "nowrap",
         overflow: "hidden",
         textOverflow: "ellipsis",
         zIndex: 90,

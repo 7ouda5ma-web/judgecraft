@@ -866,8 +866,11 @@ a:hover { opacity: 0.92; }
   50% { transform: rotate(0.8deg) translateY(-3px); }
 }
 @keyframes word-shine {
-  0% { background-position: 150% 0; }
-  100% { background-position: -50% 0; }
+  /* Both ends of the travel stay inside the 260% gradient. Past them the image
+     leaves the box, and with background-clip: text the letters go blank, which
+     is what turned "JudgeCraft" into "Craft". */
+  0% { background-position: 0% 0; }
+  100% { background-position: 100% 0; }
 }
 @keyframes glyph-drift {
   0%, 100% { translate: 0 0; rotate: 0deg; }
@@ -997,9 +1000,11 @@ a:hover { opacity: 0.92; }
 /* The language switch floats at the bottom centre of every page, above the
    assistant dock and clear of it on a narrow phone. */
 .lang-btn {
+  /* Bottom-left corner: the assistant dock owns the right, and the middle of
+     the page belongs to the verdict card. */
   position: fixed;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 16px;
+  right: auto;
   bottom: 18px;
   z-index: 75;
   width: auto;
@@ -1022,14 +1027,17 @@ a:hover { opacity: 0.92; }
 .lang-btn:focus-visible {
   /* The switch must never move: no transition, no hover shift, no transform. */
   transition: none !important;
-  transform: translateX(-50%) !important;
+  transform: none !important;
   animation: none !important;
 }
 .lang-btn:hover { border-color: rgb(var(--accent-rgb) / 0.8); color: rgb(var(--accent-soft-rgb)); }
 .lang-btn .lang-label { font-size: 12px; font-weight: 800; }
 .lang-btn.is-on { color: rgb(var(--accent-soft-rgb)); border-color: rgb(var(--accent-rgb) / 0.7); }
 @media (max-width: 560px) {
-  .lang-btn { bottom: 76px; }
+  .lang-btn { left: 12px; bottom: 84px; }
+  /* Room at the end of the page so a verdict can always scroll clear of the
+     floating switch. */
+  .main { padding-bottom: 96px; }
 }
 .lang-fail {
   width: 6px;
