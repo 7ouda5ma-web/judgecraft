@@ -62,6 +62,8 @@ export function ensureOwnedTables(db: Database.Database): void {
           LEFT JOIN users u ON u.guest_id = r.guest_id AND COALESCE(u.role, 'student') <> 'guest'
         ) GROUP BY owner`);
       db.exec("DROP TABLE ratings_legacy");
+      // The old index went with the old table, so it is made again here.
+      db.exec("CREATE INDEX IF NOT EXISTS idx_ratings_rating ON ratings(rating DESC, solved DESC)");
     }
     db.exec(`CREATE TABLE IF NOT EXISTS ratings (
       owner TEXT PRIMARY KEY,
@@ -198,7 +200,10 @@ export function ensureOwnedTables(db: Database.Database): void {
 
     db.exec("CREATE INDEX IF NOT EXISTS idx_submissions_owner ON submissions(owner, created_at DESC)");
     db.exec("CREATE INDEX IF NOT EXISTS idx_mistakes_owner ON mistakes(owner, created_at DESC)");
-    db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_contest_participants_owner ON contest_participants(contest_id, owner) WHERE owner <> ''");
+    // Not unique on purpose: an older row and an account row can name the same
+    // owner, and a failed migration would take the site down. A duplicate here
+    // only means the entry is listed twice, never that a join is refused.
+    db.exec("CREATE INDEX IF NOT EXISTS idx_contest_participants_owner ON contest_participants(contest_id, owner)");
   });
   run();
 }
