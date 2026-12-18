@@ -1792,5 +1792,137 @@
     "a2": "امشي على الكتب، ولكل سعة احتفظ بأفضل قيمة، وبالعكس عشان متاخدش الكتاب مرتين.",
     "e1": "Each book is taken once, and the choice is take it or leave it.",
     "e2": "Walk the books keeping the best value per capacity, going backwards so a book is not taken twice."
+  },
+  "knapsack-01": {
+    "a1": "كل غرض قرار واحد: تاخده أو تسيبه، والقرار بيعتمد على الوزن اللي فاضل.",
+    "a2": "امشي على الأغراض، ولكل وزن احتفظ بأفضل قيمة ممكنة، وبالعكس عشان متاخدش الغرض مرتين.",
+    "e1": "Each item is one decision, and it depends on the weight left.",
+    "e2": "Walk the items keeping the best value per capacity, going backwards so no item is taken twice."
+  },
+  "lis-length": {
+    "a1": "المتتالية مش لازم تكون ورا بعض، بس الترتيب الأصلي محفوظ.",
+    "a2": "لكل عنصر احتفظ بأطول متتالية بتنتهي عنده، وشوف اللي قبله الأصغر منه.",
+    "e1": "The sequence need not be contiguous, but the original order is kept.",
+    "e2": "For each element keep the longest run ending at it, looking at the smaller elements before it."
+  },
+  "edit-distance": {
+    "a1": "ثلاث عمليات، وكل واحدة بتغيّر حاجة مختلفة.",
+    "a2": "جدول بين النصين: الخلية بتاخد الأقل من الحذف والإضافة والتغيير حسب تطابق الحرف.",
+    "e1": "Three operations, each changing something different.",
+    "e2": "A table across both strings: each cell takes the cheapest of delete, insert and replace by whether the letters match."
+  },
+  "lcs-length": {
+    "a1": "المشترك بترتيب الحروف، مش لازم متصل.",
+    "a2": "جدول بين النصين: لو الحرفين متساويين +1، وإلا الأكبر من الاتجاهين.",
+    "e1": "The common part keeps the letter order and need not be contiguous.",
+    "e2": "A table across both: equal letters add one, otherwise take the better of the two directions."
+  },
+  "min-coins-dp": {
+    "a1": "الفئات مش مضاعفات، فالأكبر مش دايمًا صح.",
+    "a2": "لكل مبلغ من 0 لـamount احتفظ بأقل عدد عملات، وجرّب كل فئة.",
+    "e1": "The denominations are not multiples, so the biggest coin is not always right.",
+    "e2": "For every amount up to the target keep the fewest coins, trying each denomination."
+  },
+  "grid-paths-mod": {
+    "a1": "الحركة لتحت ولليمين بس.",
+    "a2": "كل خلية = مجموع اللي فوقها واللي على شمالها، وخد الباقي في كل خطوة.",
+    "e1": "Only down and right.",
+    "e2": "Each cell is the ones above plus the ones to the left, keeping the remainder each step."
+  },
+  "grid-shortest-path": {
+    "a1": "أقصر عدد خطوات في شبكة.",
+    "a2": "انتشار طبقة طبقة من البداية، وأول وصول للنهاية هو الجواب.",
+    "e1": "The fewest steps across a grid.",
+    "e2": "Spread layer by layer from the start; the first arrival at the end is the answer."
+  },
+  "connected-components": {
+    "a1": "المكونة = عقد متوصلة مع بعض.",
+    "a2": "امش على العقد، وكل عقدة لم تتزار ابدأ منها انتشار وعلّم كل اللي توصل له.",
+    "e1": "A component is nodes that reach each other.",
+    "e2": "Walk the nodes; every unvisited one starts a spread that marks everything it reaches."
+  },
+  "dijkstra-shortest": {
+    "a1": "الأوزان موجبة، فالتوسع من الأقرب معروف دايمًا هو الأفضل.",
+    "a2": "ابدأ من 1 بمسافة 0، وكل مرة خد أقرب عقدة لم تتثبت، وحدّث جيرانها.",
+    "e1": "With positive weights, expanding from the nearest known node is always right.",
+    "e2": "Start at 1 with distance 0, each time settle the nearest unsettled node, and relax its neighbours."
+  },
+  "topological-order": {
+    "a1": "المطلوب ترتيب بيحترم اتجاه الأضلاع، والأصغر رقميًا في كل خطوة.",
+    "a2": "عدّ المتطلبات، وابدأ باللي ملهاش، واستخدم أصغر المتاح في كل خطوة.",
+    "e1": "The order must respect the edge directions, and the smallest number goes first each step.",
+    "e2": "Count the incoming edges, start with the zero ones, and always take the smallest available."
+  },
+  "n-queens-count": {
+    "a1": "الوزراء مش بيتقاطعوا في صف ولا عمود ولا قطر.",
+    "a2": "امشي صف صف، وجرّب كل عمود مش مستخدم ولا في قطر متعارض، وعدّ الحلول.",
+    "e1": "No two queens share a row, a column or a diagonal.",
+    "e2": "Row by row, try every column not used and not on a taken diagonal, and count the solutions."
+  },
+  "upper-median-two-arrays": {
+    "a1": "المطلوب عنصر واحد بعد الدمج، ومش محتاج تدمج الكل.",
+    "a2": "مؤشرين على المصفوفتين وامشي لحد الترتيب k.",
+    "e1": "One element after merging is wanted, not the whole merge.",
+    "e2": "Two pointers over the arrays, walking up to position k."
+  },
+  "trapping-rain-water": {
+    "a1": "المية فوق العمود بتتحكم فيها أعلى نقطة على شماله وأعلى نقطة على يمينه.",
+    "a2": "احسب أعلى شمال وأعلى يمين لكل موضع، والمية = الأصغر بينهم ناقص الارتفاع.",
+    "e1": "The water above a column is set by the tallest point to its left and to its right.",
+    "e2": "Work out the highest left and right for each position; the water is the smaller of the two minus the height."
+  },
+  "longest-palindrome-substring": {
+    "a1": "المتناظر ممكن يكون فردي أو زوجي الطول.",
+    "a2": "جرّب كل مركز ووسّع بره، وخد أطول واحد.",
+    "e1": "A palindrome can have odd or even length.",
+    "e2": "Try every centre and expand outward, keeping the longest."
+  },
+  "largest-rectangle-histogram": {
+    "a1": "المستطيل بيتحدد بأقصر عمود جواه.",
+    "a2": "لكل عمود، دور على أول عمود أقصر منه على الشمال واليمين، والمساحة = الارتفاع × العرض.",
+    "e1": "A rectangle is limited by the shortest column inside it.",
+    "e2": "For each column find the first shorter one on each side; the area is height times width."
+  },
+  "subset-sum-count": {
+    "a1": "المطلوب عدد الاختيارات، مش وجودها.",
+    "a2": "لكل مجموع ممكن احتفظ بعدد الطرق، وكل عنصر يضيف احتمالات جديدة.",
+    "e1": "The number of choices is wanted, not whether one exists.",
+    "e2": "For every reachable total keep the number of ways, and each element adds new ones."
+  },
+  "split-array-min-max-sum": {
+    "a1": "المطلوب أقل أكبر مجموع، والقيمة الأكبر دايمًا تنفع.",
+    "a2": "بحث ثنائي على أقصى مجموع: شوف هل ممكن تقسيم بعدد أجزاء ≤ k.",
+    "e1": "The smallest possible biggest sum is wanted, and a bigger limit always works.",
+    "e2": "Search the limit by halving: check whether the array splits into k parts or fewer under it."
+  },
+  "directed-cycle-detect": {
+    "a1": "الدورة في الجراف الموجه مش زي غير الموجه.",
+    "a2": "امش بثلاث حالات: لم يتزار، جاري، خلص؛ ولو وصلت لعقدة جارية يبقى فيه دورة.",
+    "e1": "A cycle in a directed graph is not the same as in an undirected one.",
+    "e2": "Track three states: unvisited, in progress, done; reaching an in-progress node means a cycle."
+  },
+  "count-digit-occurrences": {
+    "a1": "عدّ الظهور لكل عدد لوحده بطيء.",
+    "a2": "عدّ بالخانات: لكل موضع، احسب كام مرة الرقم بيظهر في الدورة الكاملة.",
+    "e1": "Counting each number on its own is too slow.",
+    "e2": "Count by position: for each digit place, work out how often the digit appears in the full cycle."
+  },
+  "range-min-queries": {
+    "a1": "أسئلة كتير على نفس المصفوفة.",
+    "a2": "جهّز أقل قيمة لكل مقطع بطول قوة 2، وأي مقطع بيتبني من اتنين.",
+    "e1": "Many questions over the same array.",
+    "e2": "Precompute the minimum of every power-of-two block; any range is built from two of them."
+  },
+  "count-palindromic-substrings": {
+    "a1": "كل حرف لوحده متناظر.",
+    "a2": "وسّع من كل مركز (فردي وزوجي) وعدّ كل متناظر تلاقيه.",
+    "e1": "Every single letter is a palindrome.",
+    "e2": "Expand from every centre, odd and even, counting each palindrome you meet."
+  },
+  "house-robber-circular": {
+    "a1": "الدايرة بتخلي الأول والأخير متجاورين.",
+    "a2": "حل مرتين: مرة بتبدأ من الأول ومرة من التاني، وخد الأكبر.",
+    "e1": "The circle makes the first and last houses neighbours.",
+    "e2": "Solve it twice, once starting from the first house and once from the second, and take the bigger."
   }
 }
