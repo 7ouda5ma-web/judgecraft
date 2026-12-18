@@ -1748,6 +1748,9 @@ export function listVisitors(limit = 200): VisitorRow[] {
         role = guest.role;
       }
     }
+    // A visitor who never signed up has no name of their own; give the row the
+    // label the platform uses for them instead of an empty cell.
+    if (!name) name = role === "guest" || !role ? `زائر ${row.visitor.slice(0, 6)}` : "";
     return { ...row, email, name, role };
   });
 }
