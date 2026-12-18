@@ -20,12 +20,17 @@ export function rateLimit(key: string, limit: number, windowMs: number): LimitRe
   return { ok: true, retryAfterSeconds: 0, remaining: limit - hits.length };
 }
 
-/** Railway's edge appends the real client address as the last X-Forwarded-For entry. */
+/**
+ * The visitor's address, as the proxy reports it first in X-Forwarded-For.
+ * The last entry is the proxy hop itself and it differs between edge nodes, so
+ * keying on it spread one client's traffic over several buckets and let a
+ * script slip past the per-address limit.
+ */
 export function clientIp(request: Request): string {
   const header = request.headers.get("x-forwarded-for");
   if (header) {
     const parts = header.split(",").map((p) => p.trim()).filter(Boolean);
-    if (parts.length > 0) return parts[parts.length - 1];
+    if (parts.length > 0) return parts[0];
   }
   return request.headers.get("x-real-ip") ?? "unknown";
 }
