@@ -2050,5 +2050,65 @@
     "a2": "وزّع واحدة على كل واحد الأول، والباقي توزيع حر: C(الباقي+k-1, k-1).",
     "e1": "Everyone must get at least one.",
     "e2": "Give one to each first, then the rest is free: C(rest+k-1, k-1)."
+  },
+  "binary-search": {
+    "a1": "المصفوفة مرتبة، وده اللي بيسمحلك تتخطى نص الباقي كل خطوة.",
+    "a2": "قلّص المدى: شوف العنصر اللي في النص، وحدد الجزء اللي ممكن يكون فيه أول ظهور للقيمة.",
+    "e1": "The array is sorted, and that is what lets you skip half of what is left each step.",
+    "e2": "Shrink the range: look at the middle element and decide which half can still hold the first occurrence."
+  },
+  "count-primes": {
+    "a1": "تفحص كل عدد لوحده بطيء لما n يوصل لملايين.",
+    "a2": "علّم مضاعفات كل عدد أولي مرة واحدة، بدل ما تختبر كل عدد.",
+    "e1": "Testing each number on its own is slow once n reaches millions.",
+    "e2": "Mark the multiples of each prime once, instead of testing every number."
+  },
+  "fast-power": {
+    "a1": "الأس كبير جدًا، فمش هينفع تضرب a في نفسها b مرة.",
+    "a2": "قسّم الأس لنصين وربّع الناتج، وطبّق باقي القسمة في كل خطوة.",
+    "e1": "The exponent is far too big to multiply a by itself b times.",
+    "e2": "Halve the exponent and square the result, applying the modulus at every step."
+  },
+  "hanoi-moves": {
+    "a1": "عدد الحركات ليه صيغة مغلقة بتكبر بسرعة رهيبة.",
+    "a2": "احسب 2^n بالرفع بالتربيع، وطبّق باقي القسمة في كل خطوة.",
+    "e1": "The number of moves has a closed form, and it grows extremely fast.",
+    "e2": "Compute 2^n by squaring, applying the modulus at every step."
+  },
+  "max-subarray": {
+    "a1": "مش محتاج تجرّب كل القطع.",
+    "a2": "امشي واحتفظ بأكبر مجموع لقطعة بتنتهي عند الموضع الحالي، وابدأ من جديد لما المجموع يبقى أسوأ من العنصر نفسه.",
+    "e1": "You do not need to try every stretch.",
+    "e2": "Walk keeping the best total for a stretch ending here, and start over when the running total is worse than the element itself."
+  },
+  "palindrome": {
+    "a1": "قارن من الطرفين ناحية النص.",
+    "a2": "مؤشرين: واحد من أول النص وواحد من آخره، وامشي لجوّه لحد ما يتقابلوا.",
+    "e1": "Compare from both ends toward the middle.",
+    "e2": "Two pointers, one at the start and one at the end, moving inward until they meet."
+  },
+  "reverse-word": {
+    "a1": "محتاج تقرا الكلمة من الآخر للأول.",
+    "a2": "امشي من آخر حرف لحد أول حرف واجمعهم بالترتيب.",
+    "e1": "You need to read the word from the last letter to the first.",
+    "e2": "Walk from the final letter to the first and collect them in order."
+  },
+  "single-number": {
+    "a1": "كل قيمة مكررة مرتين، فمحتاج عملية تلغي المتكرر.",
+    "a2": "فيه عملية بتّية بترجع صفر لما تتعمل على نفس العدد مرتين.",
+    "e1": "Every value repeats twice, so you need an operation that cancels the repeats.",
+    "e2": "A bitwise operation returns zero when applied to the same number twice."
+  },
+  "sum-array": {
+    "a1": "اقرا الأعداد واحد واحد واجمعهم.",
+    "a2": "خد بالك من حجم المجموع واختار نوع يتسع له.",
+    "e1": "Read the numbers one at a time and add them up.",
+    "e2": "Watch the size of the total and pick a type wide enough for it."
+  },
+  "word-count": {
+    "a1": "الفراغات ممكن تبقى أكتر من واحد في أي مكان.",
+    "a2": "عدّ بدايات الكلمات بدل ما تعدّ الفراغات.",
+    "e1": "Spaces can come more than one at a time, anywhere.",
+    "e2": "Count where words begin rather than counting spaces."
   }
 }
