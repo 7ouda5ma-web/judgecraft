@@ -13,36 +13,36 @@ const DIFFICULTY_LABEL: Record<string, string> = { easy: "سهل", medium: "مت
 const PILLS = [
   {
     ar: "التحكيم الفوري",
-    en: "Live Judge",
+    kicker: "تحكيم لحظي",
     desc: "بتكتب الحل وتشغّله على اختبارات المسألة في نفس الصفحة، والنتيجة بترجع لك فورًا.",
     why: "بتستخدمه عشان تتأكد إن كودك صح قبل ما تدخل مسابقة أو امتحان.",
   },
   {
     ar: "المدرب الذكي",
-    en: "AI Coach",
+    kicker: "مدرب ذكي",
     desc: "مساعد اسمه سقراط بيشرح الفكرة ويوجّهك من غير ما يديك الحل جاهز.",
     why: "بتستخدمه لما تقف في مسألة وعايز تفهم الغلط بدل ما تدوّر على حل.",
   },
   {
     ar: "خريطة نقاط الضعف",
-    en: "Weakness Map",
+    kicker: "خريطة ضعفك",
     desc: "بتجمع أخطاءك على كل موضوع وتوريك أنهي نوع مسائل محتاج ترجع له.",
     why: "بتستخدمها عشان تعرف تذاكر إيه بالظبط بدل ما تراجع كل حاجة.",
   },
   {
     ar: "المواد المنهجية",
-    en: "Curriculum",
+    kicker: "منهج مرتب",
     desc: "دروس ومسائل مرتبة في مسارات من الأساسيات لحد الخوارزميات المتقدمة.",
     why: "بتستخدمها عشان تمشي بترتيب واضح من أول مسألة لحد المستوى اللي بعده.",
   },
 ];
 
 const BOOKS = [
-  { title: "أساسيات البرمجة التأسيسية", sub: "Basics & OOP · Big O · Data Types · Vectors · Sets · Maps" },
-  { title: "الخوارزميات والمهارات البرمجية", sub: "Arrays & Prefix Sum · Two Pointers · Sliding Window" },
-  { title: "هيكل البيانات المتقدم", sub: "Complexity · Binary Search · Recursion · Iterative" },
-  { title: "الرياضيات والبرمجة", sub: "Number Theory · Primes · GCD · Combinatorics" },
-  { title: "البرمجة الديناميكية والرسوم البيانية", sub: "Greedy · DP · Graph Algorithms · Dijkstra" },
+  { title: "أساسيات البرمجة التأسيسية", sub: "الأساسيات · الكائنات · Big O · أنواع البيانات · المتجهات · المجموعات · الخرائط" },
+  { title: "الخوارزميات والمهارات البرمجية", sub: "المصفوفات والمجاميع البادئة · مؤشران · نافذة منزلقة" },
+  { title: "هيكل البيانات المتقدم", sub: "التعقيد · بحث ثنائي · تكرار · حلول تكرارية" },
+  { title: "الرياضيات والبرمجة", sub: "نظرية الأعداد · الأعداد الأولية · القاسم المشترك · توافيق" },
+  { title: "البرمجة الديناميكية والرسوم البيانية", sub: "جشع · برمجة ديناميكية · خوارزميات الرسوم البيانية · ديكسترا" },
 ];
 
 
@@ -73,14 +73,14 @@ export default async function HomePage() {
           <div className="poster-pills">
             {PILLS.map((pill) => (
               <div
-                key={pill.en}
+                key={pill.kicker}
                 className="pill"
                 data-info-title={pill.ar}
                 data-info-desc={pill.desc}
                 data-info-why={pill.why}
               >
                 <span className="pill-ar">{pill.ar}</span>
-                <span className="pill-en">{pill.en}</span>
+                <span className="pill-en">{pill.kicker}</span>
               </div>
             ))}
           </div>

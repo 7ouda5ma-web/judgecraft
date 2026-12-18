@@ -7,6 +7,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import StatementText from "@/components/StatementText";
 import { currentUser } from "@/lib/auth";
 import { touchActivity } from "@/lib/progress";
+import { topicAr } from "@/lib/topics-ar";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!problem) return { title: "مسألة غير موجودة" };
   return {
     title: problem.title_ar,
-    description: `${problem.title_ar} — مسألة تدريب على ${problem.topics.join("، ")} مع مصحّح آلي بخمس لغات: بايثون وC++ وC وجافا وجافاسكريبت.`,
+    description: `${problem.title_ar} — مسألة تدريب على ${problem.topics.map(topicAr).join("، ")} مع مصحّح آلي بخمس لغات: بايثون وC++ وC وجافا وجافاسكريبت.`,
     alternates: { canonical: `/problems/${problem.slug}` },
     openGraph: {
       title: `${problem.title_ar} | JudgeCraft`,
@@ -86,7 +87,7 @@ export default async function ProblemPage({ params }: PageProps) {
             </span>
             {problem.topics.map((topic) => (
               <span key={topic} className="chip tiny">
-                {topic}
+                {topicAr(topic)}
               </span>
             ))}
           </div>

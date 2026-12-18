@@ -308,30 +308,34 @@ export default function CodeEditor({
       data-lang={language}
       style={height ? { height } : { height: minHeight }}
     >
-      <div className="code-gutter" ref={gutterRef} aria-hidden="true">
-        {Array.from({ length: lineCount }, (_, index) => (
-          <span key={index}>{index + 1}</span>
-        ))}
+      <div className="code-gutter" aria-hidden="true">
+        <div className="code-gutter-inner" ref={gutterRef}>
+          {Array.from({ length: lineCount }, (_, index) => (
+            <span key={index}>{index + 1}</span>
+          ))}
+        </div>
       </div>
-      <pre ref={mirrorRef} className="code-editor-mirror" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />
-      <textarea
-        ref={areaRef}
-        className="code-editor-input"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={onKeyDown}
-        onKeyUp={refreshMarks}
-        onClick={refreshMarks}
-        onSelect={refreshMarks}
-        onScroll={sync}
-        aria-label={ariaLabel}
-        spellCheck={false}
-        autoCapitalize="off"
-        autoCorrect="off"
-        autoComplete="off"
-        wrap="off"
-        dir="ltr"
-      />
+      <div className="code-pane">
+        <pre ref={mirrorRef} className="code-editor-mirror" aria-hidden="true" dangerouslySetInnerHTML={{ __html: html }} />
+        <textarea
+          ref={areaRef}
+          className="code-editor-input"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onKeyDown={onKeyDown}
+          onKeyUp={refreshMarks}
+          onClick={refreshMarks}
+          onSelect={refreshMarks}
+          onScroll={sync}
+          aria-label={ariaLabel}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
+          autoComplete="off"
+          wrap="off"
+          dir="ltr"
+        />
+      </div>
       <div
         className="code-resize"
         role="separator"

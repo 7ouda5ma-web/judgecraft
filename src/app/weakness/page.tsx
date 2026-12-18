@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { topicAr } from "@/lib/topics-ar";
 import { cookies } from "next/headers";
 import { recentDiagnoses, weaknessByCategory, weaknessByTopic, weaknessSummary } from "@/lib/db";
 import { GUEST_COOKIE } from "@/lib/identity";
@@ -159,7 +160,7 @@ export default async function WeaknessPage() {
               <article key={topic.topic} className="card stack" style={{ gap: 8 }}>
                 <div className="row" style={{ gap: 10 }}>
                   <h2 className="h3" style={{ margin: 0 }}>
-                    {topic.topic === "general" ? "بدون موضوع" : topic.topic}
+                    {topicAr(topic.topic)}
                   </h2>
                   <span className="spacer" />
                   <span className="chip tiny">{topic.failures} خطأ</span>

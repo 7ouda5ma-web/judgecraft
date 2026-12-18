@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import JsonLd from "@/components/JsonLd";
 import { collectionJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
+import { topicAr } from "@/lib/topics-ar";
 import ScrollToResults from "@/components/ScrollToResults";
 import { allTopics, difficultyCounts, listProblems } from "@/lib/db";
 
@@ -114,7 +115,7 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
                 className="filter-chip"
                 data-on={topic === item.topic}
               >
-                {item.topic} · {item.count}
+                {topicAr(item.topic)} · {item.count}
               </Link>
             ))}
           </div>
@@ -144,7 +145,7 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
                     <span className="tiny muted">{problem.title_en}</span>
                     {problem.topics.map((item) => (
                       <span key={item} className="chip tiny">
-                        {item}
+                        {topicAr(item)}
                       </span>
                     ))}
                   </div>

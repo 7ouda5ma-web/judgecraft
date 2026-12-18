@@ -6,6 +6,7 @@ import { contestParticipantCount, contestProblems, contestSolvedSlugs, contestSt
 import { GUEST_COOKIE } from "@/lib/identity";
 import Countdown from "@/components/Countdown";
 import JoinContest from "@/components/JoinContest";
+import { topicAr } from "@/lib/topics-ar";
 
 export const dynamic = "force-dynamic";
 
@@ -88,7 +89,7 @@ export default async function ContestPage({ params }: PageProps) {
           <div>
             <strong className="gold small">المسار والأسبوع</strong>
             <p className="small muted" style={{ margin: "4px 0 0" }}>
-              {topics.length > 0 ? `المسائل مختارة من موضوعات: ${topics.join("، ")}.` : "مسائل المسابقة مختارة من منهج الأسبوع الأول للتدريب."}{" "}
+              {topics.length > 0 ? `المسائل مختارة من موضوعات: ${topics.map(topicAr).join("، ")}.` : "مسائل المسابقة مختارة من منهج الأسبوع الأول للتدريب."}{" "}
               {problems.length > 0 ? `عدد المسائل ${problems.length}، ومجموع نقاطها ${totalPoints} نقطة.` : "المسائل هتتضاف قبل بداية المسابقة."}
             </p>
           </div>
