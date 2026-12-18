@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { sendMailOnce, welcomeEmail } from "@/lib/mail";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { audit, blockVisitor, deleteVisitor, getDb, grantAdmin, recordVisit, revokeAdminGrant, saveUpload } from "@/lib/db";
+import { audit, blockVisitor, deleteSubmission, deleteVisitor, getDb, grantAdmin, recordVisit, revokeAdminGrant, saveUpload } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { encryptPassword, revealPassword, setStatus } from "@/lib/credentials";
 import { notifyOwner, notifyUser } from "@/lib/notifications";
@@ -667,6 +667,25 @@ export async function removeVisitor(form: FormData) {
   revalidatePath("/ops-7f21c9/users");
   revalidatePath("/ops-7f21c9");
   back("/ops-7f21c9/visitors", "deleted");
+}
+
+/**
+ * Removes one attempt from the panel's attempts list. The attempt's flags and
+ * classified mistakes go with it, and a guest or student left with nothing
+ * accepted loses their rating row, so a deleted attempt cannot linger on the
+ * leaderboard. Owner-only, and every deletion is written to the audit log.
+ */
+export async function deleteAttempt(form: FormData) {
+  const owner = await requireOwner();
+  const id = text(form, "id");
+  if (!id) back("/ops-7f21c9", "missing");
+  const gone = deleteSubmission(id);
+  if (!gone) back("/ops-7f21c9", "missing");
+  log(owner.email, "attempt.delete", id, gone.owner);
+  revalidatePath("/ops-7f21c9");
+  revalidatePath("/leaderboard");
+  revalidatePath("/submissions");
+  back("/ops-7f21c9", "deleted");
 }
 
 /** Adds someone by hand: with an email it makes a student account and mails the password. */

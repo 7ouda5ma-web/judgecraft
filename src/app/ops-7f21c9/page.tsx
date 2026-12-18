@@ -6,7 +6,8 @@ import { curriculumStats, getDb, peopleCounts, platformStats } from "@/lib/db";
 import { judgeLoad, judgeReady, runnerMode } from "@/lib/judge";
 import { providerChain } from "@/lib/socrates";
 import AdminNav from "./AdminNav";
-import { sendTestPush } from "./actions";
+import ConfirmSubmit from "@/components/ConfirmSubmit";
+import { deleteAttempt, sendTestPush } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -81,7 +82,8 @@ export default async function AdminDashboard() {
     materials: curriculum.materials,
     problems: stats.problems,
     students: people.students,
-    guests: people.visitors,
+    visitors: people.visitors,
+    guests: people.guests,
     accounts: people.accounts,
     submissions: stats.submissions,
     mistakes: count("SELECT COUNT(*) AS n FROM mistakes"),
@@ -91,12 +93,17 @@ export default async function AdminDashboard() {
 
   const recent = getDb()
     .prepare(
-      `SELECT s.verdict, s.created_at, p.title_ar, COALESCE(u.display_name, 'زائر') AS display_name
+      `SELECT s.id, s.verdict, s.created_at, p.title_ar,
+              COALESCE(u.display_name,
+                       (SELECT gn.name FROM guest_names gn
+                         WHERE gn.guest_id = CASE WHEN s.owner LIKE 'g:%' THEN substr(s.owner, 3) ELSE '' END),
+                       'زائر') AS display_name
        FROM submissions s JOIN problems p ON p.id = s.problem_id
        LEFT JOIN users u ON ('u:' || u.id) = s.owner
-       ORDER BY s.created_at DESC LIMIT 8`,
+                         OR u.guest_id = CASE WHEN s.owner LIKE 'g:%' THEN substr(s.owner, 3) ELSE '' END
+       ORDER BY s.created_at DESC LIMIT 20`,
     )
-    .all() as { verdict: string; created_at: number; title_ar: string; display_name: string }[];
+    .all() as { id: string; verdict: string; created_at: number; title_ar: string; display_name: string }[];
 
   // Every number that names a page is a door to that page: pressing it opens
   // the tab it counts, instead of answering with a bubble that says where the
@@ -105,9 +112,10 @@ export default async function AdminDashboard() {
     { label: "الصناديق", value: counts.boxes, href: "/ops-7f21c9/boxes" },
     { label: "المواد", value: counts.materials, href: "/ops-7f21c9/materials" },
     { label: "المسائل", value: counts.problems, href: "/ops-7f21c9/problems" },
-    { label: "الزوار", value: counts.guests, href: "/ops-7f21c9/visitors" },
+    { label: "الزوار", value: counts.visitors, href: "/ops-7f21c9/visitors" },
+    { label: "من غير حساب", value: counts.guests, href: "/ops-7f21c9/visitors" },
     { label: "الحسابات", value: counts.accounts, href: "/ops-7f21c9/users" },
-    { label: "الطلاب", value: counts.students, href: "/ops-7f21c9/visitors" },
+    { label: "الطلاب", value: counts.students, href: "/ops-7f21c9/users?role=student" },
     { label: "المحاولات", value: counts.submissions },
     { label: "الأخطاء المصنّفة", value: counts.mistakes },
     { label: "الملفات", value: counts.uploads, href: "/ops-7f21c9/uploads" },
@@ -207,11 +215,25 @@ export default async function AdminDashboard() {
           recent.map((row, index) => (
             <div key={`${row.created_at}-${index}`} className="admin-list-row">
               <span className="tiny">
-                {row.display_name} · {row.title_ar}
+                {row.display_name} · {row.title_ar} ·{" "}
+                <span className="muted">
+                  {new Intl.DateTimeFormat("ar-EG", {
+                    timeZone: "Africa/Cairo",
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }).format(new Date(row.created_at * 1000))}
+                </span>
               </span>
               <span className={`chip tiny${row.verdict === "AC" ? " chip-gold" : ""}`}>
                 {VERDICT_AR[row.verdict] ?? row.verdict}
               </span>
+              <span className="spacer" />
+              <form action={deleteAttempt}>
+                <input type="hidden" name="id" value={row.id} />
+                <ConfirmSubmit message="هتتشال المحاولة دي من السجل، ومعاها أي أخطاء مصنّفة منها، والتقييم بيتشال لو مفيش حل مقبول فاضل لصاحبها.">
+                  حذف المحاولة
+                </ConfirmSubmit>
+              </form>
             </div>
           ))
         )}

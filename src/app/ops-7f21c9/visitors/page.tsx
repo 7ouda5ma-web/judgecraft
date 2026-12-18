@@ -49,8 +49,9 @@ export default async function AdminVisitors({
         <h1 className="h2" style={{ margin: 0 }}>الطلاب والزائرين</h1>
         <span className="spacer" />
         <span className="pill">{counts.visitors} زائر</span>
-        <span className="pill">{counts.accounts} بحساب</span>
+        <span className="pill">{counts.withAccount} بحساب</span>
         <span className="pill">{counts.guests} من غير حساب</span>
+        <span className="pill">{counts.accounts} حساب مسجّل</span>
       </div>
       <p className="small muted" style={{ margin: 0 }}>
         كل زيارة للموقع بتتسجل: الوقت والصفحة والجهاز، وهوية الزائر من كوكي المنصة. الزائر من غير إيميل

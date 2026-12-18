@@ -1873,29 +1873,61 @@ export function deleteVisitor(visitor: string, by = "") {
   if (!account) blockVisitor(visitor, by);
 }
 
+/**
+ * Removes one attempt with everything that hung off it, so a deleted attempt
+ * leaves no trace: its flags, its classified mistakes, and the rating row of an
+ * owner who has nothing accepted left. Returns null when the attempt is gone.
+ */
+export function deleteSubmission(id: string): { owner: string; problemId: number } | null {
+  const db = getDb();
+  const row = db.prepare("SELECT id, owner, problem_id FROM submissions WHERE id = ?").get(id) as
+    | { id: string; owner: string; problem_id: number }
+    | undefined;
+  if (!row) return null;
+  db.prepare("DELETE FROM submissions WHERE id = ?").run(id);
+  db.prepare("DELETE FROM submission_flags WHERE submission_id = ?").run(id);
+  db.prepare("DELETE FROM mistakes WHERE submission_id = ?").run(id);
+  const accepted = db
+    .prepare("SELECT COUNT(*) AS n FROM submissions WHERE owner = ? AND verdict = 'AC'")
+    .get(row.owner) as { n: number };
+  if (accepted.n === 0) db.prepare("DELETE FROM ratings WHERE owner = ?").run(row.owner);
+  return { owner: row.owner, problemId: row.problem_id };
+}
+
 /** The numbers the panel shows, counted once so every page agrees. */
 export interface PeopleCounts {
   visitors: number;
   guests: number;
+  withAccount: number;
   accounts: number;
   students: number;
   admins: number;
 }
 
+/**
+ * A visitor row carries a placeholder address of its own so that users.email
+ * stays unique, so an address alone does not make somebody an account. A real
+ * account is a row that is not a guest and not one of those placeholders.
+ */
+const REAL_ACCOUNT = "role <> 'guest' AND email <> '' AND email NOT LIKE 'guest:%@visitor.local'";
+
 export function peopleCounts(): PeopleCounts {
   const db = getDb();
   const one = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
   const visitors = one("SELECT COUNT(DISTINCT visitor) AS n FROM visits");
-  const accounts = one("SELECT COUNT(*) AS n FROM users WHERE email <> ''");
-  const students = one("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND email <> ''");
-  const admins = one("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner', 'admin') AND email <> ''");
+  const accounts = one(`SELECT COUNT(*) AS n FROM users WHERE ${REAL_ACCOUNT}`);
+  const students = one(`SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND ${REAL_ACCOUNT}`);
+  const admins = one(`SELECT COUNT(*) AS n FROM users WHERE role IN ('owner', 'admin') AND ${REAL_ACCOUNT}`);
   const guests = one(`SELECT COUNT(*) AS n FROM (
       SELECT v.visitor AS visitor,
              (SELECT u.email FROM visits x JOIN users u ON u.id = x.user_id
                WHERE x.visitor = v.visitor AND x.user_id IS NOT NULL ORDER BY x.ts DESC LIMIT 1) AS email
       FROM visits v GROUP BY v.visitor
     ) t WHERE email IS NULL OR email = ''`);
-  return { visitors, guests, accounts, students, admins };
+  // The visitors tab asks how many of the people it lists already have an
+  // account, which is not the same question as how many accounts exist.
+  const withAccount = Math.max(0, visitors - guests);
+  return { visitors, guests, withAccount, accounts, students, admins };
 }
 
 
