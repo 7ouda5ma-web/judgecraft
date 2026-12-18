@@ -15,7 +15,7 @@ import NotificationBell from "@/components/NotificationBell";
 import NotificationVoice from "@/components/NotificationVoice";
 import LanguageToggle from "@/components/LanguageToggle";
 import { unreadCount } from "@/lib/notifications";
-import { MODE_PALETTES, MODE_TOKENS, themeCss, tokensFromSettings } from "@/lib/theme";
+import { themeCss, tokensFromSettings } from "@/lib/theme";
 import { getDb, getSettings } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { cookies } from "next/headers";
@@ -182,30 +182,27 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {
     guestName = undefined;
   }
-  // The visitor's own choice wins over the site default: an account keeps its
-  // mode on every device, a guest keeps it in a cookie.
-  let accountMode: string | undefined;
-  let accountPalette: string | undefined;
-  if (user) {
-    try {
-      const row = getDb().prepare("SELECT theme_mode, theme_palette FROM users WHERE id = ?").get(user.id) as
-        | { theme_mode?: string; theme_palette?: string }
-        | undefined;
-      accountMode = row?.theme_mode || undefined;
-      accountPalette = row?.theme_palette || undefined;
-    } catch {
-      accountMode = undefined;
-    }
-  }
-  const cookieMode = (await cookies()).get("jc_theme")?.value;
-  const chosenMode = accountMode === "light" || accountMode === "dark" ? accountMode : cookieMode === "light" || cookieMode === "dark" ? cookieMode : tokens.mode;
-  const cookiePalette = (await cookies()).get("jc_palette")?.value;
-  const wantedPalette = accountPalette || cookiePalette || "";
-  const chosenPalette = MODE_PALETTES[chosenMode].find((entry) => entry.id === wantedPalette)?.tokens;
-  const palette = chosenPalette ?? (chosenMode === tokens.mode ? tokens : MODE_TOKENS[chosenMode]);
+  // The theme every visitor gets is the one saved from the dashboard, and only
+  // that one. The switch in the header is a per-visit preference that lives in
+  // sessionStorage (see ViewControls): it is never stored on the account, never
+  // sent to the server and never reaches another browser, so nothing pressed
+  // there can change the site for anyone else, and a new visit starts from the
+  // site's own colours again.
+  const chosenMode = tokens.mode;
+  const palette = tokens;
   return (
     <html lang="ar" dir="rtl" data-theme={chosenMode} style={{ colorScheme: chosenMode }}>
       <head>
+        {/* The header switch keeps its choice in sessionStorage; this paints it
+            before the first frame so a visitor who changed it does not see the
+            site default flash on every page. It reads storage only. */}
+        <script
+          nonce={head.get("x-nonce") || undefined}
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{var s=JSON.parse(sessionStorage.getItem('jc_view')||'null');if(s&&s.mode){var r=document.documentElement;r.dataset.theme=s.mode;r.style.colorScheme=s.mode;var v=s.vars||{};for(var k in v){if(Object.prototype.hasOwnProperty.call(v,k))r.style.setProperty(k,v[k]);}}}catch(e){}",
+          }}
+        />
         <style dangerouslySetInnerHTML={{ __html: themeCss(palette) }} />
       </head>
       <body>

@@ -72,13 +72,7 @@ export default async function HomePage() {
           <h1 className="poster-head">منظومة التدريب والتأهيل المتكاملة للمسابقات البرمجية</h1>
           <div className="poster-pills">
             {PILLS.map((pill) => (
-              <div
-                key={pill.kicker}
-                className="pill"
-                data-info-title={pill.ar}
-                data-info-desc={pill.desc}
-                data-info-why={pill.why}
-              >
+              <div key={pill.kicker} className="pill" title={pill.desc}>
                 <span className="pill-ar">{pill.ar}</span>
                 <span className="pill-en">{pill.kicker}</span>
               </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { MODE_PALETTES, themeVars, type ThemeMode } from "@/lib/theme";
 
 const VARIANTS = {
@@ -34,7 +34,13 @@ function resolvePalette(mode: Mode, brightness: number, variant: number) {
   return list.find((entry) => entry.id === id) ?? fallback;
 }
 
-/** Per-visitor appearance: theme mode and brightness, stored in localStorage only. */
+/**
+ * The appearance switch in the header is for the person pressing it, and only
+ * for as long as they are on the site: the choice lives in sessionStorage, so
+ * it is never written to the account, never sent to the server, never reaches
+ * another visitor, and a new visit starts from the site's own theme again.
+ * The theme that everyone sees is the one saved from the admin dashboard.
+ */
 export default function ViewControls() {
   const [mode, setMode] = useState<Mode>("dark");
   const [variant, setVariant] = useState(0);
@@ -43,19 +49,23 @@ export default function ViewControls() {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as { mode?: Mode; brightness?: number };
-      // The server already picked the account's mode; this only fills in a
-      // visitor who switched earlier in this browser.
+      const saved = JSON.parse(window.sessionStorage.getItem(KEY) ?? "{}") as {
+        mode?: Mode;
+        brightness?: number;
+        variant?: number;
+      };
+      // The server rendered the site's own theme; this only fills in a choice
+      // the visitor made earlier in this same session.
       const server = document.documentElement.dataset.theme;
       if (saved.mode === "light" || saved.mode === "dark") setMode(saved.mode);
       else if (server === "light" || server === "dark") setMode(server);
       if (typeof saved.brightness === "number") setBrightness(saved.brightness);
+      if (typeof saved.variant === "number") setVariant(saved.variant);
     } catch {
       /* ignore malformed storage */
     }
   }, []);
 
-  const firstRun = useRef(true);
   useEffect(() => {
     const root = document.documentElement;
     root.dataset.theme = mode;
@@ -68,21 +78,13 @@ export default function ViewControls() {
     const filterPct = Math.round(100 + (brightness - 100) * 0.2);
     root.style.filter = brightness === 100 ? "" : `brightness(${Math.min(106, Math.max(92, filterPct))}%)`;
     try {
-      window.localStorage.setItem(KEY, JSON.stringify({ mode, brightness }));
+      // Session storage, not local storage and not a cookie: the switch is for
+      // this visit only. The values are kept alongside so the next page can
+      // paint them before it renders instead of flashing the site default.
+      window.sessionStorage.setItem(KEY, JSON.stringify({ mode, brightness, variant, vars: chosen.vars }));
     } catch {
       /* storage can be unavailable */
     }
-    if (firstRun.current) {
-      firstRun.current = false;
-      return;
-    }
-    void fetch("/api/theme", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ mode, palette: chosen.id }),
-    }).catch(() => {
-      /* the choice still holds for this browser */
-    });
   }, [mode, brightness, variant]);
 
   const shown = resolvePalette(mode, brightness, variant);
