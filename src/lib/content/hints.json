@@ -706,5 +706,239 @@
     "a2": "امشي على الكلمات، وعدّ حروف العلة في كل واحدة، واطبع الأعداد في سطر واحد.",
     "e1": "Each word gets its own count, in the order the words came.",
     "e2": "Walk the words, count the vowels in each, and print the counts on one line."
+  },
+  "sum-of-matrix-border": {
+    "a1": "الحدود بتتكرر في الأركان، فلو جمعت الصفوف والأعمدة كلهم هتحسب الأركان مرتين.",
+    "a2": "امشي على الشبكة كلها، وزوّد العنصر لو في أول صف أو آخره أو أول عمود أو آخره.",
+    "e1": "The border repeats at the corners, so adding whole rows and columns counts them twice.",
+    "e2": "Walk the grid and add an element when it sits in the first or last row, or the first or last column."
+  },
+  "count-negative-numbers": {
+    "a1": "عدّاد واحد بيكفي.",
+    "a2": "امشي على الأعداد وزوّد العدّاد لو العدد أقل من صفر.",
+    "e1": "One counter is enough.",
+    "e2": "Walk the numbers and add one whenever a number is below zero."
+  },
+  "sum-positive-numbers": {
+    "a1": "الصفر مش موجب، فمتحسبهوش.",
+    "a2": "امشي على الأعداد وزوّد اللي أكبر من صفر.",
+    "e1": "Zero is not positive, so it does not count.",
+    "e2": "Walk the numbers and add the ones above zero."
+  },
+  "count-divisible-by-3": {
+    "a1": "القسمة من غير باقي هي المعيار.",
+    "a2": "امشي على الأعداد وزوّد لو الباقي على 3 يساوي صفر.",
+    "e1": "Dividing with no remainder is the test.",
+    "e2": "Walk the numbers and add one when the remainder by 3 is zero."
+  },
+  "max-difference-adjacent": {
+    "a1": "المقارنة بين كل عنصر واللي بعده، والفرق مطلق.",
+    "a2": "امشي من الأول لحد قبل الأخير، واحتفظ بأكبر فرق مطلق.",
+    "e1": "Each element is compared with the next, and the gap is absolute.",
+    "e2": "Walk from the first element to the one before last, keeping the largest absolute gap."
+  },
+  "count-even-odd": {
+    "a1": "عدّادين، واحد لكل نوع.",
+    "a2": "امشي مرة واحدة وزوّد العدّاد المناسب حسب الباقي على 2.",
+    "e1": "Two counters, one for each kind.",
+    "e2": "One pass, adding to the right counter by the remainder of dividing by 2."
+  },
+  "first-negative-index": {
+    "a1": "المطلوب أول واحد، فأول ما تلاقيه تقدر تخلص.",
+    "a2": "امشي وانت بترقّم من 1، وأول عدد سالب تطلع موضعه.",
+    "e1": "The first one is wanted, so you can stop as soon as you meet it.",
+    "e2": "Walk while numbering from 1, and report the position of the first negative."
+  },
+  "count-prime-digits": {
+    "a1": "الأرقام الأولية أربعة بس: 2 و3 و5 و7.",
+    "a2": "خد كل رقم بالباقي على 10، وقارنه بالأربعة.",
+    "e1": "Only four digits are prime: 2, 3, 5 and 7.",
+    "e2": "Take each digit with a remainder by 10 and compare it with those four."
+  },
+  "reverse-array": {
+    "a1": "المطلوب ترتيب الطباعة معكوس، مش تغيير المصفوفة.",
+    "a2": "اطبع العناصر من الآخر للأول.",
+    "e1": "The printing order is reversed, not the array.",
+    "e2": "Print the elements from the last one back to the first."
+  },
+  "count-uppercase-words": {
+    "a1": "أول حرف بس هو اللي بيتفحص.",
+    "a2": "لكل كلمة، شوف أول حرف لو بين A وZ وعدّ.",
+    "e1": "Only the first letter of each word is checked.",
+    "e2": "For each word, look at its first letter and count it when it sits between A and Z."
+  },
+  "sum-of-squares-even": {
+    "a1": "الزوجي بس، ومربعه هو اللي بيتجمع.",
+    "a2": "امشي على الأعداد، لو زوجي اربعه وزوّده للمجموع.",
+    "e1": "Only even numbers, and it is their squares that are added.",
+    "e2": "Walk the numbers: when one is even, square it and add it."
+  },
+  "count-multiples-of-both": {
+    "a1": "اللي بيتقسم على الاتنين مع بعض، مش على واحد منهم.",
+    "a2": "امشي من 1 لـn، وزوّد لو الباقي على a وعلى b الاتنين صفر.",
+    "e1": "It must divide by both, not by either one.",
+    "e2": "Walk from 1 to n and count when the remainder by a and by b are both zero."
+  },
+  "min-index-of-max": {
+    "a1": "المطلوب أول موضع للأكبر، فالترتيب مهم.",
+    "a2": "حدّث الأكبر وموضعه بس لو لقيت أكبر منه بصراحة.",
+    "e1": "The first position of the largest is wanted, so order matters.",
+    "e2": "Update the largest and its position only when you meet a strictly bigger value."
+  },
+  "count-strings-longer-than": {
+    "a1": "الطول مقارنة بعدد، مش ترتيب.",
+    "a2": "امشي على الكلمات، وعدّ اللي طولها أكبر من k.",
+    "e1": "Length is compared with a number, not sorted.",
+    "e2": "Walk the words and count the ones longer than k."
+  },
+  "sum-of-min-max": {
+    "a1": "دورة واحدة تجيب الاتنين.",
+    "a2": "احتفظ بالأصغر والأكبر، وبعدين اجمعهم.",
+    "e1": "One pass gets both.",
+    "e2": "Keep the smallest and the largest, then add them."
+  },
+  "count-ones-in-binary": {
+    "a1": "النص كله 0 و1، والمطلوب عدّ حرف واحد.",
+    "a2": "امشي على النص وعدّ كل حرف '1'.",
+    "e1": "The string is all 0s and 1s, and only one character is counted.",
+    "e2": "Walk the string and count every '1'."
+  },
+  "last-occurrence-index": {
+    "a1": "المطلوب آخر موضع، فمتوقفش عند أول واحد.",
+    "a2": "امشي على المصفوفة كلها، وكل ما تلاقي x حدّث الموضع.",
+    "e1": "The last position is wanted, so do not stop at the first one.",
+    "e2": "Walk the whole array and update the position every time you meet x."
+  },
+  "average-of-array": {
+    "a1": "المجموع مقسوم على العدد.",
+    "a2": "اجمع، اقسم على n، واطبع بمنزلتين عشريتين.",
+    "e1": "The total divided by the count.",
+    "e2": "Add everything, divide by n, and print with two decimals."
+  },
+  "sum-of-absolute": {
+    "a1": "الإشارة بتتشال قبل الجمع.",
+    "a2": "امشي على الأعداد واجمع القيمة المطلقة لكل واحد.",
+    "e1": "The sign is dropped before adding.",
+    "e2": "Walk the numbers and add each one's absolute value."
+  },
+  "count-words-starting-vowel": {
+    "a1": "أول حرف بس، ومن الخمسة المعروفين.",
+    "a2": "لكل كلمة، شوف أول حرف لو واحد من a,e,i,o,u.",
+    "e1": "Only the first letter, and only the five vowels.",
+    "e2": "For each word, check whether its first letter is one of a, e, i, o, u."
+  },
+  "max-adjacent-sum": {
+    "a1": "مجموع اتنين جنب بعض، مش أي اتنين في المصفوفة.",
+    "a2": "امشي من الأول لحد قبل الأخير، واحتفظ بأكبر مجموع للجارين.",
+    "e1": "Two neighbours, not any two elements.",
+    "e2": "Walk from the first element to the one before last, keeping the largest neighbour sum."
+  },
+  "count-digits-divisible-by-3": {
+    "a1": "الأرقام اللي بتقبل القسمة على 3 هي 0 و3 و6 و9.",
+    "a2": "خد كل رقم بالباقي على 10، وقارنه بالقيم دي.",
+    "e1": "The digits divisible by 3 are 0, 3, 6 and 9.",
+    "e2": "Take each digit with a remainder by 10 and compare it with those values."
+  },
+  "sum-of-last-k": {
+    "a1": "آخر k عنصر، مش أول k.",
+    "a2": "امشي من آخر المصفوفة لورا k خطوة واجمع.",
+    "e1": "The last k elements, not the first k.",
+    "e2": "Walk backwards from the end of the array for k steps and add."
+  },
+  "count-even-position-values": {
+    "a1": "الترقيم من 1، فالموضع 2 و4 هما الزوجي.",
+    "a2": "امشي وانت بترقّم، واجمع اللي موضعه زوجي.",
+    "e1": "Positions start at 1, so positions 2 and 4 are the even ones.",
+    "e2": "Walk while numbering from 1 and add the values at even positions."
+  },
+  "count-greater-than-k": {
+    "a1": "أكبر بصراحة، مش أكبر أو يساوي.",
+    "a2": "امشي وعدّ اللي أكبر من k.",
+    "e1": "Strictly greater, not greater or equal.",
+    "e2": "Walk and count the values above k."
+  },
+  "lab-printer-queue": {
+    "a1": "الترتيب هو ترتيب الصف، وكل ورقة ليها وقت طباعة.",
+    "a2": "امشي على الصف بالترتيب، ووقت بداية كل ورقة هو وقت انتهاء اللي قبلها.",
+    "e1": "The order is the queue, and every sheet takes its own printing time.",
+    "e2": "Walk the queue in order, and each sheet starts when the one before it finished."
+  },
+  "score-ladder-lookup": {
+    "a1": "الجدول مرتب، فمش محتاج تلف عليه لكل سؤال.",
+    "a2": "لكل سؤال، نصّف المدى على الجدول المرتب.",
+    "e1": "The table is sorted, so no question needs a full walk.",
+    "e2": "For each question, halve the range over the sorted table."
+  },
+  "missing-problem-sheet": {
+    "a1": "الرموز متكررة، والمطلوب الرمز اللي عدده مش زوجي.",
+    "a2": "عدّ كل رمز، والرمز اللي عدده فردي هو الناقص.",
+    "e1": "The codes repeat, and the odd one out has a count that is not even.",
+    "e2": "Count each code, and the one with an odd count is the missing sheet."
+  },
+  "attendance-streak": {
+    "a1": "سلسلة متصلة من 1، مش مجموع الحضور.",
+    "a2": "عدّ وانت ماشي، وصفّر عند أول 0، واحتفظ بأطول عدّ.",
+    "e1": "A contiguous run of 1s, not the attendance total.",
+    "e2": "Count as you walk, reset at every 0, and keep the longest count."
+  },
+  "pair-students-by-level": {
+    "a1": "الزوج لازم فرق مستواهم محدود، فالأقرب لبعض هما اللي يتجوزا.",
+    "a2": "رتّب المستويات، وامشي من الأول: لو الفرق مسموح كوّن زوج واقفز اتنين.",
+    "e1": "A pair needs a bounded level gap, so the closest levels pair up.",
+    "e2": "Sort the levels and walk from the start: when the gap is allowed, form a pair and skip two."
+  },
+  "contest-clock-format": {
+    "a1": "الساعة والدقيقة والثانية كل واحدة ليها قسمة.",
+    "a2": "خد الساعات بالقسمة على 3600، الدقايق من الباقي على 60، والباقي ثواني، واطبع بصيغة H:MM:SS.",
+    "e1": "Hours, minutes and seconds each come from one division.",
+    "e2": "Take hours by dividing by 3600, minutes from the rest by 60, the rest is seconds, and print as H:MM:SS."
+  },
+  "record-rating-days": {
+    "a1": "اليوم القياسي لازم يكسر أكبر تقييم قبله.",
+    "a2": "امشي على الأيام واحتفظ بأعلى تقييم، وعدّ كل يوم أعلى منه.",
+    "e1": "A record day must beat the best rating before it.",
+    "e2": "Walk the days, keep the highest so far, and count every day that beats it."
+  },
+  "balanced-brackets-v3": {
+    "a1": "القوس المقفول لازم يقفل آخر قوس مفتوح من نفس النوع.",
+    "a2": "استخدم مكدس: افتح واضغط، واقفل وقارن بالقمة.",
+    "e1": "A closing bracket must close the last opening one of its own kind.",
+    "e2": "Use a stack: push on opening, and on closing compare with the top."
+  },
+  "distinct-visitors": {
+    "a1": "المطلوب عدد المختلفين، مش عدد الزيارات.",
+    "a2": "حط المعرّفات في مجموعة وعدّ حجمها.",
+    "e1": "The number of different visitors is wanted, not the number of visits.",
+    "e2": "Put the ids in a set and count its size."
+  },
+  "static-range-sum-queries": {
+    "a1": "أسئلة كتير على نفس المصفوفة الثابتة.",
+    "a2": "جهّز مجموع البادئات مرة واحدة، والمقطع بيطلع بطرح مجموعين.",
+    "e1": "Many questions over one fixed array.",
+    "e2": "Build the running totals once, then a range comes from subtracting two of them."
+  },
+  "pair-sum-sorted-array": {
+    "a1": "المصفوفة مرتبة، فاستفد من الترتيب.",
+    "a2": "مؤشرين: واحد من الأول وواحد من الآخر، وحرّك حسب المجموع.",
+    "e1": "The array is sorted, so use that.",
+    "e2": "Two pointers, one from each end, moved according to the sum."
+  },
+  "max-non-overlapping-activities": {
+    "a1": "المطلوب أكبر عدد أنشطة مش متقاطعة، مش أطولهم.",
+    "a2": "رتّب حسب وقت النهاية، وخد كل نشاط يبدأ بعد آخر نهاية اخترتها.",
+    "e1": "The most activities that do not overlap, not the longest ones.",
+    "e2": "Sort by end time and take every activity that starts after the last end you accepted."
+  },
+  "first-non-repeating-char": {
+    "a1": "محتاج تعرف تكرار كل حرف الأول.",
+    "a2": "عدّ الحروف، وبعدين امشي على النص وخد أول حرف عدده 1.",
+    "e1": "You need the counts before you can name the first one.",
+    "e2": "Count the letters, then walk the string and take the first with a count of 1."
+  },
+  "rotate-array-right": {
+    "a1": "k ممكن تكون أكبر من الطول.",
+    "a2": "خد k بالنسبة للطول، وآخر k عنصر بييجوا في الأول.",
+    "e1": "k can be larger than the length.",
+    "e2": "Reduce k by the length, and the last k elements come first."
   }
 }
