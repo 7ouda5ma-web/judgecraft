@@ -290,7 +290,14 @@ export default function LanguageToggle() {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => void translatePage(), 500);
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    // A rotating image swaps its alt text without touching the child list, so
+    // attribute changes have to wake the switch too.
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["placeholder", "title", "aria-label", "alt"],
+    });
     return () => {
       window.clearTimeout(timer);
       observer.disconnect();
