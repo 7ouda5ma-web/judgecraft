@@ -4,6 +4,7 @@ import { createSession, sessionCookieOptions, SESSION_COOKIE, verifyPassword } f
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { readGuestId } from "@/lib/identity";
 import { adoptGuest } from "@/lib/visitors";
+import { linkVisits } from "@/lib/db";
 import { notifyOwner } from "@/lib/notifications";
 
 export const dynamic = "force-dynamic";
@@ -61,7 +62,10 @@ export async function POST(request: Request) {
     "/ops-7f21c9/users",
     `${row.display_name || email} signed in`,
   );
-  adoptGuest(row.id, readGuestId(request.headers.get("cookie")));
+  const guestId = readGuestId(request.headers.get("cookie"));
+  adoptGuest(row.id, guestId);
+  // The visits this browser made before signing in belong to the account now.
+  if (guestId) linkVisits(guestId, row.id);
   const { token } = createSession(row.id);
   const response = NextResponse.json({ ok: true, role: row.role });
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions);

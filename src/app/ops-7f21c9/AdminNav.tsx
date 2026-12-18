@@ -6,6 +6,7 @@ const TABS = [
   { href: "/ops-7f21c9/boxes", label: "الصناديق" },
   { href: "/ops-7f21c9/contests", label: "المسابقات" },
   { href: "/ops-7f21c9/users", label: "المستخدمون" },
+  { href: "/ops-7f21c9/visitors", label: "الطلاب والزائرين" },
   { href: "/ops-7f21c9/admins", label: "الأدمن" },
   { href: "/ops-7f21c9/uploads", label: "الملفات" },
   { href: "/ops-7f21c9/releases", label: "الجديد في المنصة" },

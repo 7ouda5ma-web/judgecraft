@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { randomInt } from "crypto";
-import { getDb, getSettings } from "@/lib/db";
+import { getDb, getSettings, linkVisits } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
+import { readGuestId } from "@/lib/identity";
 import { recentlySent, requestReceivedEmail, sendMailOnce, welcomeEmail } from "@/lib/mail";
 import { encryptPassword, revealPassword } from "@/lib/credentials";
 import { saveEncryptedPassword } from "@/lib/credentials";
@@ -136,6 +137,8 @@ export async function POST(request: Request) {
     .run(email, hashPassword(password), displayName, "student", Math.floor(Date.now() / 1000), "pending");
 
   const newId = Number(info.lastInsertRowid);
+  // Everything this browser did before asking for an account is now theirs.
+  linkVisits(readGuestId(request.headers.get("cookie")) ?? "", newId);
   // The password is generated once and kept encrypted so the same one can be sent
   // again later; nothing goes out to the member before the owner approves.
   saveEncryptedPassword(newId, password);

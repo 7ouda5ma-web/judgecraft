@@ -4,12 +4,20 @@ import { revalidatePath } from "next/cache";
 import { sendMailOnce, welcomeEmail } from "@/lib/mail";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { audit, getDb, saveUpload } from "@/lib/db";
+import { audit, deleteVisitor, getDb, recordVisit, saveUpload } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
-import { revealPassword, setStatus } from "@/lib/credentials";
+import { encryptPassword, revealPassword, setStatus } from "@/lib/credentials";
 import { notifyOwner, notifyUser } from "@/lib/notifications";
 import { pushReady } from "@/lib/push";
 import { publishRelease } from "@/lib/releases";
+
+/** A strong, readable password for an account the owner adds by hand. */
+function generatePassword(length = 14): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+  const bytes = new Uint8Array(length);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => alphabet[byte % alphabet.length]).join("");
+}
 
 /** Only the configured primary owner may act on other owner accounts. */
 async function requirePrimaryOwner() {
@@ -585,4 +593,64 @@ export async function sendTestPush() {
   );
   log(owner.email, "push.test", owner.email);
   revalidatePath("/notifications");
+}
+
+/* --------------------------- students and visitors --------------------------- */
+
+/** Removes a person's visit history. Their account, if they have one, stays. */
+export async function removeVisitor(form: FormData) {
+  const owner = await requireOwner();
+  const visitor = text(form, "visitor");
+  if (!visitor) return;
+  deleteVisitor(visitor);
+  log(owner.email, "visitor.delete", visitor);
+  revalidatePath("/ops-7f21c9/visitors");
+}
+
+/** Adds someone by hand: with an email it makes a student account and mails the password. */
+export async function addPerson(form: FormData) {
+  const owner = await requireOwner();
+  const name = text(form, "name").trim().slice(0, 60);
+  const email = text(form, "email").trim().toLowerCase();
+  const db = getDb();
+  if (!name && !email) return;
+
+  if (!email) {
+    // No address, so this stays a visitor record the owner can keep an eye on.
+    recordVisit({ visitor: `manual-${Date.now().toString(36)}`, path: "—", ip: "", ua: name || "manual", userId: null });
+    log(owner.email, "visitor.add", name);
+    revalidatePath("/ops-7f21c9/visitors");
+    return;
+  }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
+  if (db.prepare("SELECT id FROM users WHERE email = ?").get(email)) return;
+
+  const password = generatePassword();
+  const info = db
+    .prepare("INSERT INTO users (email, password_hash, display_name, role, created_at, active) VALUES (?, ?, ?, ?, ?, ?)")
+    .run(email, hashPassword(password), name || email.split("@")[0], "student", Math.floor(Date.now() / 1000), 1);
+  const newId = Number(info.lastInsertRowid);
+  try {
+    db.prepare("UPDATE users SET password_enc = ? WHERE id = ?").run(encryptPassword(password), newId);
+  } catch {
+    /* the account still works; the panel can resend a password later */
+  }
+  const mail = welcomeEmail({ email, password });
+  await sendMailOnce({ kind: "password", to: email, subject: mail.subject, html: mail.html, text: mail.text });
+  log(owner.email, "visitor.add", email);
+  revalidatePath("/ops-7f21c9/visitors");
+}
+
+/** Sends one message to a person from the panel, through the same Resend setup. */
+export async function emailPerson(form: FormData) {
+  const owner = await requireOwner();
+  const to = text(form, "to").trim().toLowerCase();
+  const subject = text(form, "subject").trim().slice(0, 160);
+  const body = text(form, "body").trim().slice(0, 4000);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to) || !subject || !body) return;
+  const escape = (value: string) => value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = `<div dir="rtl" style="font-family:system-ui,Segoe UI,Tahoma,sans-serif;line-height:1.9">${escape(body).replace(/\n/g, "<br />")}</div>`;
+  await sendMailOnce({ kind: "admin", to, subject, html, text: body });
+  log(owner.email, "visitor.email", to, subject);
+  revalidatePath("/ops-7f21c9/visitors");
 }

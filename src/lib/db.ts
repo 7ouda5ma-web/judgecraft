@@ -92,6 +92,21 @@ CREATE TABLE IF NOT EXISTS users (
   rating INTEGER NOT NULL DEFAULT 1200,
   created_at INTEGER NOT NULL
 );
+
+-- One row per page view, so the panel can show who came, when, and how often.
+-- visitor is the first-party id from the jc_guest cookie; user_id fills in the
+-- moment that person signs up or signs in, and the older rows are linked too.
+CREATE TABLE IF NOT EXISTS visits (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ts INTEGER NOT NULL,
+  path TEXT NOT NULL,
+  visitor TEXT NOT NULL,
+  ip TEXT NOT NULL DEFAULT '',
+  ua TEXT NOT NULL DEFAULT '',
+  user_id INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_visits_visitor ON visits(visitor, ts);
+CREATE INDEX IF NOT EXISTS idx_visits_ts ON visits(ts);
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1602,3 +1617,77 @@ export function weaknessSummary(guestId: string): WeaknessSummary {
   ).n;
   return { classified, kinds, solved };
 }
+
+/* ------------------------------- visits ------------------------------- */
+
+export interface VisitorRow {
+  visitor: string;
+  visits: number;
+  firstAt: number;
+  lastAt: number;
+  userId: number | null;
+  email: string;
+  name: string;
+  role: string;
+}
+
+/** Records one page view. Repeat views of the same path within 20s are ignored. */
+export function recordVisit(input: { visitor: string; path: string; ip: string; ua: string; userId: number | null }) {
+  if (!input.visitor) return;
+  const db = getDb();
+  const recent = db
+    .prepare("SELECT id FROM visits WHERE visitor = ? AND path = ? AND ts > ? LIMIT 1")
+    .get(input.visitor, input.path, Math.floor(Date.now() / 1000) - 20);
+  if (recent) return;
+  db.prepare("INSERT INTO visits (ts, path, visitor, ip, ua, user_id) VALUES (?, ?, ?, ?, ?, ?)").run(
+    Math.floor(Date.now() / 1000),
+    input.path.slice(0, 300),
+    input.visitor,
+    input.ip.slice(0, 60),
+    input.ua.slice(0, 300),
+    input.userId,
+  );
+}
+
+/** Links everything a visitor did before signing in to the account they signed into. */
+export function linkVisits(visitor: string, userId: number) {
+  if (!visitor) return;
+  getDb().prepare("UPDATE visits SET user_id = ? WHERE visitor = ? AND user_id IS NULL").run(userId, visitor);
+}
+
+/** Everyone who has entered, newest first, with the account when there is one. */
+export function listVisitors(limit = 200): VisitorRow[] {
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `SELECT v.visitor AS visitor, COUNT(*) AS visits, MIN(v.ts) AS firstAt, MAX(v.ts) AS lastAt,
+              (SELECT user_id FROM visits WHERE visitor = v.visitor AND user_id IS NOT NULL ORDER BY ts DESC LIMIT 1) AS userId
+       FROM visits v
+       GROUP BY v.visitor
+       ORDER BY lastAt DESC
+       LIMIT ?`,
+    )
+    .all(limit) as { visitor: string; visits: number; firstAt: number; lastAt: number; userId: number | null }[];
+  return rows.map((row) => {
+    let email = "";
+    let name = "";
+    let role = "visitor";
+    if (row.userId) {
+      const user = db.prepare("SELECT email, display_name, role FROM users WHERE id = ?").get(row.userId) as
+        | { email: string; display_name: string; role: string }
+        | undefined;
+      if (user) {
+        email = user.email;
+        name = user.display_name;
+        role = user.role;
+      }
+    }
+    return { ...row, email, name, role };
+  });
+}
+
+/** Removes a person's visit history; the account itself stays unless asked for. */
+export function deleteVisitor(visitor: string) {
+  getDb().prepare("DELETE FROM visits WHERE visitor = ?").run(visitor);
+}
+
