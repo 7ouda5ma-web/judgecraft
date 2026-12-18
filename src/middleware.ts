@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import type { NextFetchEvent, NextRequest } from "next/server";
+import type { NextRequest } from "next/server";
 
 /**
  * There is no discoverable admin URL. Anything that guesses at the obvious
@@ -30,7 +30,7 @@ const csp = (nonce: string) =>
     "report-uri /api/csp-report",
   ].join("; ");
 
-export function middleware(request: NextRequest, event: NextFetchEvent) {
+export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (HIDDEN.some((pattern) => pattern.test(pathname))) {
     return NextResponse.rewrite(new URL("/_hidden-not-found", request.url));
@@ -45,32 +45,10 @@ export function middleware(request: NextRequest, event: NextFetchEvent) {
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
   requestHeaders.set("x-jc-guest", guestId);
+  // The layout records the page view in the Node runtime, where the database
+  // lives; the edge only passes the path along.
+  requestHeaders.set("x-jc-path", pathname + (request.nextUrl.search || ""));
   requestHeaders.set("content-security-policy", policy);
-  // A real page view (not a prefetch, not an asset, not the panel) is written
-  // down for the «الطلاب والزائرين» tab. It is fired and forgotten so the page
-  // never waits for the log.
-  const isPageView =
-    request.method === "GET" &&
-    !pathname.startsWith("/ops-") &&
-    !pathname.startsWith("/api/") &&
-    !request.headers.get("next-router-prefetch") &&
-    request.headers.get("purpose") !== "prefetch" &&
-    request.headers.get("x-middleware-prefetch") !== "1";
-  if (isPageView) {
-    const logUrl = new URL("/api/visits", request.url);
-    event.waitUntil(
-      fetch(logUrl, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          cookie: cookieHeader,
-          "user-agent": request.headers.get("user-agent") ?? "",
-          "x-forwarded-for": request.headers.get("x-forwarded-for") ?? "",
-        },
-        body: JSON.stringify({ path: pathname + (request.nextUrl.search || "") }),
-      }).catch(() => undefined),
-    );
-  }
   const response = NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("content-security-policy", policy);
   if (!existingGuest) {

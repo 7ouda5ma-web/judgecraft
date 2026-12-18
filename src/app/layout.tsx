@@ -15,6 +15,7 @@ import NotificationVoice from "@/components/NotificationVoice";
 import LanguageToggle from "@/components/LanguageToggle";
 import { unreadCount } from "@/lib/notifications";
 import { MODE_PALETTES, MODE_TOKENS, themeCss, tokensFromSettings } from "@/lib/theme";
+import { recordVisit } from "@/lib/db";
 import { getDb, getSettings } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
 import { cookies } from "next/headers";
@@ -172,6 +173,26 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   const user = await currentUser();
+  // Every real page view is written down for the «الطلاب والزائرين» tab: the
+  // middleware hands the path over, and the visit is linked to the account when
+  // the visitor has one. Failures never affect the page.
+  try {
+    const head = await headers();
+    const path = head.get("x-jc-path") || "";
+    const visitor = head.get("x-jc-guest") || "";
+    if (path && visitor && !path.startsWith("/ops-") && !path.startsWith("/api/")) {
+      const forwarded = (head.get("x-forwarded-for") || "").split(",")[0]?.trim() || "";
+      recordVisit({
+        visitor,
+        path,
+        ip: forwarded,
+        ua: head.get("user-agent") || "",
+        userId: user?.id ?? null,
+      });
+    }
+  } catch {
+    /* a visit that cannot be logged must never break the page */
+  }
   // A guest has no account, so the name they typed on their first visit is kept
   // in a cookie and used to greet them by name, the same way a member is greeted.
   const guestNameRaw = user ? "" : ((await cookies()).get("jc_guest_name")?.value ?? "");
