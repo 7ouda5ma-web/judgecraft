@@ -1033,6 +1033,12 @@ a:hover { opacity: 0.92; }
 .lang-btn:hover { border-color: rgb(var(--accent-rgb) / 0.8); color: rgb(var(--accent-soft-rgb)); }
 .lang-btn .lang-label { font-size: 12px; font-weight: 800; }
 .lang-btn.is-on { color: rgb(var(--accent-soft-rgb)); border-color: rgb(var(--accent-rgb) / 0.7); }
+@media (max-width: 640px) {
+  /* Nothing on a phone should be able to widen the page: an element a few pixels
+     too wide pushes the layout viewport out, and every fixed control then sits
+     off its edge (the language switch ended up half outside the screen). */
+  html, body { overflow-x: hidden; }
+}
 @media (max-width: 560px) {
   .lang-btn { left: 12px; bottom: 84px; }
   /* Room at the end of the page so a verdict can always scroll clear of the
