@@ -217,11 +217,11 @@ export default async function AdminDashboard() {
               <span className="tiny">
                 {row.display_name} · {row.title_ar} ·{" "}
                 <span className="muted">
-                  {new Intl.DateTimeFormat("ar-EG", {
+                  {new Date(row.created_at).toLocaleString("ar-EG", {
                     timeZone: "Africa/Cairo",
                     dateStyle: "short",
                     timeStyle: "short",
-                  }).format(new Date(row.created_at * 1000))}
+                  })}
                 </span>
               </span>
               <span className={`chip tiny${row.verdict === "AC" ? " chip-gold" : ""}`}>
