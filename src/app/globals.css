@@ -200,6 +200,11 @@ code, pre, .mono {
    the card past the screen, which on a phone pushed the card off the left edge. */
 .card, .statement { max-width: 100%; min-width: 0; }
 .statement table { display: block; overflow-x: auto; }
+/* Grid and flex children default to min-width:auto, so one wide block inside the
+   statement could keep the whole column wider than the phone screen. Every step
+   of that chain is allowed to shrink now, and the wide block scrolls itself. */
+.workspace, .workspace > *, .stack > * { min-width: 0; }
+.statement pre, .statement pre code { min-width: 0; max-width: 100%; }
 .statement th, .statement td { border: 1px solid rgb(var(--line-rgb) / 0.1); padding: 6px 10px; text-align: start; }
 
 .sample { display: grid; gap: 10px; grid-template-columns: 1fr; }
@@ -1004,13 +1009,9 @@ a:hover { opacity: 0.92; }
 /* The language switch floats at the bottom centre of every page, above the
    assistant dock and clear of it on a narrow phone. */
 .lang-btn {
-  /* Bottom-left corner: the assistant dock owns the right, and the middle of
-     the page belongs to the verdict card. */
-  position: fixed;
-  left: 16px;
-  right: auto;
-  bottom: 18px;
-  z-index: 75;
+  /* Inside the sticky header: it can never cover the verdict, the statement or
+     the assistant button, and it is on screen at every scroll position. */
+  position: static;
   width: auto;
   height: 40px;
   display: inline-flex;
@@ -1044,10 +1045,8 @@ a:hover { opacity: 0.92; }
   html, body { overflow-x: hidden; }
 }
 @media (max-width: 560px) {
-  .lang-btn { left: 12px; bottom: 84px; }
-  /* Room at the end of the page so a verdict can always scroll clear of the
-     floating switch. */
-  .main { padding-bottom: 96px; }
+  /* On a phone the switch is the globe alone: the header has no room for a word. */
+  .lang-btn .lang-label { display: none; }
 }
 .lang-fail {
   width: 6px;
