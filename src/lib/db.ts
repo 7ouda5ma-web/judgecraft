@@ -310,11 +310,13 @@ function open(): Database.Database {
  * own materials) just to delete a line of text. It runs once and records that it
  * ran, so it costs nothing after the first request.
  */
+const SCRUB_VERSION = "2";
+
 function scrubLegacyCredits(db: Database.Database) {
   const done = db.prepare("SELECT value FROM meta WHERE key = 'legacy_credit_scrub'").get() as
     | { value: string }
     | undefined;
-  if (done?.value === "1") return;
+  if (done?.value === SCRUB_VERSION) return;
 
   const credit = /\s*·\s*المصدر:[^*]*\*|\n\n\*(?:المصدر|منقول من)[^*]*\*/g;
   const renames: [RegExp, string][] = [
@@ -341,7 +343,7 @@ function scrubLegacyCredits(db: Database.Database) {
     ["materials", ["title_ar", "body_md"]],
     ["boxes", ["title_ar", "subtitle_ar", "description_ar"]],
     ["quizzes", ["title_ar"]],
-    ["quiz_questions", ["prompt", "explanation"]],
+    ["quiz_questions", ["prompt", "options", "correct", "acceptable", "explanation"]],
   ];
 
   const run = db.transaction(() => {
@@ -358,7 +360,7 @@ function scrubLegacyCredits(db: Database.Database) {
       for (const row of rows) update.run(...columns.map((column) => clean(String(row[column] ?? ""))), row.id);
     }
     db.prepare(
-      "INSERT INTO meta (key, value) VALUES ('legacy_credit_scrub', '1') " + "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+      `INSERT INTO meta (key, value) VALUES ('legacy_credit_scrub', '${SCRUB_VERSION}') ` + "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
     ).run();
   });
   run();
