@@ -149,6 +149,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   } catch {
     guestName = guestNameRaw || undefined;
   }
+  // The name the visitor typed is kept in the database as well as in a cookie,
+  // so a returning browser is greeted by it even if that cookie was dropped.
+  if (!guestName) {
+    const id = head.get("x-jc-guest");
+    if (id) {
+      try {
+        const typed = getDb().prepare("SELECT name FROM guest_names WHERE guest_id = ?").get(id) as
+          | { name: string }
+          | undefined;
+        if (typed?.name) guestName = typed.name;
+      } catch {
+        /* the greeting falls back to the plain welcome */
+      }
+    }
+  }
   const guestId = head.get("x-jc-guest");
   if (guestId) {
     try {

@@ -123,7 +123,9 @@ export default async function AdminUsers({
               <article key={row.id} className="card stack" style={{ gap: 10 }}>
                 <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                   <strong className="small">{row.display_name || "بدون اسم"}</strong>
-                  <span className="tiny muted" dir="ltr">{row.email}</span>
+                  <span className="tiny muted" dir="ltr">
+                    {row.role === "guest" ? "زائر — من غير إيميل" : row.email}
+                  </span>
                   <span className="chip tiny">
                     {row.role === "owner" ? "أدمن" : row.role === "guest" ? "زائر" : "طالب"}
                   </span>

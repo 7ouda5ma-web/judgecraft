@@ -129,7 +129,20 @@ export async function POST(request: Request) {
   }
 
   const password = generatePassword();
-  const displayName = (body.name ?? "").trim().slice(0, 60) || email.split("@")[0].slice(0, 40);
+  // The name this visitor already gave the welcome box is theirs: a signup that
+  // does not type a name keeps it instead of falling back to the email prefix.
+  const guestIdForName = readGuestId(request.headers.get("cookie")) ?? "";
+  let typedName = "";
+  if (guestIdForName) {
+    try {
+      typedName =
+        (db.prepare("SELECT name FROM guest_names WHERE guest_id = ?").get(guestIdForName) as { name: string } | undefined)?.name ?? "";
+    } catch {
+      typedName = "";
+    }
+  }
+  const displayName =
+    (body.name ?? "").trim().slice(0, 60) || typedName.trim().slice(0, 60) || email.split("@")[0].slice(0, 40);
   // The owner can name an admin by email before that person has an account. The
   // grant is waiting on the address, so the account starts as an active admin and
   // gets its password at once instead of waiting for approval.

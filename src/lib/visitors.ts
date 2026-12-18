@@ -66,8 +66,21 @@ export function trackVisitor(info: VisitorInfo): void {
     ).run(info.guestId, typed, now);
   }
 
-  const signedIn = db.prepare("SELECT id FROM users WHERE guest_id = ? AND role <> 'guest'").get(info.guestId);
-  if (!signedIn) {
+  const signedIn = db.prepare("SELECT id, last_seen FROM users WHERE guest_id = ? AND role <> 'guest'").get(info.guestId) as
+    | { id: number; last_seen: number }
+    | undefined;
+  if (signedIn) {
+    // The account row is the person's record once they sign in: it keeps the
+    // device and the address up to date the same way a guest row does.
+    if (now - (signedIn.last_seen ?? 0) >= TOUCH_INTERVAL_S) {
+      db.prepare("UPDATE users SET last_seen = ?, last_ip = ?, ua = ?, visits = visits + 1 WHERE id = ?").run(
+        now,
+        info.ip,
+        ua,
+        signedIn.id,
+      );
+    }
+  } else {
     const row = db
       .prepare("SELECT id, last_seen FROM users WHERE guest_id = ? AND role = 'guest'")
       .get(info.guestId) as { id: number; last_seen: number } | undefined;
@@ -83,12 +96,17 @@ export function trackVisitor(info: VisitorInfo): void {
     } else {
       const label = typed || `زائر ${info.guestId.slice(0, 6)}`;
       try {
+        // users.email is unique, so every visitor row gets an address of its
+        // own instead of an empty string: otherwise only the first visitor in
+        // the database could ever have a row, and nobody else kept a record of
+        // their first visit, their visits or their device. Nobody types this
+        // address and it is never mailed; it only satisfies the constraint.
         db.prepare(
           `INSERT INTO users (email, password_hash, display_name, role, created_at, guest_id, last_ip, ua, first_seen, last_seen, visits, active)
-           VALUES ('', '', ?, 'guest', ?, ?, ?, ?, ?, ?, 1, 1)`,
-        ).run(label, now, info.guestId, info.ip, ua, now, now);
+           VALUES (?, '', ?, 'guest', ?, ?, ?, ?, ?, ?, 1, 1)`,
+        ).run(`guest:${info.guestId}@visitor.local`, label, now, info.guestId, info.ip, ua, now, now);
       } catch {
-        /* users.email is unique, so only one guest row can live there */
+        /* the visitor row already exists for this browser */
       }
     }
   }
@@ -112,8 +130,33 @@ export function adoptGuest(userId: number, guestId: string | null): void {
   const db = getDb();
   claimGuestWork(db, userId, guestId);
   const guestRow = db
-    .prepare("SELECT id FROM users WHERE guest_id = ? AND role = 'guest'")
-    .get(guestId) as { id: number } | undefined;
+    .prepare("SELECT id, first_seen, last_seen, visits, ua, last_ip, display_name FROM users WHERE guest_id = ? AND role = 'guest'")
+    .get(guestId) as
+    | { id: number; first_seen: number; last_seen: number; visits: number; ua: string; last_ip: string; display_name: string }
+    | undefined;
   db.prepare("UPDATE users SET guest_id = ? WHERE id = ?").run(guestId, userId);
-  if (guestRow && guestRow.id !== userId) db.prepare("DELETE FROM users WHERE id = ?").run(guestRow.id);
+  if (guestRow && guestRow.id !== userId) {
+    // The account inherits the visitor's history: when they first came, how
+    // many times, and the device they used. The name they typed only fills in
+    // an account that has no name of its own.
+    const typed = db.prepare("SELECT name FROM guest_names WHERE guest_id = ?").get(guestId) as { name: string } | undefined;
+    db.prepare(
+      `UPDATE users SET
+         first_seen = CASE WHEN COALESCE(first_seen, 0) = 0 OR first_seen > ? THEN ? ELSE first_seen END,
+         visits = COALESCE(visits, 0) + ?,
+         ua = CASE WHEN COALESCE(ua, '') = '' THEN ? ELSE ua END,
+         last_ip = CASE WHEN COALESCE(last_ip, '') = '' THEN ? ELSE last_ip END,
+         display_name = CASE WHEN COALESCE(display_name, '') = '' THEN ? ELSE display_name END
+       WHERE id = ?`,
+    ).run(
+      guestRow.first_seen,
+      guestRow.first_seen,
+      guestRow.visits,
+      guestRow.ua,
+      guestRow.last_ip,
+      typed?.name || guestRow.display_name || "",
+      userId,
+    );
+    db.prepare("DELETE FROM users WHERE id = ?").run(guestRow.id);
+  }
 }
