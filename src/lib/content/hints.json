@@ -1204,5 +1204,149 @@
     "a2": "امشي واحتفظ بمرشح وعدّاد: زوّد لو نفس المرشح وقلّل لو مختلف، وبعدين تحقق.",
     "e1": "A majority element is more than half the array, so there can only be one.",
     "e2": "Walk keeping a candidate and a counter: raise it on the same value, lower it on a different one, then verify."
+  },
+  "rotate-array-k": {
+    "a1": "k ممكن تكون أكبر من عدد العناصر.",
+    "a2": "خد k بالنسبة للطول، وآخر k عنصر بييجوا في الأول.",
+    "e1": "k can be bigger than the number of elements.",
+    "e2": "Reduce k by the length, and the last k elements come first."
+  },
+  "unique-in-order": {
+    "a1": "المصفوفة مرتبة، فالمكرر جنب بعضه.",
+    "a2": "اطبع العنصر بس لو مختلف عن اللي قبله.",
+    "e1": "The array is sorted, so repeats sit next to each other.",
+    "e2": "Print an element only when it differs from the one before it."
+  },
+  "longest-common-prefix": {
+    "a1": "البادئة المشتركة لازم تكون بداية كل الكلمات.",
+    "a2": "خد أول كلمة كمرشح، وقلّصه حرف حرف لحد ما يطابق بداية كل الكلمات.",
+    "e1": "The shared prefix must start every word.",
+    "e2": "Take the first word as the candidate and trim it letter by letter until it starts every word."
+  },
+  "count-pairs-diff-k": {
+    "a1": "الفرق مطلق، فالاتجاهين بيتحسبوا.",
+    "a2": "حط القيم في مجموعة، ولكل قيمة x شوف x+k موجودة؛ ولو k=0 خد بالك من التكرار.",
+    "e1": "The difference is absolute, so both directions count.",
+    "e2": "Put the values in a set and, for each x, check whether x+k is there; when k=0 watch the repeats."
+  },
+  "max-bracket-depth": {
+    "a1": "العمق هو عدد الأقواس المفتوحة في نفس اللحظة.",
+    "a2": "عدّاد يزيد عند ( ويقل عند )، واحتفظ بأعلى قيمة.",
+    "e1": "Depth is how many brackets are open at the same moment.",
+    "e2": "A counter that rises on ( and falls on ), keeping the highest value."
+  },
+  "sort-chars-by-frequency": {
+    "a1": "التكرار الأول، وبعدين الأبجدية عند التعادل.",
+    "a2": "عدّ الحروف، ورتّبهم بمفتاح (التكرار تنازلي، الحرف)، وكرر كل حرف بعدده.",
+    "e1": "Frequency first, then the alphabet on a tie.",
+    "e2": "Count the letters, sort on (count descending, letter), and repeat each letter by its count."
+  },
+  "matrix-diagonal-sum": {
+    "a1": "القطرين بيتقاطعوا في النص لو n فردي.",
+    "a2": "اجمع (i,i) و(i,n-1-i)، وخد بالك من العنصر اللي بيتحسب مرتين.",
+    "e1": "The two diagonals meet in the middle when n is odd.",
+    "e2": "Add (i,i) and (i,n-1-i), and watch the element that would be counted twice."
+  },
+  "sum-proper-divisors": {
+    "a1": "القواسم بتيجي أزواج، والعدد نفسه مش منهم.",
+    "a2": "دوّر لحد جذر n واجمع الأزواج، وابدأ المجموع بـ1، والحالة 1 = 0.",
+    "e1": "Divisors come in pairs, and the number itself is not one of them.",
+    "e2": "Search up to the square root adding each pair, start the sum at 1, and treat 1 as 0."
+  },
+  "count-inversions": {
+    "a1": "المطلوب عدد الأزواج اللي ترتيبها مقلوب، مش ترتيب المصفوفة.",
+    "a2": "عدّ وانت بترتّب: كل ما تنقل عنصر قبل عنصر أكبر منه، كل واحد منهم انقلاب.",
+    "e1": "The count of out-of-order pairs is wanted, not the sorted array.",
+    "e2": "Count while sorting: every time an element moves ahead of a bigger one, that is an inversion."
+  },
+  "best-trade-profit": {
+    "a1": "الشراء قبل البيع دايمًا، والربح هو الفرق.",
+    "a2": "امشي واحتفظ بأقل سعر شفته، وكل يوم احسب الفرق بينه وبين السعر الحالي.",
+    "e1": "Buying comes before selling, and the profit is the difference.",
+    "e2": "Walk keeping the lowest price seen, and each day compare it with the current price."
+  },
+  "trailing-zeros-factorial": {
+    "a1": "كل صفر جاي من ضرب 2×5، وعدد الـ5 أقل فبيحدد.",
+    "a2": "عدّ مضاعفات 5، وبعدين 25، وبعدين 125... واجمع.",
+    "e1": "Every zero comes from a 2×5 pair, and the 5s are scarcer so they decide.",
+    "e2": "Count the multiples of 5, then 25, then 125, and add them up."
+  },
+  "two-sum-exists": {
+    "a1": "المطلوب وجود زوج، مش عدّهم.",
+    "a2": "امشي وحط كل قيمة في مجموعة، وكل قيمة x شوف t-x موجودة قبلها.",
+    "e1": "Whether a pair exists is wanted, not how many.",
+    "e2": "Walk putting each value in a set, and for each x check whether t-x is already there."
+  },
+  "primes-in-range": {
+    "a1": "المدى ممكن يكون كبير، ففحص كل عدد لوحده هيتعب.",
+    "a2": "علّم مضاعفات كل عدد أولي مرة واحدة، والباقي غير معلّم يبقى أولي.",
+    "e1": "The range can be large, so testing each number alone will struggle.",
+    "e2": "Mark the multiples of each prime once; whatever stays unmarked is prime."
+  },
+  "divisor-count": {
+    "a1": "القواسم أزواج: لو d يقسم n يبقى n/d كمان.",
+    "a2": "دوّر لحد جذر n، وكل قاسم بيضيف اتنين إلا لو هو الجذر.",
+    "e1": "Divisors come in pairs: if d divides n then n/d does too.",
+    "e2": "Search up to the square root; each divisor adds two, except the root."
+  },
+  "max-non-overlapping": {
+    "a1": "المطلوب أكبر عدد، مش أطول اجتماع.",
+    "a2": "رتّب بالنهاية، وخد كل اجتماع يبدأ بعد آخر نهاية.",
+    "e1": "The most meetings, not the longest ones.",
+    "e2": "Sort by end time and take every meeting that starts after the last end you accepted."
+  },
+  "min-coins": {
+    "a1": "الفئات كلها من مضاعفات اللي قبلها، فالأكبر أأمن.",
+    "a2": "خد أكبر فئة تنفع أكتر مرة، وبعدين اللي بعدها.",
+    "e1": "Each denomination is a multiple of the one before, so the biggest is safe.",
+    "e2": "Take the biggest coin that fits as often as it fits, then the next one."
+  },
+  "count-anagram-groups": {
+    "a1": "الكلمات اللي ليها نفس الحروف بتقع في نفس المجموعة.",
+    "a2": "لكل كلمة، رتّب حروفها وخدها كمفتاح، وعدّ المفاتيح المختلفة.",
+    "e1": "Words with the same letters land in the same group.",
+    "e2": "For each word, sort its letters and use that as the key, then count the distinct keys."
+  },
+  "min-platforms": {
+    "a1": "المطلوب أقصى عدد قطارات موجودة في نفس اللحظة.",
+    "a2": "رتّب الوصول والقيام، وامشي عليهم مع بعض وعدّ المتواجدين، وخد الأقصى.",
+    "e1": "The most trains present at one moment is what matters.",
+    "e2": "Sort arrivals and departures, walk both together counting the trains present, and keep the maximum."
+  },
+  "assign-cookies": {
+    "a1": "كل طفل ياخد واحدة، والبسكويتة الكبيرة تنفع للشهية الكبيرة.",
+    "a2": "رتّب الاتنين، وامشي بمؤشرين: لو البسكويتة تكفي الطفل دي له، وإلا كبّر البسكويتة.",
+    "e1": "Each child gets one, and a big cookie suits a big appetite.",
+    "e2": "Sort both and walk with two pointers: if the cookie satisfies the child, move both; otherwise move to a bigger cookie."
+  },
+  "sort-desc-ending": {
+    "a1": "الترتيب الأول، وبعدين التقسيم بنصين.",
+    "a2": "رتّب، خد أول نص المصفوفة (بالتقريب لفوق) كمجموع أول، والباقي مجموع تاني.",
+    "e1": "Sort first, then split into two halves.",
+    "e2": "Sort, take the first half (rounded up) as one sum, and the rest as the other."
+  },
+  "count-zero-sum-subarrays": {
+    "a1": "مجموع أي مقطع = فرق مجموعين بادئة.",
+    "a2": "عدّ تكرار كل مجموع بادئة: كل مجموع اتكرر k مرة بيدّي k(k-1)/2 مقطع.",
+    "e1": "Any stretch's total is the difference of two running totals.",
+    "e2": "Count how often each running total repeats: a total seen k times gives k(k-1)/2 stretches."
+  },
+  "kadane-max-subarray": {
+    "a1": "المقطع لازم يكون متصل وغير فاضي.",
+    "a2": "امشي واحتفظ بأفضل مجموع منتهي عندك، وابدأ من جديد لو الناقص بقى أسوأ.",
+    "e1": "The stretch must be contiguous and not empty.",
+    "e2": "Walk keeping the best sum ending here, and start over when the running total turns worse."
+  },
+  "count-pairs-with-diff": {
+    "a1": "الفرق باتجاه واحد هنا، مش مطلق.",
+    "a2": "امشي واحتفظ بعدد مرات كل قيمة شفتها، وكل قيمة x شوف x-k ظهرت كام مرة.",
+    "e1": "The difference runs one way here, not absolute.",
+    "e2": "Walk keeping a count of the values seen, and for each x add how often x-k appeared."
+  },
+  "min-subarray-length-sum": {
+    "a1": "الأعداد كلها موجبة، فالنافذة الأكبر مجموعها أكبر.",
+    "a2": "نافذة بمؤشرين: كبّر اليمين لحد ما توصل الهدف، وبعدين حرّك الشمال وصغّر.",
+    "e1": "All numbers are positive, so a wider window has a bigger total.",
+    "e2": "A two-pointer window: widen the right until the target is met, then move the left in to shrink it."
   }
 }
