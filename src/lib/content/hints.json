@@ -1924,5 +1924,131 @@
     "a2": "حل مرتين: مرة بتبدأ من الأول ومرة من التاني، وخد الأكبر.",
     "e1": "The circle makes the first and last houses neighbours.",
     "e2": "Solve it twice, once starting from the first house and once from the second, and take the bigger."
+  },
+  "ways-to-decode": {
+    "a1": "كل رقم لوحده حرف، وبعض الرقمين مع بعض بيكوّنوا حرف تاني.",
+    "a2": "امشي على الأرقام واحتفظ بعدد الطرق لحد كل موضع، وزوّد لو آخر رقمين بين 10 و26.",
+    "e1": "A digit alone is one letter, and some pairs of digits form another.",
+    "e2": "Walk the digits keeping the ways up to each position, adding when the last two digits sit between 10 and 26."
+  },
+  "max-product-subarray": {
+    "a1": "الضرب في سالب بيقلب الإشارة، فالأصغر ممكن يبقى الأكبر.",
+    "a2": "امشي واحتفظ بأكبر وأصغر حاصل ضرب منتهي عندك.",
+    "e1": "Multiplying by a negative flips the sign, so the smallest can become the largest.",
+    "e2": "Walk keeping both the largest and the smallest product ending here."
+  },
+  "longest-palindromic-subsequence": {
+    "a1": "المطلوب تتابع مش شرط متصل، فالحروف ممكن تتنط.",
+    "a2": "قارن أول حرف بآخر حرف، وقلّل المدى من الطرفين.",
+    "e1": "A subsequence is wanted, so letters can be skipped.",
+    "e2": "Compare the first letter with the last and shrink the range from both ends."
+  },
+  "max-sum-increasing-subsequence": {
+    "a1": "المطلوب أكبر مجموع، مش أطول تتابع.",
+    "a2": "لكل عنصر احتفظ بأكبر مجموع تتابع متزايد بينتهي عنده.",
+    "e1": "The largest total is wanted, not the longest run.",
+    "e2": "For each element keep the largest increasing total ending at it."
+  },
+  "count-subsequences-sum-target": {
+    "a1": "التتابع مش لازم يكون متصل.",
+    "a2": "لكل مجموع ممكن احتفظ بعدد التتابعات اللي بتوصله.",
+    "e1": "The subsequence need not be contiguous.",
+    "e2": "For every reachable total keep the number of subsequences that reach it."
+  },
+  "rotten-oranges-time": {
+    "a1": "كل دقيقة طبقة جديدة بتتعفن.",
+    "a2": "ابدأ بكل الفاسد في طابور، وكل دقيقة عالج الطبقة الحالية، وعدّ الدقايق.",
+    "e1": "Each minute a new layer rots.",
+    "e2": "Start with every rotten one in a queue, process one layer per minute, and count the minutes."
+  },
+  "knight-moves": {
+    "a1": "أقل عدد حركات في شبكة، والحركات 8.",
+    "a2": "انتشار طبقة طبقة من البداية بالحركات الثمانية.",
+    "e1": "The fewest moves on a grid, and there are eight of them.",
+    "e2": "Spread layer by layer from the start across the eight moves."
+  },
+  "word-ladder-length": {
+    "a1": "الانتقال حرف واحد بس، فالجيران قريبين.",
+    "a2": "انتشار على الكلمات: كل كلمة جارتها اللي تختلف عنها في حرف واحد.",
+    "e1": "One letter changes per step, so neighbours are close.",
+    "e2": "Spread over the words, each one joined to the words differing by a single letter."
+  },
+  "max-xor-pair": {
+    "a1": "المطلوب أكبر XOR، مش أكبر قيمة.",
+    "a2": "ابنِ الناتج بت بت: جرّب تضيف بت وشوف فيه عنصرين عندهم البادئة دي.",
+    "e1": "The largest XOR is wanted, not the largest value.",
+    "e2": "Build the answer bit by bit: try adding a bit and check whether two numbers share that prefix."
+  },
+  "count-triangles": {
+    "a1": "شرط المثلث بيتحقق على أكبر ضلع.",
+    "a2": "رتّب، وثبّت أكبر ضلع، وبعدين مؤشرين على الأصغر.",
+    "e1": "The triangle condition is checked on the longest side.",
+    "e2": "Sort, fix the longest side, then use two pointers on the shorter ones."
+  },
+  "trading-with-cooldown": {
+    "a1": "بعد البيع ممنوع تشتري في اليوم اللي بعده.",
+    "a2": "لكل يوم احتفظ بأفضل نتيجة في ثلاث حالات: مالك، بايع براحة، مش مالك.",
+    "e1": "After a sale you cannot buy the next day.",
+    "e2": "For each day keep the best result in three states: holding, just sold, and free."
+  },
+  "longest-increasing-subsequence": {
+    "a1": "التتابع بيحافظ على الترتيب، مش لازم متصل.",
+    "a2": "لكل عنصر احتفظ بأطول تتابع بينتهي عنده، أو حافظ على أقل نهاية لكل طول.",
+    "e1": "The subsequence keeps the order and need not be contiguous.",
+    "e2": "For each element keep the longest ending there, or track the smallest possible tail for each length."
+  },
+  "range-add-range-sum": {
+    "a1": "q عمليات تعديل وجمع، فالعنصر عنصر بطيء.",
+    "a2": "مصفوفتي فروق أو شجرة مجاميع تخليك تعدّل وتجمع المدى بسرعة.",
+    "e1": "q updates and sums, so element by element is too slow.",
+    "e2": "Two difference arrays, or a tree of totals, let you update and sum a range quickly."
+  },
+  "sliding-window-median": {
+    "a1": "كل نافذة ليها وسيط، والنوافذ متداخلة.",
+    "a2": "احتفظ بمجموعتين مرتبتين (نص أعلى ونص أقل) وحرّكهم مع النافذة.",
+    "e1": "Every window has a median, and the windows overlap.",
+    "e2": "Keep two ordered halves (upper and lower) and move them with the window."
+  },
+  "task-assignment-min-cost": {
+    "a1": "المطلوب توزيع واحد لواحد بأقل كلفة.",
+    "a2": "مشكلة توزيع: جرّب التوزيعات بذكاء بدل كل التباديل.",
+    "e1": "A one-to-one assignment with the least cost is wanted.",
+    "e2": "An assignment problem: search the assignments smartly instead of every permutation."
+  },
+  "pattern-occurrences-overlapping": {
+    "a1": "المطلوب كل الظهورات، حتى المتداخلة.",
+    "a2": "قارن النمط في كل موضع، وكمّل من الموضع اللي بعده بواحد مش بعد طول النمط.",
+    "e1": "Every occurrence counts, overlaps included.",
+    "e2": "Compare the pattern at each position and continue from the next position, not past the whole pattern."
+  },
+  "dijkstra-shortest-paths": {
+    "a1": "أوزان موجبة وأقصر مسافة من نقطة.",
+    "a2": "ابدأ من s، وكل مرة ثبّت أقرب عقدة وحدّث جيرانها.",
+    "e1": "Positive weights and shortest distances from one node.",
+    "e2": "Start at s, each time settle the nearest node and relax its neighbours."
+  },
+  "lca-tree-queries": {
+    "a1": "الأسئلة كتير، فمحتاج تجهيز مسبق.",
+    "a2": "جهّز عمق كل عقدة وأسلافها بمضاعفات قوى 2، وبعدين ارفع الأعمق.",
+    "e1": "Many questions, so some preparation is needed.",
+    "e2": "Precompute each node's depth and its ancestors in powers of two, then lift the deeper one."
+  },
+  "sliding-window-minimum": {
+    "a1": "كل نافذة متداخلة مع اللي قبلها.",
+    "a2": "احتفظ بقائمة مرشحين مرتبة، وشيل اللي خرج من النافذة.",
+    "e1": "Each window overlaps the one before.",
+    "e2": "Keep an ordered list of candidates and drop the ones that left the window."
+  },
+  "max-xor-subarray": {
+    "a1": "XOR مقطع = XOR تراكمي لاتنين.",
+    "a2": "حوّل المسألة لأكبر XOR بين مجموعين تراكميين، وجرّب البتات من الأعلى.",
+    "e1": "A stretch's XOR is the XOR of two running totals.",
+    "e2": "Turn it into the largest XOR between two running totals, and try the bits from the top."
+  },
+  "distributions-mod": {
+    "a1": "كل واحد لازم ياخد واحدة على الأقل.",
+    "a2": "وزّع واحدة على كل واحد الأول، والباقي توزيع حر: C(الباقي+k-1, k-1).",
+    "e1": "Everyone must get at least one.",
+    "e2": "Give one to each first, then the rest is free: C(rest+k-1, k-1)."
   }
 }
