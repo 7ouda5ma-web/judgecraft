@@ -438,6 +438,16 @@ function ensureColumns(db: Database.Database) {
       created_at INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(audience, user_id, created_at DESC);
+    CREATE TABLE IF NOT EXISTS blocked_visitors (
+      visitor TEXT PRIMARY KEY,
+      created_at INTEGER NOT NULL,
+      by TEXT NOT NULL DEFAULT ''
+    );
+    CREATE TABLE IF NOT EXISTS admin_grants (
+      email TEXT PRIMARY KEY,
+      created_at INTEGER NOT NULL,
+      created_by TEXT NOT NULL DEFAULT ''
+    );
   `);
   db.exec(`
     CREATE TABLE IF NOT EXISTS translations (
@@ -1631,10 +1641,53 @@ export interface VisitorRow {
   role: string;
 }
 
+/** An admin the owner named by email before that person had an account. */
+export interface AdminGrant {
+  email: string;
+  created_at: number;
+  created_by: string;
+}
+
+export function listAdminGrants(): AdminGrant[] {
+  return getDb().prepare("SELECT email, created_at, created_by FROM admin_grants ORDER BY created_at DESC").all() as AdminGrant[];
+}
+
+export function adminGrantFor(email: string): boolean {
+  const row = getDb().prepare("SELECT 1 AS yes FROM admin_grants WHERE email = ?").get(email.trim().toLowerCase());
+  return Boolean(row);
+}
+
+export function grantAdmin(email: string, by: string) {
+  getDb()
+    .prepare("INSERT INTO admin_grants (email, created_at, created_by) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING")
+    .run(email.trim().toLowerCase(), Math.floor(Date.now() / 1000), by);
+}
+
+export function revokeAdminGrant(email: string) {
+  getDb().prepare("DELETE FROM admin_grants WHERE email = ?").run(email.trim().toLowerCase());
+}
+
+/**
+ * A visitor the owner deleted on purpose. The id is remembered so the next page
+ * view from that browser cannot quietly put the row back.
+ */
+export function isVisitorBlocked(visitor: string): boolean {
+  if (!visitor) return false;
+  return Boolean(getDb().prepare("SELECT 1 AS yes FROM blocked_visitors WHERE visitor = ?").get(visitor));
+}
+
+export function blockVisitor(visitor: string, by: string) {
+  if (!visitor) return;
+  getDb()
+    .prepare("INSERT INTO blocked_visitors (visitor, created_at, by) VALUES (?, ?, ?) ON CONFLICT(visitor) DO NOTHING")
+    .run(visitor, Math.floor(Date.now() / 1000), by);
+}
+
 /** Records one page view. Repeat views of the same path within 20s are ignored. */
 export function recordVisit(input: { visitor: string; path: string; ip: string; ua: string; userId: number | null }) {
   if (!input.visitor) return;
   const db = getDb();
+  if (isVisitorBlocked(input.visitor)) return;
   const recent = db
     .prepare("SELECT id FROM visits WHERE visitor = ? AND path = ? AND ts > ? LIMIT 1")
     .get(input.visitor, input.path, Math.floor(Date.now() / 1000) - 20);
@@ -1682,12 +1735,62 @@ export function listVisitors(limit = 200): VisitorRow[] {
         role = user.role;
       }
     }
+    // A visitor who never signed up still has a row of their own, with the name
+    // the platform gave them. Reading it here is what puts a name on the list
+    // instead of a dash.
+    if (!email && !name) {
+      const guest = db.prepare("SELECT email, display_name, role FROM users WHERE guest_id = ? LIMIT 1").get(row.visitor) as
+        | { email: string; display_name: string; role: string }
+        | undefined;
+      if (guest) {
+        email = guest.email;
+        name = guest.display_name;
+        role = guest.role;
+      }
+    }
     return { ...row, email, name, role };
   });
 }
 
-/** Removes a person's visit history; the account itself stays unless asked for. */
-export function deleteVisitor(visitor: string) {
-  getDb().prepare("DELETE FROM visits WHERE visitor = ?").run(visitor);
+/**
+ * Removes a person from the visitors list. Someone with no account loses the
+ * record and the visitor id is remembered, so a page view from that browser
+ * cannot bring the row back. An account keeps the account and only loses its
+ * visit history, which starts again the next time they open the site.
+ */
+export function deleteVisitor(visitor: string, by = "") {
+  const db = getDb();
+  const guest = db.prepare("SELECT id FROM users WHERE guest_id = ? AND role = 'guest'").get(visitor) as
+    | { id: number }
+    | undefined;
+  db.prepare("DELETE FROM visits WHERE visitor = ?").run(visitor);
+  if (guest) db.prepare("DELETE FROM users WHERE id = ?").run(guest.id);
+  const account = db.prepare("SELECT 1 AS yes FROM users WHERE guest_id = ? AND role <> 'guest'").get(visitor);
+  if (!account) blockVisitor(visitor, by);
+}
+
+/** The numbers the panel shows, counted once so every page agrees. */
+export interface PeopleCounts {
+  visitors: number;
+  guests: number;
+  accounts: number;
+  students: number;
+  admins: number;
+}
+
+export function peopleCounts(): PeopleCounts {
+  const db = getDb();
+  const one = (sql: string) => (db.prepare(sql).get() as { n: number }).n;
+  const visitors = one("SELECT COUNT(DISTINCT visitor) AS n FROM visits");
+  const accounts = one("SELECT COUNT(*) AS n FROM users WHERE email <> ''");
+  const students = one("SELECT COUNT(*) AS n FROM users WHERE role = 'student' AND email <> ''");
+  const admins = one("SELECT COUNT(*) AS n FROM users WHERE role IN ('owner', 'admin') AND email <> ''");
+  const guests = one(`SELECT COUNT(*) AS n FROM (
+      SELECT v.visitor AS visitor,
+             (SELECT u.email FROM visits x JOIN users u ON u.id = x.user_id
+               WHERE x.visitor = v.visitor AND x.user_id IS NOT NULL ORDER BY x.ts DESC LIMIT 1) AS email
+      FROM visits v GROUP BY v.visitor
+    ) t WHERE email IS NULL OR email = ''`);
+  return { visitors, guests, accounts, students, admins };
 }
 

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { sendMailOnce, welcomeEmail } from "@/lib/mail";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { audit, deleteVisitor, getDb, recordVisit, saveUpload } from "@/lib/db";
+import { audit, blockVisitor, deleteVisitor, getDb, grantAdmin, recordVisit, revokeAdminGrant, saveUpload } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { encryptPassword, revealPassword, setStatus } from "@/lib/credentials";
 import { notifyOwner, notifyUser } from "@/lib/notifications";
@@ -60,6 +60,12 @@ function text(form: FormData, key: string): string {
 function number(form: FormData, key: string, fallback: number): number {
   const value = Number(text(form, key));
   return Number.isFinite(value) && value > 0 ? Math.floor(value) : fallback;
+}
+
+/** Server actions answer on the page they land on, so a silent return is never
+ * mistaken for a button that does nothing. */
+function back(path: string, msg: string): never {
+  redirect(`${path}?msg=${encodeURIComponent(msg)}`);
 }
 
 function refreshAll() {
@@ -239,15 +245,28 @@ export async function saveUserRole(form: FormData) {
 export async function deleteUser(form: FormData) {
   const owner = await requireOwner();
   const targetId = Number(text(form, "id"));
-  const target = getDb().prepare("SELECT role FROM users WHERE id = ?").get(targetId) as { role: string } | undefined;
+  const target = getDb().prepare("SELECT role, guest_id FROM users WHERE id = ?").get(targetId) as
+    | { role: string; guest_id: string | null }
+    | undefined;
   if (target?.role === "owner") {
     const owners = (getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE role = 'owner'").get() as { n: number }).n;
-    if (owners <= 1 || !(await requirePrimaryOwner())) return;
+    if (owners <= 1 || !(await requirePrimaryOwner())) back("/ops-7f21c9/users", "owner_only");
   }
   const id = Number(text(form, "id"));
   log(owner.email, "user.delete", String(id));
-  if (id > 0 && id !== owner.id) getDb().prepare("DELETE FROM users WHERE id = ?").run(id);
+  if (id > 0 && id !== owner.id) {
+    getDb().prepare("DELETE FROM users WHERE id = ?").run(id);
+    // A visitor row deleted by hand must not be written again by the next page
+    // view from the same browser.
+    if (target?.guest_id) {
+      getDb().prepare("DELETE FROM visits WHERE visitor = ?").run(target.guest_id);
+      blockVisitor(target.guest_id, owner.email);
+    }
+  }
   revalidatePath("/ops-7f21c9/users");
+  revalidatePath("/ops-7f21c9/visitors");
+  revalidatePath("/ops-7f21c9");
+  back("/ops-7f21c9/users", "deleted");
 }
 
 /* -------------------------------- settings ------------------------------ */
@@ -408,16 +427,31 @@ export async function addUser(form: FormData) {
   const owner = await requireOwner();
   const email = text(form, "email").trim().toLowerCase();
   const name = text(form, "display_name").trim().slice(0, 60);
-  const password = text(form, "password");
   const role = text(form, "role") === "owner" ? "owner" : "student";
   const active = form.get("active") ? 1 : 0;
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || password.length < 8) return;
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) back("/ops-7f21c9/users", "bad_email");
   const db = getDb();
-  if (db.prepare("SELECT id FROM users WHERE email = ?").get(email)) return;
-  db.prepare("INSERT INTO users (email, password_hash, display_name, role, created_at, active) VALUES (?, ?, ?, ?, ?, ?)")
+  if (db.prepare("SELECT id FROM users WHERE email = ?").get(email)) back("/ops-7f21c9/users", "exists");
+  // The password is made here and mailed, so the owner types a name and an
+  // address and nothing else.
+  const password = generatePassword();
+  const info = db
+    .prepare(
+      "INSERT INTO users (email, password_hash, display_name, role, created_at, active, status) VALUES (?, ?, ?, ?, ?, ?, 'active')",
+    )
     .run(email, hashPassword(password), name || email.split("@")[0], role, Math.floor(Date.now() / 1000), active);
+  const newId = Number(info.lastInsertRowid);
+  try {
+    db.prepare("UPDATE users SET password_enc = ? WHERE id = ?").run(encryptPassword(password), newId);
+  } catch {
+    /* the account works; the panel can resend a password later */
+  }
+  const mail = welcomeEmail({ email, password });
+  const sent = await sendMailOnce({ kind: "password", to: email, subject: mail.subject, html: mail.html, text: mail.text });
   log(owner.email, "user.create", email, role);
   revalidatePath("/ops-7f21c9/users");
+  revalidatePath("/ops-7f21c9");
+  back("/ops-7f21c9/users", sent.ok ? "added" : "added_nomail");
 }
 
 /** Sets a new password for a user without touching anything else. */
@@ -470,18 +504,43 @@ export async function updateContest(form: FormData) {
   revalidatePath("/ops-7f21c9/contests");
 }
 
-/** Promotes an existing account to admin by email; the address must already exist. */
+/**
+ * Makes someone an admin by email. An account that already exists is promoted on
+ * the spot; an address with no account yet gets a grant that applies the moment
+ * that person signs up. No password, no waiting.
+ */
 export async function promoteAdmin(form: FormData) {
   const owner = await requireOwner();
-  if (!(await requirePrimaryOwner())) return;
+  if (!(await requirePrimaryOwner())) back("/ops-7f21c9/admins", "owner_only");
   const email = text(form, "email").trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) back("/ops-7f21c9/admins", "bad_email");
   const db = getDb();
-  const row = db.prepare("SELECT id FROM users WHERE email = ?").get(email) as { id: number } | undefined;
-  if (!row) return;
-  db.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(row.id);
-  log(owner.email, "admin.promote", email, "");
+  const row = db.prepare("SELECT id, role FROM users WHERE email = ?").get(email) as
+    | { id: number; role: string }
+    | undefined;
+  if (row) {
+    if (row.role !== "owner") db.prepare("UPDATE users SET role = 'owner' WHERE id = ?").run(row.id);
+    log(owner.email, "admin.promote", email, "");
+    revalidatePath("/ops-7f21c9/admins");
+    revalidatePath("/ops-7f21c9/users");
+    revalidatePath("/ops-7f21c9");
+    back("/ops-7f21c9/admins", "promoted");
+  }
+  grantAdmin(email, owner.email);
+  log(owner.email, "admin.grant", email, "");
   revalidatePath("/ops-7f21c9/admins");
-  revalidatePath("/ops-7f21c9/users");
+  back("/ops-7f21c9/admins", "granted");
+}
+
+/** Takes back an admin grant that has not been used yet. */
+export async function removeAdminGrant(form: FormData) {
+  const owner = await requireOwner();
+  const email = text(form, "email").trim().toLowerCase();
+  if (!email) back("/ops-7f21c9/admins", "missing");
+  revokeAdminGrant(email);
+  log(owner.email, "admin.grant.remove", email, "");
+  revalidatePath("/ops-7f21c9/admins");
+  back("/ops-7f21c9/admins", "grant_removed");
 }
 
 /** Saves the dragged order of the boxes. */
@@ -601,10 +660,13 @@ export async function sendTestPush() {
 export async function removeVisitor(form: FormData) {
   const owner = await requireOwner();
   const visitor = text(form, "visitor");
-  if (!visitor) return;
-  deleteVisitor(visitor);
+  if (!visitor) back("/ops-7f21c9/visitors", "missing");
+  deleteVisitor(visitor, owner.email);
   log(owner.email, "visitor.delete", visitor);
   revalidatePath("/ops-7f21c9/visitors");
+  revalidatePath("/ops-7f21c9/users");
+  revalidatePath("/ops-7f21c9");
+  back("/ops-7f21c9/visitors", "deleted");
 }
 
 /** Adds someone by hand: with an email it makes a student account and mails the password. */

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getDb } from "@/lib/db";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
+import Notice from "@/components/Notice";
 import AdminNav from "../AdminNav";
 import { addUser, approveUser, deleteUser, rejectUser, resendPassword, saveUserRole, setUserActive, setUserPassword } from "../actions";
 
@@ -24,13 +25,13 @@ interface Row {
 export default async function AdminUsers({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; role?: string }>;
+  searchParams: Promise<{ q?: string; role?: string; msg?: string }>;
 }) {
   const user = await currentUser();
   if (!user) redirect("/ops-7f21c9/signin");
   if (user.role !== "owner") redirect("/");
 
-  const { q = "", role = "" } = await searchParams;
+  const { q = "", role = "", msg } = await searchParams;
   const filters: string[] = [];
   const params: (string | number)[] = [];
   if (q.trim()) {
@@ -61,6 +62,8 @@ export default async function AdminUsers({
         <span className="chip chip-gold">{rows.length} من {total}</span>
       </div>
       <AdminNav active="/ops-7f21c9/users" />
+
+      <Notice code={msg} />
 
       <form className="card row" style={{ gap: 8, flexWrap: "wrap" }} method="get">
         <input className="input" name="q" defaultValue={q} placeholder="ابحث بالاسم أو الإيميل" style={{ maxWidth: 240 }} />
@@ -94,10 +97,6 @@ export default async function AdminUsers({
                 <option value="owner">أدمن</option>
               </select>
             </label>
-            <label className="stack small" style={{ gap: 4, flex: "1 1 180px" }}>
-              كلمة سر مؤقتة (٨ أحرف على الأقل)
-              <input className="input" name="password" type="text" dir="ltr" minLength={8} required />
-            </label>
             <label className="stack small" style={{ gap: 4, flex: "0 0 auto" }}>
               الحالة
               <span className="row" style={{ gap: 6 }}>
@@ -107,6 +106,7 @@ export default async function AdminUsers({
           </div>
           <div className="row">
             <button type="submit" className="btn btn-gold btn-sm">أضف المستخدم</button>
+            <span className="tiny muted">الباسورد بيتعمل هنا وبيتبعت على إيميله — مش محتاج تكتبه.</span>
           </div>
         </form>
       </details>
@@ -124,7 +124,9 @@ export default async function AdminUsers({
                 <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
                   <strong className="small">{row.display_name || "بدون اسم"}</strong>
                   <span className="tiny muted" dir="ltr">{row.email}</span>
-                  <span className="chip tiny">{row.role === "owner" ? "أدمن" : "طالب"}</span>
+                  <span className="chip tiny">
+                    {row.role === "owner" ? "أدمن" : row.role === "guest" ? "زائر" : "طالب"}
+                  </span>
                   <span className={`chip tiny${row.active ? " chip-gold" : ""}`}>{row.active ? "نشط" : "معطّل"}</span>
                   {row.status === "pending" ? <span className="chip tiny chip-gold">بانتظار الموافقة</span> : null}
                   {row.status === "rejected" ? <span className="chip tiny">مرفوض</span> : null}

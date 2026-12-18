@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { listVisitors } from "@/lib/db";
+import { listVisitors, peopleCounts } from "@/lib/db";
 import ConfirmSubmit from "@/components/ConfirmSubmit";
+import Notice from "@/components/Notice";
 import AdminNav from "../AdminNav";
 import { addPerson, emailPerson, removeVisitor } from "../actions";
 
@@ -26,13 +27,19 @@ function when(ts: number): string {
   }).format(new Date(ts * 1000));
 }
 
-export default async function AdminVisitors() {
+export default async function AdminVisitors({
+  searchParams,
+}: {
+  searchParams: Promise<{ msg?: string }>;
+}) {
   const user = await currentUser();
   if (!user) redirect("/ops-7f21c9/signin");
   if (user.role !== "owner") redirect("/");
 
+  const { msg } = await searchParams;
   const rows = listVisitors(200);
-  const accounts = rows.filter((row) => row.email).length;
+  // One source for the numbers, so this tab and the dashboard can never disagree.
+  const counts = peopleCounts();
 
   return (
     <main className="stack" style={{ gap: 16 }}>
@@ -41,13 +48,16 @@ export default async function AdminVisitors() {
       <div className="row" style={{ gap: 10, flexWrap: "wrap" }}>
         <h1 className="h2" style={{ margin: 0 }}>الطلاب والزائرين</h1>
         <span className="spacer" />
-        <span className="pill">{rows.length} شخص</span>
-        <span className="pill">{accounts} بحساب</span>
+        <span className="pill">{counts.visitors} زائر</span>
+        <span className="pill">{counts.accounts} بحساب</span>
+        <span className="pill">{counts.guests} من غير حساب</span>
       </div>
       <p className="small muted" style={{ margin: 0 }}>
         كل زيارة للموقع بتتسجل: الوقت والصفحة والجهاز، وهوية الزائر من كوكي المنصة. الزائر من غير إيميل
         بيفضل «زائر»، وأول ما يعمل حساب أو يدخل بإيميله بيتحوّل لطالب وسجل زياراته بيتربط بحسابه.
       </p>
+
+      <Notice code={msg} />
 
       <article className="card stack" style={{ gap: 10 }}>
         <strong className="small">أضف شخص</strong>
@@ -93,7 +103,11 @@ export default async function AdminVisitors() {
                     <form action={removeVisitor}>
                       <input type="hidden" name="visitor" value={row.visitor} />
                       <ConfirmSubmit
-                        message={row.email ? "هيتشال سجل زيارات الشخص ده. حسابه بيفضل موجود." : "هيتشال الزائر ده وسجل زياراته."}
+                        message={
+                          row.email
+                            ? "هيتشال سجل زيارات الشخص ده. حسابه بيفضل موجود، وأول ما يدخل الموقع تاني هيتسجل من جديد."
+                            : "هيتشال الزائر ده وسجل زياراته، ومش هيرجع تاني حتى لو فتح الموقع."
+                        }
                         className="btn btn-ghost btn-sm"
                       >
                         حذف

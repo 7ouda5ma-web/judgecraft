@@ -1,4 +1,4 @@
-import { getDb } from "./db";
+import { getDb, isVisitorBlocked } from "./db";
 
 export interface VisitorInfo {
   guestId: string;
@@ -45,6 +45,8 @@ const GUEST_TTL_DAYS = 30;
  * activity for 30 days are removed, once an hour at most.
  */
 export function trackVisitor(info: VisitorInfo): void {
+  // The owner deleted this visitor on purpose: do not write the row again.
+  if (isVisitorBlocked(info.guestId)) return;
   const db = getDb();
   const now = Math.floor(Date.now() / 1000);
   const ua = shortAgent(info.userAgent);

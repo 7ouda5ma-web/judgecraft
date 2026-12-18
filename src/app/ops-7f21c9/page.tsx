@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { curriculumStats, getDb, platformStats } from "@/lib/db";
+import { curriculumStats, getDb, peopleCounts, platformStats } from "@/lib/db";
 import { judgeLoad, judgeReady, runnerMode } from "@/lib/judge";
 import { providerChain } from "@/lib/socrates";
 import AdminNav from "./AdminNav";
@@ -74,12 +74,15 @@ export default async function AdminDashboard() {
   const load = judgeLoad();
   const provider = providerChain()[0];
 
+  // The same function the visitors tab reads, so the two pages always agree.
+  const people = peopleCounts();
   const counts = {
     boxes: curriculum.boxes,
     materials: curriculum.materials,
     problems: stats.problems,
-    students: count("SELECT COUNT(*) AS n FROM users WHERE role = 'student'"),
-    guests: count("SELECT COUNT(*) AS n FROM users WHERE role = 'guest'"),
+    students: people.students,
+    guests: people.visitors,
+    accounts: people.accounts,
     submissions: stats.submissions,
     mistakes: count("SELECT COUNT(*) AS n FROM mistakes"),
     uploads: count("SELECT COUNT(*) AS n FROM uploads"),
@@ -99,8 +102,9 @@ export default async function AdminDashboard() {
     { label: "الصناديق", value: counts.boxes },
     { label: "المواد", value: counts.materials },
     { label: "المسائل", value: counts.problems },
-    { label: "الطلاب", value: counts.students },
     { label: "الزوار", value: counts.guests },
+    { label: "الحسابات", value: counts.accounts },
+    { label: "الطلاب", value: counts.students },
     { label: "المحاولات", value: counts.submissions },
     { label: "الأخطاء المصنّفة", value: counts.mistakes },
     { label: "الملفات", value: counts.uploads },

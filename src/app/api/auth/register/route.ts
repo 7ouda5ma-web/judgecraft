@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomInt } from "crypto";
-import { getDb, getSettings, linkVisits } from "@/lib/db";
+import { adminGrantFor, getDb, getSettings, linkVisits, revokeAdminGrant } from "@/lib/db";
 import { hashPassword } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
@@ -130,11 +130,22 @@ export async function POST(request: Request) {
 
   const password = generatePassword();
   const displayName = (body.name ?? "").trim().slice(0, 60) || email.split("@")[0].slice(0, 40);
+  // The owner can name an admin by email before that person has an account. The
+  // grant is waiting on the address, so the account starts as an active admin and
+  // gets its password at once instead of waiting for approval.
+  const granted = adminGrantFor(email);
   const info = db
     .prepare(
       "INSERT INTO users (email, password_hash, display_name, role, created_at, status) VALUES (?, ?, ?, ?, ?, ?)",
     )
-    .run(email, hashPassword(password), displayName, "student", Math.floor(Date.now() / 1000), "pending");
+    .run(
+      email,
+      hashPassword(password),
+      displayName,
+      granted ? "owner" : "student",
+      Math.floor(Date.now() / 1000),
+      granted ? "active" : "pending",
+    );
 
   const newId = Number(info.lastInsertRowid);
   // Everything this browser did before asking for an account is now theirs.
@@ -142,6 +153,26 @@ export async function POST(request: Request) {
   // The password is generated once and kept encrypted so the same one can be sent
   // again later; nothing goes out to the member before the owner approves.
   saveEncryptedPassword(newId, password);
+  if (granted) {
+    revokeAdminGrant(email);
+    const mail = welcomeEmail({ email, password });
+    const sent = await sendMailOnce({ kind: "password", to: email, subject: mail.subject, html: mail.html, text: mail.text });
+    notifyOwner(
+      "signup",
+      `${displayName} بقى أدمن`,
+      `${email} سجّل بالإيميل اللي إنت ضفته، ودخل أدمن على طول.`,
+      "/ops-7f21c9/admins",
+      `${displayName} signed up as the admin you named`,
+    );
+    return NextResponse.json({
+      ok: true,
+      mailed: sent.ok,
+      email,
+      message: sent.ok
+        ? "حسابك جاهز كأدمن، والباسورد اتبعت على إيميلك."
+        : "حسابك جاهز كأدمن، بس الإيميل ما اتبعتش. جرّب «ابعتلي باسوردي» بعد شوية.",
+    });
+  }
   notifyOwner(
     "signup",
     `${displayName} طلب يدخل`,
