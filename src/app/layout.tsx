@@ -278,7 +278,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {user ? <NotificationVoice /> : null}
                 <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
                 <ViewControls />
-                      {user && user.role === "owner" ? (
+                <LanguageToggle />
+                {user && user.role === "owner" ? (
                   <Link href="/ops-7f21c9" className="icon-btn" aria-label="لوحة التحكم" title="لوحة التحكم">
                     <NavIcon name="gear" />
                   </Link>
@@ -305,7 +306,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span>BATU ICPC Community · جامعة برج العرب التكنولوجية</span>
             </div>
           </footer>
-          <LanguageToggle />
           <AssistantDock />
         </div>
       </body>
