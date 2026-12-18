@@ -328,7 +328,7 @@ function dataDir(): string {
  * an older version has its content tables rebuilt on open, so a deploy never
  * leaves a stale bank or curriculum behind. Submissions keep their own rows.
  */
-const CONTENT_VERSION = "4";
+const CONTENT_VERSION = "5";
 
 function open(): Database.Database {
   const db = new Database(path.join(dataDir(), "judgecraft.db"));
@@ -519,6 +519,14 @@ function syncContent(db: Database.Database) {
     db.exec(
       "DELETE FROM quiz_questions; DELETE FROM quizzes; DELETE FROM materials; DELETE FROM boxes; " +
         "DELETE FROM tests; DELETE FROM problems;",
+    );
+    // The counters are reset first, so the same content gets the same ids it had
+    // the first time it was seeded. Saved progress points at those ids: a lesson
+    // a student finished, a quiz they answered and a problem they solved must
+    // still be theirs after a content rebuild, not rows pointing at lessons that
+    // moved to new numbers.
+    db.exec(
+      "DELETE FROM sqlite_sequence WHERE name IN ('boxes','materials','quizzes','quiz_questions','problems','tests')",
     );
     seedContent(db);
     db.prepare(
