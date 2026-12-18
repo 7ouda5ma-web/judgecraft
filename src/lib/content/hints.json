@@ -1,0 +1,158 @@
+{
+  "sum-numbers": {
+    "a1": "أول رقم في المدخل هو عدد الأعداد اللي جاية بعده، مش جزء من المجموع.",
+    "a2": "اقرأ العدد الأول عشان تعرف هتقرأ كام عدد، وبعدين لمّ الأعداد واحد ورا التاني وانت بتقراهم.",
+    "e1": "The first number says how many numbers follow; it is not part of the sum.",
+    "e2": "Read the count first, then add each following number as you read it."
+  },
+  "count-evens": {
+    "a1": "العدد الزوجي هو اللي باقي قسمته على ٢ يساوي صفر، والسالب بيتبع نفس القاعدة.",
+    "a2": "امشي على الأعداد واحد واحد، وكل ما تلاقي عدد باقي قسمته على ٢ صفر زوّد العدّاد.",
+    "e1": "A number is even when the remainder of dividing it by 2 is zero, and a negative number follows the same rule.",
+    "e2": "Walk through the numbers one by one and add one to a counter every time the remainder is zero."
+  },
+  "max-element": {
+    "a1": "ابدأ بأول عدد كأنه أكبر واحد، وبعدين قارن كل اللي بعده بيه.",
+    "a2": "لو لقيت عدد أكبر من اللي معاك خليه هو الأكبر، وكمّل لحد آخر عدد. السالبة مش مشكلة لو بدأت من أول عدد.",
+    "e1": "Start with the first number as your current largest, then compare every number after it.",
+    "e2": "When a number beats the one you hold, keep it instead, and carry on to the end. Starting from the first number keeps negatives safe."
+  },
+  "reverse-words": {
+    "a1": "المطلوب تعكس ترتيب الكلمات نفسها، مش حروف كل كلمة.",
+    "a2": "لو جمعت الكلمات بترتيب ظهورها، اطبعها من الآخر للأول وبينهم مسافة واحدة.",
+    "e1": "You are reversing the order of the words, not the letters inside a word.",
+    "e2": "Collect the words in the order they appear, then print them from the last one back to the first with one space between."
+  },
+  "tf-ex-cpp-sum": {
+    "a1": "اطبع مجموع الأعداد الموجبة بس؛ السالبة والصفر متتحسبش.",
+    "a2": "وانت بتقرأ كل عدد، زوّده للمجموع لو أكبر من صفر، وإلا سيبه.",
+    "e1": "Only positive numbers count toward the sum; negatives and zero do not.",
+    "e2": "As you read each number, add it to the total when it is greater than zero and skip it otherwise."
+  },
+  "tf-ex-c-even": {
+    "a1": "نفس فكرة عدّ الأعداد الزوجية، بس المدخل هنا عدد الأعداد وبعده الأعداد.",
+    "a2": "عدّاد يبدأ من صفر، وكل عدد باقي قسمته على ٢ صفر زوّده بواحد.",
+    "e1": "This is the even-number count again, with the count of numbers first and the numbers after it.",
+    "e2": "A counter that starts at zero, plus one every time the remainder of dividing by 2 is zero."
+  },
+  "tf-battle-palindrome-cpp": {
+    "a1": "قارن أول حرف بآخر حرف، وتاني حرف بقبل الأخير، وهكذا لحد النص.",
+    "a2": "حوّل النص لحروف صغيرة الأول، وبعدين امشي من الطرفين ناحية النص؛ أول ما تلاقي حرفين مختلفين الإجابة NO.",
+    "e1": "Compare the first letter with the last, the second with the one before the last, and keep going toward the middle.",
+    "e2": "Lower-case the string first, then walk in from both ends; the moment two letters differ the answer is NO."
+  },
+  "digits-sum": {
+    "a1": "محتاج تفصل أرقام العدد الواحد، مش تقراه كرقم واحد.",
+    "a2": "خد آخر رقم بالقسمة على ١٠، شيله من العدد بالقسمة الصحيحة، وكرر لحد ما العدد يبقى صفر.",
+    "e1": "You need the individual digits of the number, not the number as one value.",
+    "e2": "Take the last digit with a remainder by 10, drop it with an integer division, and repeat until nothing is left."
+  },
+  "reverse-number": {
+    "a1": "نفس فكرة فصل الأرقام، بس المطلوب تجمّعهم بترتيب معكوس.",
+    "a2": "كل رقم بتشيله من الآخر، ضيفه في عدد جديد بعد ما تضرب الجديد في ١٠.",
+    "e1": "Same digit-by-digit idea, but the digits get put back in the opposite order.",
+    "e2": "Each digit you take from the end goes into a new number after that number is multiplied by 10."
+  },
+  "count-vowels": {
+    "a1": "الحروف اللي بتدور عليها خمسة بس، وحرف y مش منهم.",
+    "a2": "امشي على السطر حرف حرف، وكل ما الحرف يكون واحد من الخمسة زوّد العدّاد.",
+    "e1": "Only five letters count as vowels here, and y is not one of them.",
+    "e2": "Walk the line letter by letter and add one to a counter whenever the letter is one of those five."
+  },
+  "factorial-small": {
+    "a1": "المضروب ضرب متكرر، وبيبدأ من ١ مش من صفر.",
+    "a2": "ابدأ بالرقم ١ واضربه في ٢، بعدين في ٣، لحد n، وخد بالك من الحالة n = 0.",
+    "e1": "A factorial is repeated multiplication, and it starts at 1, not 0.",
+    "e2": "Start from 1 and multiply by 2, then 3, up to n, and handle n = 0 on its own."
+  },
+  "leap-year": {
+    "a1": "القاعدة فيها استثناءين ورا بعض؛ اقراها بالترتيب.",
+    "a2": "الأول: بتقبل القسمة على ٤؟ بعدين ١٠٠؟ بعدين ٤٠٠؟ الترتيب هو اللي بيحدد الإجابة.",
+    "e1": "The rule has two exceptions stacked on each other; read them in order.",
+    "e2": "First: divisible by 4? Then by 100? Then by 400? The order is what decides the answer."
+  },
+  "max-of-three": {
+    "a1": "مش محتاج ترتيب الأعداد؛ محتاج تعرف الأكبر بس.",
+    "a2": "قارن الأول بالتاني وخد الأكبر، وبعدين قارن الأكبر ده بالتالت.",
+    "e1": "You do not need to sort the numbers, only to find the largest.",
+    "e2": "Compare the first with the second and keep the bigger, then compare that with the third."
+  },
+  "gcd-two": {
+    "a1": "القاسم المشترك الأكبر هو أكبر عدد يقسم الاتنين من غير باقي.",
+    "a2": "لو واحد منهم صفر فالإجابة هي التاني. غير كده كرر: خد باقي قسمة الأكبر على الأصغر بدل الأكبر، لحد ما واحد يوصل صفر.",
+    "e1": "The greatest common divisor is the largest number that divides both without a remainder.",
+    "e2": "If one of them is zero the answer is the other. Otherwise repeat: replace the larger by the remainder of dividing it by the smaller, until one becomes zero."
+  },
+  "lcm-two": {
+    "a1": "المضاعف المشترك الأصغر بين العددين مرتبط بالقاسم المشترك الأكبر بينهم.",
+    "a2": "اضرب العددين، وبعدين اقسم الناتج على القاسم المشترك الأكبر بينهم.",
+    "e1": "The least common multiple of two numbers is tied to their greatest common divisor.",
+    "e2": "Multiply the two numbers, then divide the result by their greatest common divisor."
+  },
+  "prime-check": {
+    "a1": "محتاج تدور على أي قاسم غير ١ والعدد نفسه.",
+    "a2": "مش لازم تجرب لحد n؛ كفاية لحد جذر n، ولو مالقيتش قاسم يبقى أولي. وافتكر إن ٠ و١ مش أوليين.",
+    "e1": "You are looking for any divisor other than 1 and the number itself.",
+    "e2": "You do not have to try up to n, only up to the square root of n; no divisor there means prime. Remember 0 and 1 are not prime."
+  },
+  "count-words": {
+    "a1": "المسافات ممكن تكون أكتر من واحدة، فمتعدّهاش كلمة.",
+    "a2": "لو الكلمات مفصولة بمسافات، عدّ الأجزاء اللي بين المسافات بعد ما تتجاهل المسافات الزيادة.",
+    "e1": "There can be more than one space between words, and a space is not a word.",
+    "e2": "With words separated by spaces, count the pieces between spaces after ignoring the extra ones."
+  },
+  "upper-lower-count": {
+    "a1": "الحرف الكبير والصغير مختلفين في التمثيل، فمقارنتهم ببعض مش هتنفع.",
+    "a2": "امشي على السطر وحدد لكل حرف إذا كان بين A وZ ولا بين a وz، وزوّد العدّاد المناسب.",
+    "e1": "An upper-case letter and its lower-case twin are different characters, so comparing them directly will not help.",
+    "e2": "Walk the line and decide for each letter whether it sits between A and Z or between a and z, then bump the right counter."
+  },
+  "palindrome-number": {
+    "a1": "زي فكرة عكس العدد، بس هنا هتقارن النتيجة بالأصل.",
+    "a2": "اعكس أرقام العدد وقارن بالعدد الأصلي؛ والسالبة استثنيها من الأول.",
+    "e1": "Same idea as reversing a number, except here you compare the result with the original.",
+    "e2": "Reverse the digits and compare with the number you started from; rule out negatives first."
+  },
+  "sum-multiples-3-5": {
+    "a1": "العدد اللي بيقبل القسمة على ٣ و٥ مع بعض هيتحسب مرتين لو جمعت المجموعتين لوحدهم.",
+    "a2": "امشي على الأعداد من ١ لـ n-1 وزوّد اللي يقبل القسمة على ٣ أو ٥ مرة واحدة بس.",
+    "e1": "A number divisible by both 3 and 5 would be counted twice if you added the two groups separately.",
+    "e2": "Walk the numbers from 1 up to n-1 and add the ones divisible by 3 or by 5 exactly once."
+  },
+  "average-array": {
+    "a1": "المتوسط هو المجموع مقسوم على العدد، مش العكس.",
+    "a2": "اجمع كل الأعداد الأول، وبعدين اقسم على n، واطبع بمنزلتين عشريتين.",
+    "e1": "The average is the total divided by how many numbers there are, not the other way round.",
+    "e2": "Add everything up first, divide by n, then print with exactly two decimals."
+  },
+  "count-negative": {
+    "a1": "خد بالك من حالة n = 0؛ ساعتها مفيش أعداد خالص والإجابة صفر.",
+    "a2": "عدّاد يبدأ من صفر، وكل عدد أقل من صفر زوّده بواحد.",
+    "e1": "Watch the n = 0 case: there are no numbers at all and the answer is zero.",
+    "e2": "A counter starting at zero, plus one for every number below zero."
+  },
+  "replace-spaces": {
+    "a1": "كل مسافة بتتحول لشرطة واحدة، حتى لو فيه مسافات ورا بعض.",
+    "a2": "امشي على السطر حرف حرف، وكل ما تلاقي مسافة اطبع _ مكانها وكمّل.",
+    "e1": "Every space becomes one underscore, even when several spaces come together.",
+    "e2": "Walk the line character by character and print an underscore wherever you meet a space."
+  },
+  "most-frequent-char": {
+    "a1": "محتاج تعرف تكرار كل حرف الأول قبل ما تقارن.",
+    "a2": "عدّ تكرار كل حرف، وبعدين دوّر على الأعلى، ولو فيه تعادل خد الأصغر أبجديًا.",
+    "e1": "You need the count of every letter before you can compare anything.",
+    "e2": "Count each letter, find the highest count, and break a tie by taking the alphabetically smallest letter."
+  },
+  "rotate-left-one": {
+    "a1": "العنصر الأول هو اللي بيتحرك لآخر المصفوفة، مش الأخير.",
+    "a2": "اطبع العناصر من التاني للأخير، وبعدين اطبع الأول في الآخر.",
+    "e1": "The first element is the one that moves to the end, not the last one.",
+    "e2": "Print the elements from the second to the last, then print the first one at the end."
+  },
+  "binary-to-decimal": {
+    "a1": "كل خانة في الثنائي ليها وزن بيساوي قوة من ٢.",
+    "a2": "امشي على النص من الشمال لليمين، وفي كل خطوة اضرب اللي معاك في ٢ وزوّد الخانة الحالية.",
+    "e1": "Each binary digit carries a weight that is a power of 2.",
+    "e2": "Walk the string from left to right and, at each step, multiply what you hold by 2 and add the current digit."
+  }
+}

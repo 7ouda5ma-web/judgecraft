@@ -6,6 +6,8 @@ import { getProblem, getTests, listProblems, solvedSlugsForOwner } from "@/lib/d
 import { renderMarkdown } from "@/lib/markdown";
 import StatementText from "@/components/StatementText";
 import { currentViewer } from "@/lib/viewer";
+import HintPanel from "@/components/HintPanel";
+import HowToSolve from "@/components/HowToSolve";
 import { touchActivity } from "@/lib/progress";
 import { topicAr } from "@/lib/topics-ar";
 
@@ -105,6 +107,12 @@ export default async function ProblemPage({ params }: PageProps) {
             </>
           ) : null}
 
+          <HintPanel
+            slug={problem.slug}
+            ar={[problem.hint1_ar, problem.hint2_ar]}
+            en={[problem.hint1_en, problem.hint2_en]}
+          />
+
           <h2 className="h3 gold">أمثلة</h2>
           <div className="stack" style={{ gap: 10 }}>
             {samples.map((sample) => (
@@ -123,6 +131,7 @@ export default async function ProblemPage({ params }: PageProps) {
         </section>
 
         <Workspace
+          guide={<HowToSolve />}
           slug={problem.slug}
           titleAr={problem.title_ar}
           starterPy={problem.starter_py}

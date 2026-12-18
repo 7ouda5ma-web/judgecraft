@@ -1319,3 +1319,28 @@ html[data-theme="light"] .code-gutter-inner { color: #64748b; }
   .tile:hover, .tile:active, .stat:hover, .stat:active, .btn:hover, .btn:active { transform: none !important; }
   .tile::after, .stat::after { display: none; }
 }
+
+/* ---------- problem hints and the how-to guide ---------- */
+.hint-box {
+  border: 1px solid rgb(var(--accent-rgb) / 0.26);
+  background: rgb(var(--primary-rgb) / 0.4);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 6px;
+}
+.hint-title { font-size: 13px; font-weight: 800; color: rgb(var(--accent-soft-rgb)); }
+.hint-text { margin: 10px 0 0; font-size: 13.5px; line-height: 1.9; color: rgb(var(--text-soft-rgb)); }
+.hint-box .btn[data-on="true"] {
+  background: rgb(var(--accent-rgb) / 0.18);
+  border-color: rgb(var(--accent-rgb) / 0.45);
+  color: rgb(var(--accent-soft-rgb));
+}
+.guide-box {
+  border: 1px solid rgb(var(--line-rgb) / 0.1);
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: rgb(var(--surface-rgb) / 0.45);
+}
+.guide-box > summary { cursor: pointer; font-size: 13px; font-weight: 700; color: rgb(var(--accent-soft-rgb)); }
+.guide-steps { margin: 10px 0 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 13px; line-height: 1.85; color: rgb(var(--text-soft-rgb)); }
+.guide-steps img { width: 100%; height: auto; border-radius: 10px; border: 1px solid rgb(var(--line-rgb) / 0.12); margin-top: 8px; display: block; }

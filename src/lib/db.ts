@@ -8,6 +8,7 @@ import { PROBLEMS } from "./content/problems";
 import generatedTests from "./content/tests.generated.json";
 import legacyBank from "./content/legacy-bank.json";
 import legacyCurriculum from "./content/legacy-curriculum.json";
+import hints from "./content/hints.json";
 
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -32,6 +33,10 @@ export interface ProblemRow {
   starter_java: string;
   reference_py: string;
   reference_cpp: string;
+  hint1_ar: string;
+  hint1_en: string;
+  hint2_ar: string;
+  hint2_en: string;
   position: number;
 }
 
@@ -57,6 +62,10 @@ CREATE TABLE IF NOT EXISTS problems (
   starter_java TEXT NOT NULL DEFAULT '',
   reference_py TEXT NOT NULL DEFAULT '',
   reference_cpp TEXT NOT NULL DEFAULT '',
+  hint1_ar TEXT NOT NULL DEFAULT '',
+  hint1_en TEXT NOT NULL DEFAULT '',
+  hint2_ar TEXT NOT NULL DEFAULT '',
+  hint2_en TEXT NOT NULL DEFAULT '',
   position INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS tests (
@@ -319,7 +328,7 @@ function dataDir(): string {
  * an older version has its content tables rebuilt on open, so a deploy never
  * leaves a stale bank or curriculum behind. Submissions keep their own rows.
  */
-const CONTENT_VERSION = "3";
+const CONTENT_VERSION = "4";
 
 function open(): Database.Database {
   const db = new Database(path.join(dataDir(), "judgecraft.db"));
@@ -479,6 +488,13 @@ function ensureColumns(db: Database.Database) {
   if (!columns("mistakes").includes("reflected_at")) {
     db.exec("ALTER TABLE mistakes ADD COLUMN reflected_at INTEGER NOT NULL DEFAULT 0");
   }
+  // The two-level hint on a problem: the first gives the direction, the second
+  // gets closer to the approach. Neither ever carries code or the answer.
+  for (const name of ["hint1_ar", "hint1_en", "hint2_ar", "hint2_en"]) {
+    if (!columns("problems").includes(name)) {
+      db.exec(`ALTER TABLE problems ADD COLUMN ${name} TEXT NOT NULL DEFAULT ''`);
+    }
+  }
 }
 
 function syncContent(db: Database.Database) {
@@ -507,10 +523,12 @@ function seedContent(db: Database.Database) {
   const insertProblem = db.prepare(`
     INSERT INTO problems (slug, title_ar, title_en, difficulty, topics, statement_md, statement_en,
       constraints_ar, constraints_en, editorial_ar, editorial_en,
-      time_limit_ms, memory_limit_mb, starter_py, starter_cpp, reference_py, reference_cpp, position)
+      time_limit_ms, memory_limit_mb, starter_py, starter_cpp, reference_py, reference_cpp,
+      hint1_ar, hint1_en, hint2_ar, hint2_en, position)
     VALUES (@slug, @title_ar, @title_en, @difficulty, @topics, @statement_md, @statement_en,
       @constraints_ar, @constraints_en, @editorial_ar, @editorial_en,
-      @time_limit_ms, @memory_limit_mb, @starter_py, @starter_cpp, @reference_py, @reference_cpp, @position)
+      @time_limit_ms, @memory_limit_mb, @starter_py, @starter_cpp, @reference_py, @reference_cpp,
+      @hint1_ar, @hint1_en, @hint2_ar, @hint2_en, @position)
   `);
   const insertTest = db.prepare(
     "INSERT INTO tests (problem_id, idx, input, expected, visible) VALUES (?, ?, ?, ?, ?)",
@@ -560,6 +578,10 @@ function seedContent(db: Database.Database) {
         starter_cpp: legacy.starterCpp ?? "",
         reference_py: "",
         reference_cpp: "",
+        hint1_ar: (hints as Record<string, { a1?: string }>)[legacy.slug]?.a1 ?? "",
+        hint1_en: (hints as Record<string, { e1?: string }>)[legacy.slug]?.e1 ?? "",
+        hint2_ar: (hints as Record<string, { a2?: string }>)[legacy.slug]?.a2 ?? "",
+        hint2_en: (hints as Record<string, { e2?: string }>)[legacy.slug]?.e2 ?? "",
         position: position++,
       });
       const legacyId = Number(info.lastInsertRowid);
@@ -588,6 +610,10 @@ function seedContent(db: Database.Database) {
         starter_cpp: p.starterCpp,
         reference_py: p.referencePy,
         reference_cpp: p.referenceCpp,
+        hint1_ar: (hints as Record<string, { a1?: string }>)[p.slug]?.a1 ?? "",
+        hint1_en: (hints as Record<string, { e1?: string }>)[p.slug]?.e1 ?? "",
+        hint2_ar: (hints as Record<string, { a2?: string }>)[p.slug]?.a2 ?? "",
+        hint2_en: (hints as Record<string, { e2?: string }>)[p.slug]?.e2 ?? "",
         position: position + i,
       });
       const problemId = Number(info.lastInsertRowid);

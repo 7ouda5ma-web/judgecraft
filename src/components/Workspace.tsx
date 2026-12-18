@@ -47,6 +47,8 @@ interface Props {
   timeLimitMs: number;
   memoryLimitMb: number;
   testCount: number;
+  /** A short "how do I write a solution" panel, shown above the editor. */
+  guide?: React.ReactNode;
 }
 
 const STORAGE_PREFIX = "jc_code_";
@@ -167,6 +169,7 @@ export default function Workspace(props: Props) {
   return (
     <div className="stack" style={{ gap: 16 }}>
       <section className="card stack" style={{ gap: 12 }}>
+        {props.guide ?? null}
         <div className="editor-head">
           <div className="seg" role="tablist" aria-label="لغة البرمجة">
             <button type="button" data-on={language === "python"} onClick={() => setLanguage("python")}>
