@@ -495,6 +495,18 @@ function ensureColumns(db: Database.Database) {
       db.exec(`ALTER TABLE problems ADD COLUMN ${name} TEXT NOT NULL DEFAULT ''`);
     }
   }
+  // Hints are data, not structure: they are written by slug on every boot, so a
+  // new hint lands without a content rebuild and no problem id ever moves.
+  try {
+    const update = db.prepare(
+      "UPDATE problems SET hint1_ar = ?, hint2_ar = ?, hint1_en = ?, hint2_en = ? WHERE slug = ?",
+    );
+    for (const [slug, hint] of Object.entries(hints as Record<string, { a1?: string; a2?: string; e1?: string; e2?: string }>)) {
+      update.run(hint.a1 ?? "", hint.a2 ?? "", hint.e1 ?? "", hint.e2 ?? "", slug);
+    }
+  } catch {
+    /* a missing hint must never stop the platform from starting */
+  }
 }
 
 function syncContent(db: Database.Database) {

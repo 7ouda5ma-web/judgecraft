@@ -154,5 +154,197 @@
     "a2": "امشي على النص من الشمال لليمين، وفي كل خطوة اضرب اللي معاك في ٢ وزوّد الخانة الحالية.",
     "e1": "Each binary digit carries a weight that is a power of 2.",
     "e2": "Walk the string from left to right and, at each step, multiply what you hold by 2 and add the current digit."
+  },
+  "decimal-to-binary": {
+    "a1": "الثنائي بيتكتب من آخر باقي للقسمة على ٢ لآخر واحد، مش بالترتيب اللي بتقسم بيه.",
+    "a2": "اقسم على ٢ وسجّل الباقي في كل خطوة، وبعدين اطبع البواقي بالعكس. والصفر حالة لوحده.",
+    "e1": "Binary comes out from the last remainder upward, not in the order you divide.",
+    "e2": "Divide by 2, note the remainder each time, then print the remainders in reverse. Zero is its own case."
+  },
+  "count-digits": {
+    "a1": "الصفر حالة خاصة: فيه رقم واحد.",
+    "a2": "شيل رقم بالرقم بالقسمة الصحيحة على ١٠ وعدّ لحد ما يبقى مفيش حاجة، وخد بالك من الصفر.",
+    "e1": "Zero is the special case: it has one digit.",
+    "e2": "Peel one digit at a time with integer division by 10 and count, watching out for zero."
+  },
+  "max-digit": {
+    "a1": "محتاج تفصل الأرقام واحد واحد عشان تقارنهم.",
+    "a2": "خد كل رقم بالباقي على ١٠، قارنه بأكبر رقم شفته، وشيله بالقسمة الصحيحة.",
+    "e1": "You need the digits one by one to compare them.",
+    "e2": "Take each digit with a remainder by 10, compare it with the biggest so far, then drop it with integer division."
+  },
+  "reverse-print": {
+    "a1": "المطلوب تعكس ترتيب الطباعة، مش تعدّل المصفوفة نفسها.",
+    "a2": "لو حطيت العناصر في قائمة، اطبعها من آخر عنصر لأول واحد.",
+    "e1": "You are reversing the order you print in, not changing the array itself.",
+    "e2": "With the elements in a list, print from the last one back to the first."
+  },
+  "adjacent-diff-sum": {
+    "a1": "كل عنصر بيتقارن باللي بعده، فآخر عنصر مفيش بعده حاجة.",
+    "a2": "امشي من أول عنصر لحد قبل الأخير، واجمع الفرق المطلق بين كل واحد واللي بعده.",
+    "e1": "Every element pairs with the one after it, so the last one has no pair.",
+    "e2": "Walk from the first element up to the one before last, adding the absolute difference each time."
+  },
+  "count-occurrences": {
+    "a1": "المطلوب عدّ قيمة واحدة بس، مش كل القيم.",
+    "a2": "امشي على المصفوفة، وكل ما تلاقي القيمة المطلوبة زوّد العدّاد.",
+    "e1": "Only one value is being counted, not all of them.",
+    "e2": "Walk the array and bump a counter whenever the value you were given appears."
+  },
+  "seconds-to-hms": {
+    "a1": "الساعة ٣٦٠٠ ثانية والدقيقة ٦٠، والوحدة الأكبر بتتشال الأول.",
+    "a2": "خد الساعات بالقسمة على ٣٦٠٠، وبعدين من الباقي خد الدقايق بالقسمة على ٦٠، والباقي ثواني.",
+    "e1": "An hour is 3600 seconds and a minute is 60; take the biggest unit first.",
+    "e2": "Take hours by dividing by 3600, then minutes from what is left by dividing by 60, and the rest is seconds."
+  },
+  "grade-letter": {
+    "a1": "الترتيب مهم: ابدأ من أعلى درجة واتحرك لتحت.",
+    "a2": "٩٠ أو أكتر A، غير كده اسأل عن ٨٠، وبعدين ٧٠، وبعدين ٦٠، وأي حاجة أقل F.",
+    "e1": "Order matters: start from the top grade and work down.",
+    "e2": "90 or more is A; otherwise test 80, then 70, then 60, and anything lower is F."
+  },
+  "count-nonspace": {
+    "a1": "المسافة مش حرف هنا، وكل حاجة تانية بتتحسب.",
+    "a2": "امشي على السطر حرف حرف وزوّد العدّاد لو الحرف مش مسافة.",
+    "e1": "A space is not a character here; everything else counts.",
+    "e2": "Walk the line and add one whenever the character is not a space."
+  },
+  "min-abs": {
+    "a1": "القيمة المطلقة بتشيل الإشارة، فالسالب والموجب بنفس القيمة متساويين.",
+    "a2": "امشي على العناصر، خد القيمة المطلقة لكل واحد، واحتفظ بأصغرها.",
+    "e1": "Absolute value drops the sign, so a negative and a positive of the same size are equal.",
+    "e2": "Walk the elements, take each absolute value, and keep the smallest."
+  },
+  "array-scale": {
+    "a1": "k ممكن يكون صفر أو سالب، فمتخليش الضرب يفاجئك.",
+    "a2": "امشي على العناصر واضرب كل واحد في k واطبع الناتج بنفس الترتيب.",
+    "e1": "k can be zero or negative, so do not let the multiplication surprise you.",
+    "e2": "Walk the elements, multiply each by k, and print them in the same order."
+  },
+  "sum-of-squares": {
+    "a1": "كل حد في المجموع مربع، مش العدد نفسه.",
+    "a2": "امشي من ١ لـ n، اربع كل عدد، واجمعه.",
+    "e1": "Each term is the number squared, not the number.",
+    "e2": "Walk from 1 to n, square each number, and add it."
+  },
+  "count-distinct": {
+    "a1": "المطلوب عدد القيم المختلفة، مش عدد العناصر.",
+    "a2": "لو حطيت القيم في مجموعة بتحذف التكرار لوحدها، وبعدين عدّ اللي فيها.",
+    "e1": "You want the number of different values, not the number of elements.",
+    "e2": "A set drops duplicates by itself; put the values in and count what is left."
+  },
+  "sorted-check": {
+    "a1": "المقارنة بين كل عنصر واللي بعده، مش بين الأول والأخير.",
+    "a2": "لو لقيت أي عنصر أكبر من اللي بعده، يبقى مش مرتبة وخلاص.",
+    "e1": "The comparison is between each element and the next one, not first and last.",
+    "e2": "The moment an element is bigger than the one after it, it is not sorted."
+  },
+  "celsius-to-fahrenheit": {
+    "a1": "القانون مكتوب في المسألة، والمطلوب تحويله لكود من غير أخطاء ترتيب.",
+    "a2": "اضرب في ٩ الأول، اقسم على ٥، وبعدين زوّد ٣٢.",
+    "e1": "The formula is given; the work is turning it into code without getting the order wrong.",
+    "e2": "Multiply by 9 first, divide by 5, then add 32."
+  },
+  "triangle-type": {
+    "a1": "أي مثلث لازم مجموع أي ضلعين فيه أكبر من الضلع التالت.",
+    "a2": "اختبر صحة المثلث الأول، وبعدين قارن الأضلاع: كلهم متساويين، اتنين متساويين، ولا واحد.",
+    "e1": "Any triangle needs each pair of sides to add up to more than the third.",
+    "e2": "Check it is a triangle first, then compare the sides: all equal, two equal, or none."
+  },
+  "is-perfect-square": {
+    "a1": "مربع كامل يعني فيه عدد صحيح مربعه هو n.",
+    "a2": "جذر n وقرّبه لعدد صحيح، وبعدين اربع الناتج وقارنه بـ n.",
+    "e1": "A perfect square means some whole number squares to n.",
+    "e2": "Take the square root, round it to a whole number, square that back and compare with n."
+  },
+  "sum-even-digits": {
+    "a1": "الرقم الزوجي هنا هو ٠ و٢ و٤ و٦ و٨، مش العدد كله.",
+    "a2": "خد كل رقم بالباقي على ١٠، ولو زوجي اجمع، وشيله بالقسمة الصحيحة.",
+    "e1": "Here it is the digit that is even (0, 2, 4, 6, 8), not the whole number.",
+    "e2": "Take each digit with a remainder by 10, add it when even, and drop it with integer division."
+  },
+  "count-primes-range": {
+    "a1": "هتكرر نفس السؤال على كل عدد في المدى.",
+    "a2": "اكتب فحص أولية واحد، وناديه على كل عدد من l لـ r، وعدّ اللي يرجع أولي.",
+    "e1": "You are asking the same question about every number in the range.",
+    "e2": "Write one primality check, call it for each number from l to r, and count the ones that pass."
+  },
+  "nth-prime": {
+    "a1": "محتاج تعد الأوليات وانت ماشي لحد ما توصل للترتيب المطلوب.",
+    "a2": "ابدأ من ٢، افحص كل عدد، وكل ما تلاقي أولي زوّد العدّاد لحد n.",
+    "e1": "Count primes as you go until you reach the one asked for.",
+    "e2": "Start at 2, test each number, and bump a counter every time you meet a prime until it reaches n."
+  },
+  "min-max-index": {
+    "a1": "المطلوب الموضع مش القيمة، والترقيم يبدأ من ١.",
+    "a2": "امشي مرة واحدة، واحتفظ بأول موضع لكل من الأصغر والأكبر.",
+    "e1": "The position is wanted, not the value, and positions start at 1.",
+    "e2": "One pass, keeping the first position where the smallest and the largest appear."
+  },
+  "count-greater-than-previous": {
+    "a1": "المقارنة دايمًا مع العنصر اللي قبله مباشرة.",
+    "a2": "ابدأ من العنصر التاني، وقارن كل واحد باللي قبله، وزوّد العدّاد لو أكبر.",
+    "e1": "Each comparison is with the element immediately before it.",
+    "e2": "Start from the second element, compare each with the one before, and count when it is bigger."
+  },
+  "second-max-distinct": {
+    "a1": "المطلوب تاني قيمة مختلفة، مش تاني عنصر في الترتيب.",
+    "a2": "شيل التكرار الأول، رتّب، وبعدين خد اللي قبل الأخير؛ ولو كله قيمة واحدة اطبع -1.",
+    "e1": "It is the second distinct value, not the second element.",
+    "e2": "Drop duplicates first, sort, then take the one before last; if there is only one value, print -1."
+  },
+  "count-digit-k": {
+    "a1": "هتفحص أرقام كل عدد من ١ لـ n، مش عدد واحد.",
+    "a2": "لكل عدد، خد أرقامه واحد واحد بالباقي على ١٠ وقارنها بـ k.",
+    "e1": "You are looking at the digits of every number from 1 to n, not of one number.",
+    "e2": "For each number, take its digits one by one with a remainder by 10 and compare each with k."
+  },
+  "array-gcd": {
+    "a1": "القاسم المشترك للمصفوفة كلها، مش لأول عنصرين بس.",
+    "a2": "خد أول عنصر كقاسم، وبعدين حدّثه مع كل عنصر جديد بالقاسم المشترك بينهم.",
+    "e1": "It is the divisor shared by the whole array, not just the first two.",
+    "e2": "Start with the first element as your divisor, then update it with each new element using the common divisor of the two."
+  },
+  "squares-up-to-n": {
+    "a1": "مش محتاج تعد كل عدد؛ المطلوب عدد المربعات الكاملة.",
+    "a2": "أكبر عدد مربعه ≤ n هو جذر n بعد التقريب لتحت، والإجابة هي العدد ده.",
+    "e1": "You do not need to test every number, only to count the squares.",
+    "e2": "The largest number whose square is ≤ n is the square root rounded down, and that is your answer."
+  },
+  "digit-frequency-max": {
+    "a1": "زي أكثر حرف متكرر، بس هنا الأرقام.",
+    "a2": "عدّ تكرار كل رقم، وبعدين خد الأعلى، ولو فيه تعادل خد الأصغر.",
+    "e1": "Like the most frequent character, with digits instead.",
+    "e2": "Count each digit, take the highest, and break a tie by taking the smaller digit."
+  },
+  "alternating-sum": {
+    "a1": "الإشارة بتتغير مع كل عنصر، والبداية موجبة.",
+    "a2": "امشي على العناصر، وزوّد العنصر لو ترتيبه فردي واطرحه لو زوجي.",
+    "e1": "The sign flips with every element, starting positive.",
+    "e2": "Walk the elements and add the odd positions while subtracting the even ones."
+  },
+  "min-max-gap": {
+    "a1": "محتاج أكبر قيمة وأصغر قيمة، والفرق بينهم هو الإجابة.",
+    "a2": "دورة واحدة تجيب الاتنين، وبعدين اطرح.",
+    "e1": "You need the largest and the smallest, and the gap between them is the answer.",
+    "e2": "One pass gets both, then subtract."
+  },
+  "closest-to-zero": {
+    "a1": "قارن بالقيمة المطلقة، ومتنساش إن الموجب بيكسب في التعادل.",
+    "a2": "امشي على العناصر، واحتفظ بالأقرب للصفر، ولو القيمة المطلقة اتساوت خد الموجب.",
+    "e1": "Compare by absolute value, and remember the positive wins a tie.",
+    "e2": "Walk the elements, keep the one closest to zero, and prefer the positive when the sizes tie."
+  },
+  "sum-squares-odd": {
+    "a1": "الفردي بس اللي بيتحسب، والمربع هو اللي بيتجمع.",
+    "a2": "امشي على العناصر، لو العنصر فردي اربعه وزوّده للمجموع.",
+    "e1": "Only odd numbers count, and it is their squares that are added.",
+    "e2": "Walk the elements: when one is odd, square it and add it."
+  },
+  "binary-flips": {
+    "a1": "المقارنة بين كل حرف واللي بعده، مش مع أول حرف.",
+    "a2": "امشي من أول حرف لحد قبل الأخير، وزوّد العدّاد لو الحرف مختلف عن اللي بعده.",
+    "e1": "Each character is compared with the next one, not with the first.",
+    "e2": "Walk from the first character up to the one before last, counting where it differs from the next."
   }
 }
