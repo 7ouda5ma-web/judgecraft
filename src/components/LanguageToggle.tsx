@@ -57,10 +57,13 @@ export default function LanguageToggle() {
       if (insideCode(node)) continue;
       nodes.push(node as Text);
     }
-    const attributeNames = ["placeholder", "title", "aria-label"];
+    const attributeNames = ["placeholder", "title", "aria-label", "alt"];
     const elements: SavedAttr[] = [];
+    // Attributes are labels, not code: a mono textarea still has an Arabic
+    // placeholder worth translating, so only the editor itself is skipped.
+    const ATTR_SKIP = "[data-no-translate], .code-editor";
     document.body.querySelectorAll("*").forEach((el) => {
-      if (el.closest(SKIP_SELECTOR)) return;
+      if (el.closest(ATTR_SKIP)) return;
       if (SKIP_TAGS.has(el.tagName) && !["INPUT", "TEXTAREA", "SELECT"].includes(el.tagName)) return;
       for (const name of attributeNames) {
         const value = el.getAttribute(name);
