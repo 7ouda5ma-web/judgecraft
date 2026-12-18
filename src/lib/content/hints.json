@@ -346,5 +346,185 @@
     "a2": "امشي من أول حرف لحد قبل الأخير، وزوّد العدّاد لو الحرف مختلف عن اللي بعده.",
     "e1": "Each character is compared with the next one, not with the first.",
     "e2": "Walk from the first character up to the one before last, counting where it differs from the next."
+  },
+  "sort-by-abs": {
+    "a1": "الترتيب بالقيمة المطلقة، مش بالقيمة نفسها، والتعادل ليه قاعدة.",
+    "a2": "قارن بالقيمة المطلقة، ولو اتساوت خلي السالب قبل الموجب.",
+    "e1": "The order is by absolute value, not by the value itself, and ties have a rule.",
+    "e2": "Compare by absolute value; when two tie, put the negative one first."
+  },
+  "merge-two-sorted-arrays": {
+    "a1": "الاتنين مرتبتين أصلاً، فمش محتاج ترتّب من الأول.",
+    "a2": "امشي على الاتنين في نفس الوقت، وكل خطوة خد الأصغر من اللي واقف عنده في كل مصفوفة.",
+    "e1": "Both are already sorted, so nothing needs sorting from scratch.",
+    "e2": "Walk both at once and, at each step, take the smaller of the two you are standing on."
+  },
+  "kth-smallest": {
+    "a1": "المطلوب عنصر واحد بعد الترتيب، مش الترتيب كله.",
+    "a2": "رتّب تصاعديًا، وبعدين العنصر رقم k هو اللي في الموضع k-1.",
+    "e1": "One element after ordering is wanted, not the whole order.",
+    "e2": "Sort ascending, then the k-th element sits at position k-1."
+  },
+  "sort-pairs": {
+    "a1": "زوجين ممكن يتساووا في الأول، وساعتها القرار بالتاني.",
+    "a2": "رتّب بمفتاح مركّب: الأول، وبعدين التاني لو الأول اتساوى.",
+    "e1": "Two pairs can share a first element, and then the second decides.",
+    "e2": "Sort on a combined key: the first element, then the second when the first ties."
+  },
+  "order-words-by-length": {
+    "a1": "الترتيب بالطول، والكلمات بنفس الطول بتفضل زي ما جت.",
+    "a2": "استخدم ترتيب مستقر بطول الكلمة.",
+    "e1": "The order is by length, and equal lengths keep the order they arrived in.",
+    "e2": "Use a stable sort keyed on the word length."
+  },
+  "max-triplet-sum": {
+    "a1": "محتاج أكبر تلات قيم، مش أول تلات عناصر.",
+    "a2": "رتّب تنازليًا وخد أول تلاتة، أو امشي واحتفظ بأكبر تلاتة شفتهم.",
+    "e1": "You need the three biggest values, not the first three elements.",
+    "e2": "Sort descending and take the first three, or keep the top three as you walk."
+  },
+  "min-diff-pair": {
+    "a1": "أقرب اتنين في القيمة هما اللي بيدّوا أصغر فرق.",
+    "a2": "رتّب الأول، وبعدين الفرق بين كل عنصر واللي بعده مرشح؛ خد أصغرهم.",
+    "e1": "The two closest values give the smallest gap.",
+    "e2": "Sort first, then the gap between each element and the next is a candidate; keep the smallest."
+  },
+  "count-distinct-sorted": {
+    "a1": "المصفوفة مرتبة، وده بيوفر عليك كتير.",
+    "a2": "القيمة الجديدة هي اللي تختلف عن اللي قبلها؛ عدّها وانت ماشي.",
+    "e1": "The array is sorted, which saves you work.",
+    "e2": "A new value is one that differs from the one before it; count those as you walk."
+  },
+  "prefix-sum-queries": {
+    "a1": "q استعلام على نفس المصفوفة، فمش معقول تجمع من الأول كل مرة.",
+    "a2": "جهّز مجموع كل بادئة مرة واحدة، وبعدين مجموع أي مدى بيطلع بطرح مجموعين.",
+    "e1": "There are q ranges over the same array, so summing from scratch each time will not do.",
+    "e2": "Build the running total once, then a range total comes from subtracting two of those totals."
+  },
+  "first-index-greater-equal": {
+    "a1": "المصفوفة مرتبة، فمش محتاج تمر عليها كلها.",
+    "a2": "نصّف المدى كل مرة: لو الوسط أصغر من x، الإجابة بعده.",
+    "e1": "The array is sorted, so you do not need to walk all of it.",
+    "e2": "Halve the range each time: if the middle is below x, the answer is after it."
+  },
+  "max-average-window": {
+    "a1": "كل المقاطع بنفس الطول، فالمتوسط بيتحدد بالمجموع.",
+    "a2": "احسب مجموع أول مقطع، وبعدين حرّكه خطوة: اشيل اللي خرج وزوّد اللي دخل.",
+    "e1": "Every window has the same length, so the average is decided by the sum.",
+    "e2": "Sum the first window, then slide it: drop the one that left and add the one that came in."
+  },
+  "longest-increasing-run": {
+    "a1": "المطلوب مقطع متصل، مش تتابع متفرق.",
+    "a2": "امشي وعدّ طول السلسلة الحالية، وصفّر العدّاد أول ما الترتيب يتكسر.",
+    "e1": "The run must be contiguous, not a scattered subsequence.",
+    "e2": "Walk and count the current run, resetting it the moment the increase breaks."
+  },
+  "rotate-right-k": {
+    "a1": "k ممكن تكون أكبر من طول المصفوفة.",
+    "a2": "خد k بالنسبة لطول المصفوفة، وبعدين آخر k عنصر بييجوا في الأول.",
+    "e1": "k can be larger than the array length.",
+    "e2": "Reduce k modulo the length, then the last k elements come first."
+  },
+  "char-frequency-top3": {
+    "a1": "محتاج تكرار كل حرف، وبعدين ترتيب.",
+    "a2": "عدّ الحروف، رتّب بالتكرار تنازليًا وبالحرف عند التعادل، وخد أول تلاتة.",
+    "e1": "You need every letter's count, then an order.",
+    "e2": "Count the letters, sort by count descending and by letter on a tie, then take the top three."
+  },
+  "valid-anagram-check": {
+    "a1": "الأناجرام نفس الحروف بنفس العدد، مش نفس الترتيب.",
+    "a2": "عدّ حروف كل نص وقارن العدّادات، أو رتّب حروف الاتنين وقارن.",
+    "e1": "An anagram has the same letters in the same counts, not the same order.",
+    "e2": "Count the letters of each and compare, or sort both and compare."
+  },
+  "first-unique-char-index": {
+    "a1": "محتاج تعرف تكرار كل حرف قبل ما تحدد الأول.",
+    "a2": "عدّ الحروف الأول، وبعدين امشي على النص تاني وخد أول حرف عدّه ١.",
+    "e1": "You need the counts before you can name the first one.",
+    "e2": "Count first, then walk the string again and take the first letter with a count of 1."
+  },
+  "caesar-shift": {
+    "a1": "الحروف بتلف: بعد z ترجع a.",
+    "a2": "حوّل الحرف لرقم من 0 لـ25، زوّد k، خد الباقي على 26، ورجّعه حرف.",
+    "e1": "The alphabet wraps: after z comes a again.",
+    "e2": "Turn the letter into 0..25, add k, take the remainder by 26, and turn it back."
+  },
+  "word-frequency-count": {
+    "a1": "التعادل محسوم بالأبجدية، مش بترتيب الورود.",
+    "a2": "عدّ كل كلمة، وبعدين قارن بالعدد وبعدين بالكلمة.",
+    "e1": "A tie is settled alphabetically, not by arrival order.",
+    "e2": "Count each word, then compare by count and then by the word."
+  },
+  "string-rotation-check": {
+    "a1": "دوران النص معناه نفس الحروف بترتيب دائري.",
+    "a2": "لو التاني دوران للأول هتلاقيه جوّه الأول+الأول؛ أو جرّب كل نقطة دوران.",
+    "e1": "A rotation keeps the same letters in a circle.",
+    "e2": "If the second is a rotation of the first it appears inside first+first; or try every cut point."
+  },
+  "title-case-words": {
+    "a1": "أول حرف بس هو اللي بيتكبّر، والباقي زي ما هو.",
+    "a2": "امشي على الكلمات، كبّر أول حرف في كل واحدة، وارجع اجمعهم بمسافة.",
+    "e1": "Only the first letter changes; the rest stays as written.",
+    "e2": "Walk the words, upper-case the first letter of each, and join them back with a space."
+  },
+  "most-common-word-tie": {
+    "a1": "زي عدّ الكلمات، بس المطلوب الكلمة نفسها.",
+    "a2": "عدّ كل كلمة، وخد الأعلى، ولو تعادل خد الأصغر أبجديًا.",
+    "e1": "Like counting words, but the word itself is the answer.",
+    "e2": "Count each word, take the highest, and break a tie by the alphabetically smaller word."
+  },
+  "climb-stairs-ways": {
+    "a1": "الوصول للدرجة n جاي من الدرجة اللي قبلها أو اللي قبلها باتنين.",
+    "a2": "احسب عدد الطرق لكل درجة من الصغيرة للكبيرة، وخد الباقي على 10^9+7.",
+    "e1": "Reaching step n comes from the step before it or the one before that.",
+    "e2": "Work out the ways for each step from the small ones upward, keeping the remainder by 10^9+7."
+  },
+  "graph-degree-sum": {
+    "a1": "درجة العقدة هي عدد الحروف اللي داخلة فيها.",
+    "a2": "امشي على كل حرف وزوّد درجة الطرفين، ومجموع الدرجات = ضعف عدد الحروف.",
+    "e1": "A node's degree is how many edges touch it.",
+    "e2": "Walk the edges and add one to both ends; the sum of degrees is twice the number of edges."
+  },
+  "count-set-bits": {
+    "a1": "كل بت في الثنائي إما 0 أو 1، والمطلوب عدّ الواحدات.",
+    "a2": "خد آخر بت بـ n & 1، وبعدين حرّك n خطوة لليمين، وكرر لحد ما n يبقى صفر.",
+    "e1": "Every binary digit is 0 or 1, and the ones are being counted.",
+    "e2": "Take the last bit with n & 1, shift n right, and repeat until n is zero."
+  },
+  "is-power-of-two": {
+    "a1": "قوة الاتنين ليها بت واحد بس في الثنائي.",
+    "a2": "لو n أكبر من صفر و n & (n-1) = 0، يبقى قوة للاتنين.",
+    "e1": "A power of two has exactly one bit set in binary.",
+    "e2": "For n above zero, n & (n-1) equal to 0 means a power of two."
+  },
+  "single-number-xor": {
+    "a1": "كل عدد متكرر مرتين، وده معناه إن التكرار بيلغي نفسه.",
+    "a2": "استخدم XOR على كل الأعداد: المتكرر بيمسح نفسه والباقي هو الوحيد.",
+    "e1": "Every number appears twice, so a repeat cancels itself out.",
+    "e2": "XOR everything together: the pairs cancel and the single one is left."
+  },
+  "count-trailing-zeros-binary": {
+    "a1": "أصفار النهاية في الثنائي هي عدد مرات القسمة على 2 من غير باقي.",
+    "a2": "اقسم على 2 وعدّ لحد ما يبقى باقي، أو استخدم عمليات البت.",
+    "e1": "Trailing zeros in binary are how many times you can divide by 2 evenly.",
+    "e2": "Divide by 2 and count while it stays even, or use bit operations."
+  },
+  "base-conversion": {
+    "a1": "نفس فكرة الثنائي، بس الأساس بيتغير.",
+    "a2": "اقسم على b وسجّل البواقي، وبعدين اطبعها بالعكس مع الحروف لو الأساس أكبر من 10.",
+    "e1": "Same as binary, with a different base.",
+    "e2": "Divide by b, note the remainders, then print them in reverse, using letters above 10."
+  },
+  "hamming-distance": {
+    "a1": "المطلوب البتات اللي مختلفة، مش الأرقام نفسها.",
+    "a2": "اعمل XOR للعددين: كل بت 1 في الناتج معناه اختلاف، فعدّ الواحدات.",
+    "e1": "The differing bits are wanted, not the numbers.",
+    "e2": "XOR the two: every 1 in the result is a difference, so count the ones."
+  },
+  "binary-palindrome-check": {
+    "a1": "هتحوّل العدد لثنائي الأول، وبعدين تقارن من الطرفين.",
+    "a2": "خد التمثيل الثنائي كنص، وقارن أول حرف بآخر حرف لحد النص.",
+    "e1": "Turn the number into binary first, then compare from both ends.",
+    "e2": "Take the binary as a string and compare the first character with the last, moving inward."
   }
 }
