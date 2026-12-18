@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { applyRating, findDuplicate, flagSubmission, getDb, getProblem, getTests, recordMistake } from "@/lib/db";
 import { diagnoseMistake } from "@/lib/diagnose";
-import { judgeSubmission, releaseSlot, tryAcquireSlot, type Language } from "@/lib/judge";
+import { EXECUTION_PAUSED_AR, executionPaused, judgeSubmission, releaseSlot, tryAcquireSlot, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
@@ -27,6 +27,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
   const fail = (status: number, error: string, retryAfter?: number) =>
     NextResponse.json({ error, retryAfter }, { status, headers });
+
+  if (executionPaused()) return fail(503, EXECUTION_PAUSED_AR);
 
   const limits = [
     rateLimit(`submit:guest:${guestId}`, 5, 60_000),

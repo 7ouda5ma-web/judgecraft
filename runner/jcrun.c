@@ -4,9 +4,10 @@
  * Usage: jcrun <memory_kb> <cpu_seconds> <program> [args...]
  *
  * Applies hard resource limits, drops the ability to gain privileges, installs a
- * seccomp filter that refuses every socket syscall (student code cannot open a
- * network connection even though it runs as an unprivileged user), then execs the
- * program in place so signals and exit codes reach the judge unchanged.
+ * seccomp filter that refuses every socket syscall, drops root to the unprivileged
+ * "nobody" account so the code cannot read the application database or any other
+ * file only its owner may read, then execs the program in place so signals and
+ * exit codes reach the judge unchanged.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -15,6 +16,8 @@
 #include <unistd.h>
 #include <stddef.h>
 #include <sys/prctl.h>
+#include <grp.h>
+#include <pwd.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include <linux/audit.h>
@@ -85,6 +88,22 @@ int main(int argc, char **argv) {
     if (prctl(PR_SET_SECCOMP, SECCOMP_MODE_FILTER, &program) != 0) {
         perror("jcrun: seccomp");
         return 4;
+    }
+
+    /* Drop root: the judge process owns /data, the child must not. If the drop
+       cannot be made, refuse to run rather than execute with more rights. */
+    if (geteuid() == 0) {
+        struct passwd *nobody = getpwnam("nobody");
+        uid_t target_uid = nobody ? nobody->pw_uid : 65534;
+        gid_t target_gid = nobody ? nobody->pw_gid : 65534;
+        if (setgroups(0, NULL) != 0 || setgid(target_gid) != 0 || setuid(target_uid) != 0) {
+            perror("jcrun: drop privileges");
+            return 5;
+        }
+        if (geteuid() == 0 || getuid() == 0) {
+            fprintf(stderr, "jcrun: still root after the privilege drop\n");
+            return 6;
+        }
     }
 
     execvp(argv[3], &argv[3]);

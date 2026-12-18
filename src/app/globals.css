@@ -1046,6 +1046,10 @@ a:hover { opacity: 0.92; }
   caret-color: rgb(var(--accent-soft-rgb));
   -webkit-text-fill-color: transparent;
 }
+/* The visible code is painted by the mirror under the textarea, so the textarea
+   itself must stay see-through. A generic `html[data-theme="light"] textarea`
+   rule gives it an opaque background and hides every line of code. */
+.code-editor .code-editor-input { background: transparent; }
 .code-editor-input::selection { background: rgb(var(--accent-rgb) / 0.28); }
 .code-editor .tok-com { color: #7f8ea3; font-style: italic; }
 .code-editor .tok-str { color: #b7e08a; }

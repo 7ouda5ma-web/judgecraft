@@ -1,5 +1,5 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { mkdtemp, rm, writeFile, access } from "node:fs/promises";
+import { mkdtemp, rm, writeFile, access, chmod } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -34,6 +34,24 @@ const MAX_OUTPUT_BYTES = Number(process.env.JUDGE_MAX_OUTPUT_BYTES || 1_048_576)
 const COMPILE_TIMEOUT_MS = Number(process.env.JUDGE_COMPILE_TIMEOUT_S || 10) * 1000;
 const MAX_CONCURRENT = Math.max(1, Number(process.env.JUDGE_MAX_CONCURRENT || 2));
 const RUNNER_BIN = process.env.JUDGE_RUNNER_BIN || "/usr/local/bin/jcrun";
+
+/**
+ * The single switch that stops every public code execution. Default is on, so
+ * nothing changes until someone sets JUDGE_EXECUTION=off; that value alone
+ * pauses the judge and the playground while every other page keeps working.
+ */
+export function executionPaused(): boolean {
+  const value = (process.env.JUDGE_EXECUTION || "on").trim().toLowerCase();
+  return value === "off" || value === "0" || value === "false" || value === "paused";
+}
+
+/** Fail closed: without the hardened launcher, code does not run at all. */
+function unhardenedAllowed(): boolean {
+  return (process.env.JUDGE_ALLOW_UNHARDENED || "").trim() === "1";
+}
+
+export const EXECUTION_PAUSED_AR =
+  "تشغيل الكود متوقف مؤقتًا لأعمال صيانة على بيئة التشغيل. باقي المنصة شغال عادي، ويمكنك القراءة والتدريب وسؤال سقراط.";
 
 interface RunOptions {
   cwd: string;
@@ -266,8 +284,13 @@ export async function judgeSubmission(params: {
   if (code.length > 200_000) return bail("CE", "الكود أطول من الحد المسموح (200 كيلوبايت).");
   if (total === 0) return bail("CE", "لا توجد اختبارات لهذه المسألة.");
 
+  if (executionPaused()) return bail("CE", EXECUTION_PAUSED_AR);
   const hardened = await hasHardenedRunner();
+  if (!hardened && !unhardenedAllowed()) return bail("CE", EXECUTION_PAUSED_AR);
   const dir = await mkdtemp(path.join(tmpdir(), "jc-run-"));
+  // The launcher drops root before it execs the program, so the throwaway
+  // directory has to be usable by the unprivileged user that runs the code.
+  await chmod(dir, 0o777).catch(() => undefined);
   try {
     const built = await compileSource(language, code, dir);
     if (built.error) {
@@ -389,8 +412,13 @@ export async function runCustom(params: {
 }): Promise<{ verdict: Verdict; stdout: string; stderr: string; runtimeMs: number; compileOutput?: string }> {
   const { language, code, input, timeLimitMs, memoryMb } = params;
   if (!code.trim()) return { verdict: "CE", stdout: "", stderr: "", runtimeMs: 0 };
+  if (executionPaused()) return { verdict: "CE", stdout: "", stderr: EXECUTION_PAUSED_AR, runtimeMs: 0 };
   const hardened = await hasHardenedRunner();
+  if (!hardened && !unhardenedAllowed()) return { verdict: "CE", stdout: "", stderr: EXECUTION_PAUSED_AR, runtimeMs: 0 };
   const dir = await mkdtemp(path.join(tmpdir(), "jc-run-"));
+  // The launcher drops root before it execs the program, so the throwaway
+  // directory has to be usable by the unprivileged user that runs the code.
+  await chmod(dir, 0o777).catch(() => undefined);
   try {
     const built = await compileSource(language, code, dir);
     if (built.error) {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
-import { releaseSlot, runCustom, tryAcquireSlot, type Language } from "@/lib/judge";
+import { EXECUTION_PAUSED_AR, executionPaused, releaseSlot, runCustom, tryAcquireSlot, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
@@ -22,6 +22,10 @@ export async function POST(request: Request) {
   const guestId = readGuestId(request.headers.get("cookie")) ?? newGuestId();
   const setCookie = `${GUEST_COOKIE}=${guestId}; Path=/; HttpOnly; SameSite=Lax; Max-Age=31536000${process.env.COOKIE_SECURE === "1" ? "; Secure" : ""}`;
   const headers = { "set-cookie": setCookie };
+
+  if (executionPaused()) {
+    return NextResponse.json({ error: EXECUTION_PAUSED_AR }, { status: 503, headers });
+  }
 
   const blocked = [rateLimit(`play:guest:${guestId}`, 20, 60_000), rateLimit(`play:ip:${ip}`, 40, 60_000)].find(
     (limit) => !limit.ok,
