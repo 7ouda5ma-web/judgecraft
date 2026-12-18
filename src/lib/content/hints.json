@@ -1348,5 +1348,155 @@
     "a2": "نافذة بمؤشرين: كبّر اليمين لحد ما توصل الهدف، وبعدين حرّك الشمال وصغّر.",
     "e1": "All numbers are positive, so a wider window has a bigger total.",
     "e2": "A two-pointer window: widen the right until the target is met, then move the left in to shrink it."
+  },
+  "count-subarrays-sum-k": {
+    "a1": "مش لازم تجرب كل مقطع؛ المجموع التراكمي بيكفي.",
+    "a2": "امشي واجمع، واحتفظ بعدد مرات كل مجموع؛ كل مرة يكون sum-k ظهر قبل كده يبقى فيه مقاطع.",
+    "e1": "Every stretch does not need trying; the running total is enough.",
+    "e2": "Walk and add, keeping how often each total appeared; whenever sum-k appeared before, stretches end here."
+  },
+  "merge-overlapping-intervals": {
+    "a1": "الترتيب بالبداية بيخلي التداخل واضح.",
+    "a2": "رتّب بالبداية، وامشي: لو البداية ≤ آخر نهاية، وسّع؛ وإلا اطبع الفترة وابدأ جديدة.",
+    "e1": "Sorting by start makes the overlaps obvious.",
+    "e2": "Sort by start and walk: widen when the next start is within the current end, otherwise print and start a new one."
+  },
+  "prefix-xor-queries": {
+    "a1": "XOR ليه نفس فكرة المجاميع التراكمية.",
+    "a2": "احسب XOR تراكمي، ومدى [l,r] = xor[r] ^ xor[l-1].",
+    "e1": "XOR behaves like a running total.",
+    "e2": "Build the running XOR, then [l,r] is xor[r] XOR xor[l-1]."
+  },
+  "count-even-sum-subarrays": {
+    "a1": "الزوجية هي اللي بتفرق، مش القيمة.",
+    "a2": "عدّ المجاميع التراكمية الزوجية والفردية؛ كل اتنين من نفس النوع بيكوّنوا مقطع مجموعه زوجي.",
+    "e1": "The parity is what matters, not the value.",
+    "e2": "Count even and odd running totals; any two of the same parity enclose an even stretch."
+  },
+  "count-pairs-less-than": {
+    "a1": "الأزواج بترتيب، فمش محتاج تجرب كل واحد.",
+    "a2": "رتّب، ومؤشرين: لو المجموع صغير كبّر الشمال واحسب كل الأزواج معاه.",
+    "e1": "Pairs are ordered, so not every one needs trying.",
+    "e2": "Sort, then two pointers: when the sum is small, move the left up and count all its pairs."
+  },
+  "max-sum-non-adjacent": {
+    "a1": "كل عنصر ليه قرار: تاخده أو تسيبه، والقرار بيعتمد على اللي قبله.",
+    "a2": "امشي واحتفظ بأفضل مجموع لو خدت العنصر ده وبأفضل مجموع لو سيبته.",
+    "e1": "Each element is a choice, and the choice depends on the one before it.",
+    "e2": "Walk keeping the best total with this element taken and the best with it left."
+  },
+  "count-distinct-window": {
+    "a1": "كل نافذة ليها مجموعة قيم، والمطلوب حجمها.",
+    "a2": "نافذة k: احتفظ بعدد مرات كل قيمة، ولما قيمة تخرج شيلها من العدّ.",
+    "e1": "Each window has a set of values, and its size is wanted.",
+    "e2": "A k-window: keep a count per value, and drop a value when it leaves the window."
+  },
+  "find-peak-index": {
+    "a1": "الجبل بيزيد وبعدين ينقص، فالقمة في النص.",
+    "a2": "نصّف: لو الوسط أصغر من اللي بعده، القمة على اليمين.",
+    "e1": "The mountain rises then falls, so the peak is in the middle.",
+    "e2": "Halve: when the middle is smaller than the one after it, the peak is to the right."
+  },
+  "isomorphic-strings": {
+    "a1": "التبديل لازم يكون ثابت في الاتجاهين.",
+    "a2": "امشي على الاتنين مع بعض، واحفظ خريطة حرف→حرف وخريطة عكسية، ولو حصل تناقض يبقى NO.",
+    "e1": "The mapping must hold in both directions.",
+    "e2": "Walk both together keeping a letter-to-letter map and its reverse; any contradiction is NO."
+  },
+  "compress-string-length": {
+    "a1": "المطلوب طول المضغوط، مش النص نفسه.",
+    "a2": "امشي وعدّ كل سلسلة؛ الطول بيزيد حرف وعدد أرقام العدّ لو أكبر من 1.",
+    "e1": "The compressed length is wanted, not the text.",
+    "e2": "Walk counting each run; the length grows by the letter plus the digits of its count when above 1."
+  },
+  "stack-min-operations": {
+    "a1": "المطلوب أصغر عنصر في أي لحظة، ومش مسموح تلف على الستاك كل مرة.",
+    "a2": "خزّن مع كل عنصر أصغر قيمة لحد ما دخل، فتبقى القمة هي الجواب.",
+    "e1": "The smallest element at any moment is wanted, without scanning the stack each time.",
+    "e2": "Store alongside each element the smallest so far, so the top carries the answer."
+  },
+  "next-greater-element": {
+    "a1": "المطلوب أول أكبر على اليمين، مش أكبر قيمة في المصفوفة.",
+    "a2": "امشي من اليمين بمكدس: شيل الأصغر لحد ما تلاقي أكبر، وخزّنه.",
+    "e1": "The first bigger one to the right is wanted, not the array maximum.",
+    "e2": "Walk from the right with a stack: drop the smaller ones until a bigger one shows, and keep it."
+  },
+  "previous-smaller-element": {
+    "a1": "المطلوب أقرب أصغر على الشمال.",
+    "a2": "امشي من الشمال بمكدس، وشيل الأكبر لحد ما تلاقي أصغر.",
+    "e1": "The nearest smaller one on the left is wanted.",
+    "e2": "Walk from the left with a stack, dropping the bigger ones until a smaller one shows."
+  },
+  "remove-adjacent-duplicates": {
+    "a1": "الحذف ممكن يخلق تكرار جديد، فمحتاج تكرار.",
+    "a2": "مكدس: لو الحرف زي القمة شيل القمة، وإلا اضغطه.",
+    "e1": "A removal can create a new pair, so the pass repeats.",
+    "e2": "A stack: pop when the letter matches the top, otherwise push it."
+  },
+  "longest-substring-no-repeat": {
+    "a1": "المطلوب مقطع متصل، مش تتابع.",
+    "a2": "نافذة بمؤشرين: وسّع اليمين، ولما الحرف يتكرر حرّك الشمال بعد آخر ظهور له.",
+    "e1": "The stretch must be contiguous, not a subsequence.",
+    "e2": "A two-pointer window: widen right, and when a letter repeats move the left past its last appearance."
+  },
+  "substring-anagram-count": {
+    "a1": "كل المقاطع بنفس الطول، فالمقارنة بالعدّادات.",
+    "a2": "نافذة بحجم p: قارن عدّاد الحروف، وحرّك النافذة بتعديل حرف داخل وحرف خارج.",
+    "e1": "Every candidate has the same length, so the comparison is by counts.",
+    "e2": "A window the size of p: compare letter counts and slide it by one letter in and one out."
+  },
+  "palindrome-permutation-check": {
+    "a1": "المتناظر بيسمح بحرف واحد فردي التكرار على الأكثر.",
+    "a2": "عدّ الحروف، وشوف كام حرف تكراره فردي.",
+    "e1": "A palindrome allows at most one letter with an odd count.",
+    "e2": "Count the letters and see how many have an odd count."
+  },
+  "min-cost-stairs": {
+    "a1": "كل درجة ليها تكلفة، والقرار منين تيجي.",
+    "a2": "احسب أقل تكلفة للوصول لكل درجة من اللي قبلها أو اللي قبلها باتنين.",
+    "e1": "Each step costs, and the choice is where you came from.",
+    "e2": "Work out the cheapest way to each step from the one before or the one before that."
+  },
+  "coin-change-ways-count": {
+    "a1": "المطلوب عدد الطرق، مش أقل عدد عملات.",
+    "a2": "امشي على الفئات واحدة واحدة، ولكل مبلغ احسب الطرق بالترتيب عشان متعدّش نفس التكوين مرتين.",
+    "e1": "The number of ways is wanted, not the fewest coins.",
+    "e2": "Take the denominations one at a time and, for each amount, count in order so no combination is counted twice."
+  },
+  "partition-equal-sum": {
+    "a1": "المجموع الكلي لازم يكون زوجي الأول.",
+    "a2": "المطلوب مجموعة فرعية مجموعها نص المجموع: جرّب المبالغ الممكنة واحدة واحدة.",
+    "e1": "The total must be even first.",
+    "e2": "A subset summing to half the total is wanted: work through the reachable amounts one by one."
+  },
+  "grid-paths-obstacles": {
+    "a1": "الحركة لتحت ولليمين بس، فكل خلية بتتجمع من فوق ومن الشمال.",
+    "a2": "عدد المسارات للخلية = مجموع اللي فوقها واللي على شمالها، والخلية المسدودة صفر.",
+    "e1": "Moving only down and right, every cell is reached from above and from the left.",
+    "e2": "A cell's paths are the ones above plus the ones to the left, and a blocked cell is zero."
+  },
+  "max-path-sum-grid": {
+    "a1": "كل خلية جايه من فوق أو من الشمال.",
+    "a2": "أكبر مجموع للخلية = قيمتها + الأكبر من الاتنين، وابدأ بالصف الأول والعمود الأول.",
+    "e1": "Every cell comes from above or from the left.",
+    "e2": "A cell's best is its value plus the better of the two, starting with the first row and column."
+  },
+  "knapsack-unbounded": {
+    "a1": "تقدر تاخد نفس النوع أكتر من مرة.",
+    "a2": "لكل سعة، جرّب كل نوع وكمّل من نفس السعة بعد ما تاخده.",
+    "e1": "The same item can be taken more than once.",
+    "e2": "For each capacity, try every item and continue from the same capacity after taking it."
+  },
+  "binary-strings-no-adjacent": {
+    "a1": "آخر حرف هو اللي بيحدد المسموح بعده.",
+    "a2": "احسب حالتين: نصوص بتنتهي بـ0 وبتنتهي بـ1، والجديد بيتبني من الاتنين.",
+    "e1": "The last character decides what may follow it.",
+    "e2": "Track two cases, strings ending in 0 and in 1, and build the next length from both."
+  },
+  "domino-tiling-2xn": {
+    "a1": "آخر عمودين هما اللي بيحددوا الطرق.",
+    "a2": "عدد طرق n = طرق n-1 + طرق n-2 (دومينو رأسي أو اتنين أفقيين).",
+    "e1": "The last two columns decide the ways.",
+    "e2": "The ways for n are the ways for n-1 plus n-2: one vertical domino or two lying ones."
   }
 }
