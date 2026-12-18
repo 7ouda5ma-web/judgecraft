@@ -22,7 +22,8 @@ export async function POST(request: Request) {
   if (name.length < 2) return NextResponse.json({ error: "name too short" }, { status: 400 });
 
   const store = await cookies();
-  store.set(NAME_COOKIE, encodeURIComponent(name), {
+  // Next encodes the cookie value itself, so the name goes in as plain UTF-8.
+  store.set(NAME_COOKIE, name, {
     httpOnly: false,
     sameSite: "lax",
     secure: process.env.COOKIE_SECURE === "1",

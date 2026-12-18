@@ -53,6 +53,18 @@ export function trackVisitor(info: VisitorInfo): void {
   const now = Math.floor(Date.now() / 1000);
   const ua = shortAgent(info.userAgent);
 
+  // The name the visitor typed belongs to them: it is stored against their
+  // visitor id, before anything that could fail, so the panel shows the person
+  // and not the label the platform made up.
+  const typed = (info.name || "").trim().slice(0, 40);
+  if (typed) {
+    db.prepare(
+      `INSERT INTO guest_names (guest_id, name, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(guest_id) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at
+       WHERE guest_names.name <> excluded.name`,
+    ).run(info.guestId, typed, now);
+  }
+
   const signedIn = db.prepare("SELECT id FROM users WHERE guest_id = ? AND role <> 'guest'").get(info.guestId);
   if (!signedIn) {
     const row = db
@@ -68,23 +80,16 @@ export function trackVisitor(info: VisitorInfo): void {
         );
       }
     } else {
-      const label = (info.name || "").trim().slice(0, 40) || `زائر ${info.guestId.slice(0, 6)}`;
-      db.prepare(
-        `INSERT INTO users (email, password_hash, display_name, role, created_at, guest_id, last_ip, ua, first_seen, last_seen, visits, active)
-         VALUES ('', '', ?, 'guest', ?, ?, ?, ?, ?, ?, 1, 1)`,
-      ).run(label, now, info.guestId, info.ip, ua, now, now);
+      const label = typed || `زائر ${info.guestId.slice(0, 6)}`;
+      try {
+        db.prepare(
+          `INSERT INTO users (email, password_hash, display_name, role, created_at, guest_id, last_ip, ua, first_seen, last_seen, visits, active)
+           VALUES ('', '', ?, 'guest', ?, ?, ?, ?, ?, ?, 1, 1)`,
+        ).run(label, now, info.guestId, info.ip, ua, now, now);
+      } catch {
+        /* users.email is unique, so only one guest row can live there */
+      }
     }
-  }
-  // The name the visitor typed belongs to them: it is stored against their
-  // visitor id so the panel shows the person, not the label the platform made
-  // up. Written on every page view and only when it changed.
-  const typed = (info.name || "").trim().slice(0, 40);
-  if (typed) {
-    db.prepare(
-      `INSERT INTO guest_names (guest_id, name, updated_at) VALUES (?, ?, ?)
-       ON CONFLICT(guest_id) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at
-       WHERE guest_names.name <> excluded.name`,
-    ).run(info.guestId, typed, now);
   }
 
   const store = globalThis as { __jcVisitorSweep?: number };

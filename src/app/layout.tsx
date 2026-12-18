@@ -140,9 +140,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const guestNameRaw = (await cookies()).get("jc_guest_name")?.value ?? "";
   let guestName: string | undefined;
   try {
-    guestName = guestNameRaw ? decodeURIComponent(guestNameRaw) : undefined;
+    // An older build wrote the name encoded twice, so keep decoding while it
+    // still looks encoded.
+    let value = guestNameRaw;
+    for (let round = 0; round < 2 && /%[0-9a-f]{2}/i.test(value); round += 1) value = decodeURIComponent(value);
+    guestName = value || undefined;
   } catch {
-    guestName = undefined;
+    guestName = guestNameRaw || undefined;
   }
   const guestId = head.get("x-jc-guest");
   if (guestId) {
