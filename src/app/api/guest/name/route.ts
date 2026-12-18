@@ -39,20 +39,13 @@ export async function POST(request: Request) {
   if (guestId) {
     try {
       const db = getDb();
-      const row = db.prepare("SELECT id, role FROM users WHERE guest_id = ? LIMIT 1").get(guestId) as
-        | { id: number; role: string }
-        | undefined;
-      if (row) {
-        // An account keeps its own name; only a guest row is renamed.
-        if (row.role === "guest") db.prepare("UPDATE users SET display_name = ? WHERE id = ?").run(name, row.id);
-      } else {
-        // The name can arrive before the first tracked page view wrote the row.
-        const now = Math.floor(Date.now() / 1000);
-        db.prepare(
-          `INSERT INTO users (email, password_hash, display_name, role, created_at, guest_id, first_seen, last_seen, visits, active)
-           VALUES ('', '', ?, 'guest', ?, ?, ?, ?, 1, 1)`,
-        ).run(name, now, guestId, now, now);
-      }
+      const now = Math.floor(Date.now() / 1000);
+      db.prepare(
+        `INSERT INTO guest_names (guest_id, name, updated_at) VALUES (?, ?, ?)
+         ON CONFLICT(guest_id) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at`,
+      ).run(guestId, name, now);
+      // The guest row on users keeps the name too, when one exists for them.
+      db.prepare("UPDATE users SET display_name = ? WHERE guest_id = ? AND role = 'guest'").run(name, guestId);
     } catch {
       /* the cookie still carries the name for the greeting */
     }

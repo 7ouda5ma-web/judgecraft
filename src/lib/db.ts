@@ -106,6 +106,14 @@ CREATE TABLE IF NOT EXISTS visits (
   user_id INTEGER
 );
 CREATE INDEX IF NOT EXISTS idx_visits_visitor ON visits(visitor, ts);
+-- The name a visitor typed in the welcome box, one row per visitor id. It lives
+-- here and not on users because a guest has no email and users.email is unique,
+-- so only one guest row can exist there at a time.
+CREATE TABLE IF NOT EXISTS guest_names (
+  guest_id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  updated_at INTEGER NOT NULL
+);
 CREATE INDEX IF NOT EXISTS idx_visits_ts ON visits(ts);
 CREATE TABLE IF NOT EXISTS sessions (
   token TEXT PRIMARY KEY,
@@ -1748,8 +1756,16 @@ export function listVisitors(limit = 200): VisitorRow[] {
         role = guest.role;
       }
     }
-    // A visitor who never signed up has no name of their own; give the row the
-    // label the platform uses for them instead of an empty cell.
+    // The name the visitor typed themselves wins over every label the platform
+    // made up, and it is the only place a guest name can live.
+    if (!name) {
+      const typed = db.prepare("SELECT name FROM guest_names WHERE guest_id = ?").get(row.visitor) as
+        | { name: string }
+        | undefined;
+      if (typed?.name) name = typed.name;
+    }
+    // A visitor who never signed up and never typed a name gets the label the
+    // platform uses for them instead of an empty cell.
     if (!name) name = `زائر ${row.visitor.slice(0, 6)}`;
     return { ...row, email, name, role };
   });

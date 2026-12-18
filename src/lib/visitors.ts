@@ -74,15 +74,17 @@ export function trackVisitor(info: VisitorInfo): void {
          VALUES ('', '', ?, 'guest', ?, ?, ?, ?, ?, ?, 1, 1)`,
       ).run(label, now, info.guestId, info.ip, ua, now, now);
     }
-    // The name the visitor typed belongs on their row: the panel then shows the
-    // person instead of the label the platform made up. Runs on every page view
-    // and only writes when the stored name is different.
-    const typed = (info.name || "").trim().slice(0, 40);
-    if (typed) {
-      db.prepare(
-        "UPDATE users SET display_name = ? WHERE guest_id = ? AND role = 'guest' AND display_name <> ?",
-      ).run(typed, info.guestId, typed);
-    }
+  }
+  // The name the visitor typed belongs to them: it is stored against their
+  // visitor id so the panel shows the person, not the label the platform made
+  // up. Written on every page view and only when it changed.
+  const typed = (info.name || "").trim().slice(0, 40);
+  if (typed) {
+    db.prepare(
+      `INSERT INTO guest_names (guest_id, name, updated_at) VALUES (?, ?, ?)
+       ON CONFLICT(guest_id) DO UPDATE SET name = excluded.name, updated_at = excluded.updated_at
+       WHERE guest_names.name <> excluded.name`,
+    ).run(info.guestId, typed, now);
   }
 
   const store = globalThis as { __jcVisitorSweep?: number };
