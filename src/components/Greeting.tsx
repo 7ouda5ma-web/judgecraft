@@ -17,6 +17,19 @@ const STUDENT_NIGHT = [(name: string) => `مساء الخير يا ${name}`];
 
 const GUEST_MORNING = ["صباح الخير، أهلاً بيك في JudgeCraft", "صباح الفل، ابدأ من المسائل"];
 const GUEST_DAY = ["أهلاً بيك في JudgeCraft", "ابدأ التدريب من أول مسألة"];
+const EN_MORNING = ["Good morning", "Morning — let's get started"];
+const EN_DAY = ["Welcome back", "Ready for a problem?"];
+const EN_NIGHT = ["Good evening", "Good to see you — take a problem"];
+
+/** True when the visitor switched the interface to English. */
+function englishMode(): boolean {
+  try {
+    return window.localStorage.getItem("jc_lang") === "en";
+  } catch {
+    return false;
+  }
+}
+
 const GUEST_NIGHT = ["مساء الخير، أهلاً بيك في JudgeCraft", "نوّرت، خد مسألة وشوف مستواك"];
 
 /** One line at random, never the same one twice in a row. */
@@ -71,6 +84,8 @@ export default function Greeting({
     // Same parts of the day as the guest card: morning until noon, evening
     // from 6pm, plain hello in between.
     const dayLines = hour >= 4 && hour < 12 ? STUDENT_MORNING : hour >= 18 || hour < 4 ? STUDENT_NIGHT : STUDENT_DAY;
+    const english = englishMode();
+    const enBucket = hour >= 4 && hour < 12 ? EN_MORNING : hour >= 18 || hour < 4 ? EN_NIGHT : EN_DAY;
 
     if (role) {
       const label = name?.trim() || "بطل";
@@ -83,13 +98,23 @@ export default function Greeting({
       // morning until noon, evening from 6pm, plain hello in between.
       const lines = dayLines;
       setText(
-        place
-          ? `${pickLine("student", lines.map((line) => line(label)))} — كنت واقف عند ${place}${resume && resume.label.trim().length > 42 ? "…" : ""}`
-          : pickLine("student", lines.map((line) => line(label))),
+        english
+          ? place
+            ? `${pickLine("student-en", enBucket)}, ${label} — you stopped at ${place}${resume && resume.label.trim().length > 42 ? "…" : ""}`
+            : `${pickLine("student-en", enBucket)}, ${label}`
+          : place
+            ? `${pickLine("student", lines.map((line) => line(label)))} — كنت واقف عند ${place}${resume && resume.label.trim().length > 42 ? "…" : ""}`
+            : pickLine("student", lines.map((line) => line(label))),
       );
     } else if (guestName?.trim()) {
       // A visitor who told us their name is greeted by it, exactly like a member.
-      setText(pickLine("student", dayLines.map((line) => line(guestName.trim()))));
+      setText(
+        english
+          ? `${pickLine("guest-en", enBucket)}, ${guestName.trim()}`
+          : pickLine("student", dayLines.map((line) => line(guestName.trim()))),
+      );
+    } else if (english) {
+      setText(`${pickLine("guest-en", enBucket)}, welcome to JudgeCraft`);
     } else if (hour >= 4 && hour < 12) {
       setText(pickLine("morning", GUEST_MORNING));
     } else if (hour >= 12 && hour < 18) {
@@ -120,7 +145,7 @@ export default function Greeting({
         body: JSON.stringify({ name: value }),
       });
       if (response.ok) {
-        setText(`أهلاً بيك يا ${value}`);
+        setText(englishMode() ? `Welcome, ${value}` : `أهلاً بيك يا ${value}`);
         setAsked(false);
         window.setTimeout(() => setVisible(false), 4000);
       }

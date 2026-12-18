@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMeta({
   title: "تحدي الكود — JudgeCraft",
-  description: "اكتب أي كود بأربع لغات وشغّله على مصحّح معزول داخل المنصة، مع إدخال مخصص وسجل لمحاولاتك.",
+  description: "اكتب أي كود بخمس لغات وشغّله على مصحّح معزول داخل المنصة، مع إدخال مخصص وسجل لمحاولاتك.",
   path: "/playground",
 });
 
@@ -36,7 +36,7 @@ export default async function PlaygroundPage() {
     <div className="stack" style={{ gap: 18 }}>
       <div className="section-head">
         <h1 className="h2">تحدي الكود</h1>
-        <span className="chip chip-gold">٤ لغات</span>
+        <span className="chip chip-gold">٥ لغات</span>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
         مساحة حرة: اكتب أي كود، حدّد الإدخال، وشوف المخرج والخطأ والوقت. بيشتغل على نفس المصحّح المعزول ونفس الحدود،

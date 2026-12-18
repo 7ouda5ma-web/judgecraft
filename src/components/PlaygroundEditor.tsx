@@ -118,6 +118,7 @@ export default function PlaygroundEditor() {
         ) : null}
       </div>
 
+      <div className="result-slot">
       {result ? (
         <div className="card stack" style={{ gap: 8 }}>
           <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
@@ -151,7 +152,10 @@ export default function PlaygroundEditor() {
             </div>
           ) : null}
         </div>
-      ) : null}
+      ) : (
+        <div className="result-hint">النتيجة هتظهر هنا بعد التشغيل.</div>
+      )}
+      </div>
     </div>
   );
 }

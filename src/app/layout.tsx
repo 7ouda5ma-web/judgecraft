@@ -229,7 +229,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 name: "JudgeCraft",
                 url: "https://thejudgecraft.xyz",
                 inLanguage: "ar",
-                description: "منصة تدريب عربية للبرمجة التنافسية مع مصحّح آلي بأربع لغات ومدرب ذكي.",
+                description: "منصة تدريب عربية للبرمجة التنافسية مع مصحّح آلي بخمس لغات ومدرب ذكي.",
                 potentialAction: {
                   "@type": "SearchAction",
                   target: "https://thejudgecraft.xyz/problems?q={search_term_string}",
@@ -249,16 +249,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="shell">
           <header className="header">
             <div className="container header-inner">
-              <Link href="/" className="brand" aria-label="JudgeCraft — الصفحة الرئيسية">
-                <span className="brand-mark-wrap">
-                  <LaurelMark />
-                  <Link href="/ops-7f21c9/signin" className="plus-hit" aria-label="" tabIndex={0} />
-                </span>
-                <span className="brand-text">
-                  <span className="brand-name">JudgeCraft</span>
-                  <span className="brand-sub">منصة سقراط الذكي</span>
-                </span>
-              </Link>
+              <div className="brand">
+                <Link href="/" className="brand-home" aria-label="JudgeCraft — الصفحة الرئيسية">
+                  <span className="brand-mark-wrap">
+                    <LaurelMark />
+                  </span>
+                  <span className="brand-text">
+                    <span className="brand-name">JudgeCraft</span>
+                    <span className="brand-sub">منصة سقراط الذكي</span>
+                  </span>
+                </Link>
+                <Link href="/ops-7f21c9/signin" className="plus-hit" aria-label="" tabIndex={0} />
+              </div>
               <nav className="nav" aria-label="التنقل الرئيسي">
                 {NAV.map((item) => (
                   <Link key={item.href} href={item.href}>

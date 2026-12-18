@@ -28,14 +28,14 @@ export default async function LeaderboardPage() {
       <div className="section-head">
         <h1 className="h2">المتصدرون</h1>
         <span className="spacer" />
-        <span className="chip tiny">{stats.submissions} إرسالًا حتى الآن</span>
+        <span className="chip tiny"><span className="mono">{stats.submissions}</span> إرسالًا حتى الآن</span>
       </div>
 
       {mine ? (
         <div className="card row" style={{ gap: 12 }}>
           <span className="small muted">تقييمك</span>
           <strong className="mono">{mine.rating}</strong>
-          <span className="chip tiny">{mine.solved} مسألة محلولة</span>
+          <span className="chip tiny"><span className="mono">{mine.solved}</span> مسألة محلولة</span>
           <span className="spacer" />
           <Link href="/weakness" className="btn btn-sm btn-ghost">
             خريطة أخطائي

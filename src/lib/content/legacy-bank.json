@@ -13,8 +13,8 @@
   "editorialEn": "",
   "timeLimitMs": 2000,
   "memoryLimitMb": 256,
-  "starterPy": "import sys\n\n\ndef main():\n    data = sys.stdin.read().split()\n    n = int(data[0])\n    nums = list(map(int, data[1:1 + n]))\n    total = nums[0]\n    for x in nums[1:]:\n        total += x\n    print(total)\n\n\nmain()\n",
-  "starterCpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<long long> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i];\n    long long total = v.at(0);\n    for (int i = 1; i < n; i++) total += v[i];\n    cout << total << \"\\n\";\n    return 0;\n}\n",
+  "starterPy": "import sys\n\n\ndef main():\n    data = sys.stdin.read().split()\n    n = int(data[0]) if data else 0\n    nums = list(map(int, data[1:1 + n]))\n    total = 0\n    for x in nums:\n        total += x\n    print(total)\n\n\nmain()\n",
+  "starterCpp": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    if (!(cin >> n)) return 0;\n    vector<long long> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i];\n    long long total = 0;\n    for (int i = 0; i < n; i++) total += v[i];\n    cout << total << \"\\n\";\n    return 0;\n}\n",
   "sampleCount": 2,
   "tests": [
    {

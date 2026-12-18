@@ -71,7 +71,8 @@ code, pre, .mono {
   display: flex; align-items: center; gap: 14px;
   height: 62px;
 }
-.brand { display: flex; align-items: center; gap: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; position: relative; }
+.brand-home { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
 .brand-mark { width: 34px; height: 34px; display: block; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-name { font-weight: 800; letter-spacing: 0.2px; color: rgb(var(--accent-soft-rgb)); font-size: 17px; }
@@ -1045,16 +1046,18 @@ a:hover { opacity: 0.92; }
   background: rgb(var(--primary-rgb) / 0.55);
   border: 1px solid rgb(var(--line-rgb) / 0.14);
   overflow: hidden;
+  min-height: 140px;
 }
 .code-editor-mirror,
 .code-editor-input {
   margin: 0;
-  padding: 14px 16px;
+  padding: 14px 16px 14px 62px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 13px;
   line-height: 1.65;
   letter-spacing: 0;
   tab-size: 4;
+  -moz-tab-size: 4;
   white-space: pre;
   overflow: auto;
   border: 0;
@@ -1068,10 +1071,11 @@ a:hover { opacity: 0.92; }
   color: rgb(var(--text-rgb));
 }
 .code-editor-input {
-  position: relative;
+  position: absolute;
+  inset: 0;
   width: 100%;
-  min-height: 220px;
-  resize: vertical;
+  height: 100%;
+  resize: none;
   color: transparent;
   caret-color: rgb(var(--accent-soft-rgb));
   -webkit-text-fill-color: transparent;
@@ -1085,6 +1089,66 @@ a:hover { opacity: 0.92; }
 .code-editor .tok-str { color: #b7e08a; }
 .code-editor .tok-num { color: #e5b46a; }
 .code-editor .tok-kw { color: #7cc4ff; font-weight: 700; }
+.code-editor .tok-bracket {
+  color: #ffe9a8;
+  background: rgb(var(--accent-rgb) / 0.3);
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgb(var(--accent-rgb) / 0.45);
+}
+/* The line numbers scroll with the code and never take a click. */
+.code-gutter {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 52px;
+  padding: 14px 8px 14px 0;
+  overflow: hidden;
+  pointer-events: none;
+  text-align: end;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgb(var(--muted-rgb) / 0.75);
+  background: rgb(var(--surface2-rgb) / 0.35);
+  border-inline-end: 1px solid rgb(var(--line-rgb) / 0.1);
+  will-change: transform;
+}
+.code-gutter span { display: block; }
+/* The drag handle works with a finger: pointer events, no text selection. */
+.code-resize {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+  background: linear-gradient(to top, rgb(var(--primary-rgb) / 0.9), transparent);
+}
+.code-resize span {
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgb(var(--muted-rgb) / 0.45);
+}
+.code-resize:hover span, .code-resize:active span { background: rgb(var(--accent-rgb) / 0.75); }
+/* Light mode: the dark-theme token colours wash out on a pale background. */
+html[data-theme="light"] .code-editor .tok-com { color: #64748b; }
+html[data-theme="light"] .code-editor .tok-str { color: #1a7f37; }
+html[data-theme="light"] .code-editor .tok-num { color: #a16207; }
+html[data-theme="light"] .code-editor .tok-kw { color: #1d4ed8; }
+html[data-theme="light"] .code-editor .tok-bracket { color: #3f2c00; background: rgb(var(--accent-rgb) / 0.28); }
+html[data-theme="light"] .code-editor { background: #f6f7fa; }
+html[data-theme="light"] .code-gutter { background: #eceef4; color: #64748b; }
+/* The verdict keeps its own slot, so it never shoves the page down when it appears. */
+.result-slot { display: flex; flex-direction: column; gap: 10px; min-height: 132px; }
+.result-slot .result-hint {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 92px; border-radius: 14px; border: 1px dashed rgb(var(--line-rgb) / 0.18);
+  color: rgb(var(--muted-rgb)); font-size: 13px; text-align: center; padding: 12px;
+}
 
 /* Progress bar for a curriculum box: how much of the track is finished. */
 .progress-track {

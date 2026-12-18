@@ -45,7 +45,7 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
 
   return (
     <>
-      <JsonLd data={collectionJsonLd({ name: "المسائل — JudgeCraft", description: "أكثر من ٣٥٠ مسألة برمجة بالعربية مع مصحّح آلي بأربع لغات.", path: "/problems" })} />
+      <JsonLd data={collectionJsonLd({ name: "المسائل — JudgeCraft", description: "أكثر من ٣٥٠ مسألة برمجة بالعربية مع مصحّح آلي بخمس لغات.", path: "/problems" })} />
       <div className="stack" style={{ gap: 20 }}>
       <header className="stack" style={{ gap: 8 }}>
         <div className="row">

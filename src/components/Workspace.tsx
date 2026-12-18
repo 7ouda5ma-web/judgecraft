@@ -220,12 +220,13 @@ export default function Workspace(props: Props) {
 
         {error ? <div className="alert">{error}</div> : null}
 
+        <div className="result-slot">
         {result ? (
           <div className={`card verdict ${verdictClass}`} style={{ padding: 14, background: "rgb(6 11 19 / 0.6)" }}>
             <div className="verdict-head">
               <span className="verdict-badge">{VERDICT_LABEL[result.verdict] ?? result.verdict}</span>
               <span className="small">
-                {result.passed} من {result.total} اختبار
+                {result.passed} / {result.total} اختبار
               </span>
               <span className="small muted">{result.runtimeMs} م.ث</span>
               {result.failedIdx !== null ? (
@@ -263,7 +264,10 @@ export default function Workspace(props: Props) {
               <div className="tiny muted">تقدّم {progress}% — جرّب مسألة أخرى بنفس الموضوع.</div>
             ) : null}
           </div>
-        ) : null}
+        ) : (
+          <div className="result-hint">النتيجة والاختبارات هتظهر هنا بعد الإرسال.</div>
+        )}
+        </div>
 
         <details>
           <summary className="small muted" style={{ cursor: "pointer" }}>
