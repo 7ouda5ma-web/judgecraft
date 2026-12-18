@@ -30,10 +30,14 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
 
   if (executionPaused()) return fail(503, EXECUTION_PAUSED_AR);
 
+  // A client that never returns its cookie gets a new guest id on every request,
+  // so the per-visitor bucket falls back to the address. Generous for a student
+  // working one problem, tight enough that nobody can hammer the runner.
+  const identity = existingGuest ?? ip;
   const limits = [
-    rateLimit(`submit:guest:${guestId}`, 5, 60_000),
-    rateLimit(`submit:ip:${ip}`, 15, 60_000),
-    rateLimit("submit:global", 60, 60_000),
+    rateLimit(`submit:id:${identity}`, 5, 60_000),
+    rateLimit(`submit:ip:${ip}`, 10, 60_000),
+    rateLimit("submit:global", 30, 60_000),
   ];
   const blocked = limits.find((limit) => !limit.ok);
   if (blocked) return fail(429, "تجاوزت عدد المحاولات المسموح. انتظر قليلًا ثم أعد الإرسال.", blocked.retryAfterSeconds);

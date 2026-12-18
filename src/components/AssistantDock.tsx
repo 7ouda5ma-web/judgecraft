@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { renderMarkdown } from "@/lib/markdown";
 
 interface Turn {
   role: "user" | "assistant";
@@ -136,9 +137,13 @@ export default function AssistantDock() {
               <div className="bubble bubble-coach">اسأل عن فكرة، أو اطلب مراجعة كود قصير.</div>
             ) : null}
             {turns.map((turn, index) => (
-              <div key={index} className={`bubble ${turn.role === "assistant" ? "bubble-coach" : "bubble-user"}`}>
-                {turn.content}
-              </div>
+              <div
+                key={index}
+                className={`bubble ${turn.role === "assistant" ? "bubble-coach" : "bubble-user"}`}
+                /* The model answers in Markdown; the renderer escapes first, so
+                   ### and ** read as formatting instead of raw characters. */
+                dangerouslySetInnerHTML={{ __html: renderMarkdown(turn.content) }}
+              />
             ))}
             {busy ? (
               <div className="bubble bubble-coach">

@@ -437,6 +437,36 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
   box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.95); display: flex; flex-direction: column; gap: 10px; }
 .dock-log { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
 
+/* Model answers arrive as Markdown: keep the formatting inside a bubble readable
+   and small, instead of showing raw ### and ** or letting an h2 take over the dock. */
+.bubble > :first-child { margin-top: 0; }
+.bubble > :last-child { margin-bottom: 0; }
+.bubble h1, .bubble h2, .bubble h3, .bubble h4, .bubble h5 {
+  font-size: 13px; font-weight: 800; margin: 8px 0 4px; color: rgb(var(--accent-soft-rgb)); line-height: 1.5;
+}
+.bubble p { margin: 4px 0; }
+.bubble ul, .bubble ol { margin: 4px 0; padding-inline-start: 18px; }
+.bubble li { margin: 2px 0; }
+.bubble code {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px; padding: 1px 4px; border-radius: 4px; background: rgb(var(--line-rgb) / 0.14);
+}
+.bubble pre {
+  margin: 6px 0; padding: 8px 10px; border-radius: 8px; overflow-x: auto;
+  background: rgb(var(--primary-rgb) / 0.55); border: 1px solid rgb(var(--line-rgb) / 0.12);
+}
+.bubble pre code { background: none; padding: 0; font-size: 12px; }
+.bubble strong { font-weight: 800; }
+
+/* On a phone the assistant button floats over the page: reserve room under the
+   content so the last controls (Retry, submit, next) can always scroll clear of it. */
+@media (max-width: 640px) {
+  body { padding-bottom: 84px; }
+  .dock { inset-inline-start: 10px; bottom: 10px; }
+  .dock-btn { padding: 8px 13px; font-size: 12px; }
+  .dock-panel { width: min(320px, calc(100vw - 24px)); max-height: min(60vh, 420px); overflow-y: auto; }
+}
+
 /* ---------- hero artwork: laptop and Socrates bust ---------- */
 .laptop {
   position: relative;

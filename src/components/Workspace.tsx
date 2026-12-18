@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import CodeEditor from "@/components/CodeEditor";
+import { renderMarkdown } from "@/lib/markdown";
 
 export type Language = "python" | "cpp" | "c" | "java" | "js";
 
@@ -480,9 +481,12 @@ function CoachPanel({ slug, submissionId, verdict }: { slug: string; submissionI
           </div>
         ) : null}
         {messages.map((message, index) => (
-          <div key={index} className={`bubble ${message.role === "coach" ? "bubble-coach" : "bubble-user"}`}>
-            {message.content}
-          </div>
+          <div
+            key={index}
+            className={`bubble ${message.role === "coach" ? "bubble-coach" : "bubble-user"}`}
+            /* Socrates answers in Markdown; render it so ### and ** are formatting. */
+            dangerouslySetInnerHTML={{ __html: renderMarkdown(message.content) }}
+          />
         ))}
         {busy ? (
           <div className="bubble bubble-coach">

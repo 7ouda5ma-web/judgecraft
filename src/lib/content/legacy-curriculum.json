@@ -226,12 +226,12 @@
        "type": "mcq",
        "prompt": "Which function serves as the mandatory entry point of a standard C++ program?",
        "options": [
+        "program()",
         "start()",
         "main()",
-        "init()",
-        "program()"
+        "init()"
        ],
-       "correct": 1,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Every hosted C++ program begins executing inside int main()."
       },
@@ -264,12 +264,12 @@
        "type": "mcq",
        "prompt": "What is the result of `9 / 2` in C++ without casting either operand?",
        "options": [
-        "4.5",
         "4",
         "5",
-        "Compile error"
+        "Compile error",
+        "4.5"
        ],
-       "correct": 1,
+       "correct": 0,
        "acceptable": [],
        "explanation": "Dividing two ints performs truncating integer division, discarding the remainder."
       }
@@ -1127,12 +1127,12 @@
        "type": "mcq",
        "prompt": "What is an algorithm according to the lesson?",
        "options": [
-        "An unambiguous sequence of steps that solves a problem.",
         "A compiled program that runs on a computer.",
         "A high‑level language like C++.",
-        "The binary machine code executed by a CPU."
+        "The binary machine code executed by a CPU.",
+        "An unambiguous sequence of steps that solves a problem."
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "The lesson defines an algorithm as an unambiguous sequence of steps that solves a problem."
       },
@@ -1141,12 +1141,12 @@
        "type": "mcq",
        "prompt": "What does the \"Simple Calculation Algorithm\" program output?",
        "options": [
-        "3 hours = 180 minutes",
-        "3 hours = 60 minutes",
         "3 hours = 3 minutes",
-        "3 hours = 240 minutes"
+        "3 hours = 240 minutes",
+        "3 hours = 180 minutes",
+        "3 hours = 60 minutes"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "The code multiplies 3 by 60 and prints \"3 hours = 180 minutes\"."
       },
@@ -1155,12 +1155,12 @@
        "type": "mcq",
        "prompt": "In the sequential execution steps example, which line runs first?",
        "options": [
+        "return 0;",
         "std::cout << \"Step 1: Receive input ↵ \";",
         "std::cout << \"Step 2: Process logic ↵ \";",
-        "std::cout << \"Step 3: Produce output ↵ \";",
-        "return 0;"
+        "std::cout << \"Step 3: Produce output ↵ \";"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "The program prints Step 1 first, then Step 2, then Step 3, as shown in the lesson."
       },
@@ -1169,12 +1169,12 @@
        "type": "mcq",
        "prompt": "What is the role of a compiler as described in the lesson?",
        "options": [
-        "It translates source code into machine code before execution.",
         "It runs the program line by line without translation.",
         "It stores data in memory during processing.",
-        "It provides a graphical user interface for coding."
+        "It provides a graphical user interface for coding.",
+        "It translates source code into machine code before execution."
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "The lesson states a compiler translates high‑level source code into fast machine instructions."
       }
@@ -1197,12 +1197,12 @@
        "type": "mcq",
        "prompt": "Who created C++ as an extension of C?",
        "options": [
-        "Bjarne Stroustrup",
-        "Dennis Ritchie",
         "James Gosling",
-        "Guido van Rossum"
+        "Guido van Rossum",
+        "Bjarne Stroustrup",
+        "Dennis Ritchie"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson states C++ was created by Bjarne Stroustrup extending C."
       },
@@ -1211,12 +1211,12 @@
        "type": "mcq",
        "prompt": "What line does the example program output?",
        "options": [
-        "Welcome to C++17 on JudgeCraft!",
         "Hello World!",
         "C++ is fun!",
-        "Error: no output"
+        "Error: no output",
+        "Welcome to C++17 on JudgeCraft!"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "The code uses std::cout to print that exact string followed by a newline."
       },
@@ -1225,12 +1225,12 @@
        "type": "mcq",
        "prompt": "What is the required entry point for every hosted C++ program?",
        "options": [
+        "int start()",
         "int main()",
         "void main()",
-        "main() returning void",
-        "int start()"
+        "main() returning void"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson notes every hosted C++ program begins in int main() and returns 0 on success."
       },
@@ -1239,12 +1239,12 @@
        "type": "mcq",
        "prompt": "Which header must be included to use std::cout?",
        "options": [
-        "<iostream>",
-        "<vector>",
         "<string>",
-        "<stdio.h>"
+        "<stdio.h>",
+        "<iostream>",
+        "<vector>"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "The examples include <iostream> to bring std::cout into scope."
       }
@@ -1267,12 +1267,12 @@
        "type": "mcq",
        "prompt": "What does the compiler flag `-Wall` do?",
        "options": [
+        "Links required libraries",
         "Enables all warning messages",
         "Optimizes the binary",
-        "Sets the C++ language standard",
-        "Links required libraries"
+        "Sets the C++ language standard"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson: \"Always enable warnings with `-Wall -Wextra`.\""
       },
@@ -1281,12 +1281,12 @@
        "type": "mcq",
        "prompt": "What line does the example program output when run?",
        "options": [
-        "Compiled cleanly with C++17! Year: 2026",
         "Compiled cleanly with C++17! Year: 2025",
         "Build #1",
-        "No output"
+        "No output",
+        "Compiled cleanly with C++17! Year: 2026"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Code prints the string with year 2026."
       },
@@ -1295,12 +1295,12 @@
        "type": "mcq",
        "prompt": "In the starter code, what is the missing element needed for a warning‑free build?",
        "options": [
-        "A constant declaration",
-        "A missing return statement",
         "Using namespace std",
-        "Including <iostream>"
+        "Including <iostream>",
+        "A constant declaration",
+        "A missing return statement"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "TODO comment asks to declare a constant for clean verification."
       },
@@ -1309,12 +1309,12 @@
        "type": "mcq",
        "prompt": "Which command compiles a file with C++17 and shows warnings?",
        "options": [
+        "g++ -std=c++11 file.cpp -o app",
         "g++ -std=c++17 -Wall file.cpp -o app",
         "g++ file.cpp -o app",
-        "clang++ -O2 file.cpp -o app",
-        "g++ -std=c++11 file.cpp -o app"
+        "clang++ -O2 file.cpp -o app"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Key Takeaways list this exact command."
       }
@@ -1477,12 +1477,12 @@
        "type": "mcq",
        "prompt": "What does `std::getline(std::cin, text)` do?",
        "options": [
-        "Captures an entire line including spaces",
         "Reads a whitespace‑separated token",
         "Writes output to the console",
-        "Sets numeric precision"
+        "Sets numeric precision",
+        "Captures an entire line including spaces"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson states getline captures spaces inside input strings."
       },
@@ -1491,12 +1491,12 @@
        "type": "mcq",
        "prompt": "What is the exact output of the first code example?",
        "options": [
+        "Topic: Variables ↵ Study time: 25m | Score: 96%",
         "Topic: Variables ↵ Study time: 25m | Score: 96.5%",
         "Topic: Variables ↵ Study time: 25m | Score: 96.50%",
-        "Topic: Variables ↵ Study time: 25 | Score: 96.5%",
-        "Topic: Variables ↵ Study time: 25m | Score: 96%"
+        "Topic: Variables ↵ Study time: 25 | Score: 96.5%"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "The example prints those two lines with setprecision(1)."
       },
@@ -1505,12 +1505,12 @@
        "type": "mcq",
        "prompt": "Which statement correctly computes the exact average of `a` and `b` and prints it with two decimal places?",
        "options": [
-        "std::cout << std::fixed << std::setprecision(2) << static_cast<double>(a + b) / 2;",
-        "std::cout << std::fixed << std::setprecision(2) << (a + b) / 2;",
         "std::cout << std::fixed << std::setprecision(2) << static_cast<int>(a + b) / 2;",
-        "std::cout << std::fixed << std::setprecision(2) << (a + b) / 2.0;"
+        "std::cout << std::fixed << std::setprecision(2) << (a + b) / 2.0;",
+        "std::cout << std::fixed << std::setprecision(2) << static_cast<double>(a + b) / 2;",
+        "std::cout << std::fixed << std::setprecision(2) << (a + b) / 2;"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson advises using static_cast<double> for exact decimal average."
       },
@@ -1519,12 +1519,12 @@
        "type": "mcq",
        "prompt": "To format a decimal number to two places, which manipulators order is required?",
        "options": [
-        "std::fixed then std::setprecision(2)",
         "std::setprecision(2) then std::fixed",
         "Only std::fixed",
-        "Only std::setprecision(2)"
+        "Only std::setprecision(2)",
+        "std::fixed then std::setprecision(2)"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson shows fixed followed by setprecision for formatting."
       }
@@ -1967,12 +1967,12 @@
        "type": "mcq",
        "prompt": "What does a const T& parameter provide when passing large objects?",
        "options": [
-        "Read‑only access without copying",
         "Ability to modify the object",
         "Ability to reseat the reference",
-        "Allows null reference"
+        "Allows null reference",
+        "Read‑only access without copying"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Const reference gives read‑only speed with zero memory copy."
       },
@@ -1981,12 +1981,12 @@
        "type": "mcq",
        "prompt": "What does the program using `mean(v)` print?",
        "options": [
-        "Mean: 90",
         "Mean: 90.0",
         "Mean: 270",
-        "Mean: 0"
+        "Mean: 0",
+        "Mean: 90"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "mean returns 90.0, streamed as 90."
       },
@@ -1995,12 +1995,12 @@
        "type": "mcq",
        "prompt": "Why is `int& r;` illegal in C++?",
        "options": [
-        "References must be initialized",
-        "References cannot be const",
         "int cannot be referenced",
-        "References need * syntax"
+        "References need * syntax",
+        "References must be initialized",
+        "References cannot be const"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "References must bind to a valid object upon initialization."
       },
@@ -2009,12 +2009,12 @@
        "type": "mcq",
        "prompt": "After calling `addBonus(grades,5)`, what are the contents of `grades`?",
        "options": [
-        "80 87 95",
         "75 82 90",
         "85 87 95",
-        "80 82 95"
+        "80 82 95",
+        "80 87 95"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Function adds bonus to each element via non‑const reference."
       }
@@ -2247,12 +2247,12 @@
        "type": "mcq",
        "prompt": "According to the lesson, what must every polymorphic base class provide?",
        "options": [
+        "a copy constructor",
         "a virtual destructor",
         "a default constructor",
-        "a static member function",
-        "a copy constructor"
+        "a static member function"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson states every polymorphic base class needs a virtual destructor."
       },
@@ -2261,12 +2261,12 @@
        "type": "mcq",
        "prompt": "What is the output of the first code example when it runs the loop with compute(76)?",
        "options": [
+        "0\n76",
         "0\n81",
         "81\n0",
-        "76\n81",
-        "0\n76"
+        "76\n81"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "StrictGrader returns 0, BonusGrader returns 81; printed on separate lines."
       },
@@ -2275,12 +2275,12 @@
        "type": "mcq",
        "prompt": "Why does the lesson recommend marking overridden methods with `override`?",
        "options": [
-        "To let the compiler catch signature mismatches",
         "To improve runtime performance",
         "To enable multiple inheritance",
-        "To avoid needing a virtual destructor"
+        "To avoid needing a virtual destructor",
+        "To let the compiler catch signature mismatches"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "`override` helps the compiler detect mismatched signatures."
       },
@@ -2289,12 +2289,12 @@
        "type": "mcq",
        "prompt": "In the Polymorphic Shape Area Pipeline, which line creates a `Rect` and stores it in a `std::unique_ptr<Shape>`?",
        "options": [
-        "std::unique_ptr<Shape> s = std::make_unique<Rect>(4.0, 5.0);",
-        "std::unique_ptr<Rect> s = std::make_unique<Shape>(4.0, 5.0);",
         "Shape s = Rect(4.0, 5.0);",
-        "auto s = new Rect(4.0, 5.0);"
+        "auto s = new Rect(4.0, 5.0);",
+        "std::unique_ptr<Shape> s = std::make_unique<Rect>(4.0, 5.0);",
+        "std::unique_ptr<Rect> s = std::make_unique<Shape>(4.0, 5.0);"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "The code uses make_unique<Rect> assigned to unique_ptr<Shape>."
       }
@@ -2457,12 +2457,12 @@
        "type": "mcq",
        "prompt": "What is the time complexity of the Hash Map Two‑Sum solution shown in the lesson?",
        "options": [
-        "O(n)",
-        "O(n log n)",
         "O(n^2)",
-        "O(1)"
+        "O(1)",
+        "O(n)",
+        "O(n log n)"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson labels it as an O(n) Hash Map Two‑Sum Solver."
       },
@@ -2471,12 +2471,12 @@
        "type": "mcq",
        "prompt": "What does the Prefix Sum example program output?",
        "options": [
-        "Range [1..4] sum = 11",
         "Range [1..4] sum = 10",
         "Range [1..4] sum = 12",
-        "Range [1..4] sum = 9"
+        "Range [1..4] sum = 9",
+        "Range [1..4] sum = 11"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "pref[5]-pref[1] equals 11 as shown in the code."
       },
@@ -2485,12 +2485,12 @@
        "type": "mcq",
        "prompt": "Why does the starter code’s TODO comment not match the assignment?",
        "options": [
+        "It lacks fast I/O",
         "The assignment requires Kadane’s algorithm, not prefix sums",
         "The array values are wrong",
-        "The index range is off by one",
-        "It lacks fast I/O"
+        "The index range is off by one"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson assignment is O(n) Kadane Maximum Subarray, not building prefix sums."
       },
@@ -2499,12 +2499,12 @@
        "type": "mcq",
        "prompt": "In the Two‑Sum loop, which step is performed first for each element?",
        "options": [
-        "Check if the complement exists in the map",
         "Insert the current element into the map",
         "Increment the loop index i",
-        "Print the result"
+        "Print the result",
+        "Check if the complement exists in the map"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Code checks `seen.find(need)` before inserting the current element."
       }
@@ -2527,12 +2527,12 @@
        "type": "mcq",
        "prompt": "What is the standard C11 entry signature when a program takes no command‑line arguments?",
        "options": [
-        "int main(void)",
         "void main()",
         "int main()",
-        "void main(void)"
+        "void main(void)",
+        "int main(void)"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson states: Use int main(void) as the standard C11 entry signature when taking no command-line args."
       },
@@ -2541,12 +2541,12 @@
        "type": "mcq",
        "prompt": "What does the first code example print when executed?",
        "options": [
+        "Hello, World!",
         "Welcome to C Programming on JudgeCraft!",
         "Hello, Systems World!",
-        "Welcome to C Programming!",
-        "Hello, World!"
+        "Welcome to C Programming!"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "The example’s printf outputs exactly that line followed by a newline."
       },
@@ -2555,12 +2555,12 @@
        "type": "mcq",
        "prompt": "Which compiler flags are recommended to catch subtle C pitfalls early?",
        "options": [
-        "-std=c11 -Wall -Wextra",
-        "-O2 -g",
         "-std=c99 -Wall",
-        "-std=c11 -O3"
+        "-std=c11 -O3",
+        "-std=c11 -Wall -Wextra",
+        "-O2 -g"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson’s Key Takeaways list: Compile with -std=c11 -Wall -Wextra."
       },
@@ -2569,12 +2569,12 @@
        "type": "mcq",
        "prompt": "Why does C underpin operating systems, compilers, and embedded firmware?",
        "options": [
-        "It maps cleanly to hardware instructions with minimal hidden overhead.",
         "It has built‑in garbage collection.",
         "It is interpreted.",
-        "It uses dynamic typing."
+        "It uses dynamic typing.",
+        "It maps cleanly to hardware instructions with minimal hidden overhead."
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson explains C’s lean, portable nature maps directly to hardware with minimal overhead."
       }
@@ -2877,12 +2877,12 @@
        "type": "mcq",
        "prompt": "How do you compute the element count of a stack array in C as shown in the lesson?",
        "options": [
-        "sizeof(arr) / sizeof(arr[0])",
         "sizeof(arr) * sizeof(arr[0])",
         "arr.length",
-        "count(arr)"
+        "count(arr)",
+        "sizeof(arr) / sizeof(arr[0])"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson’s Key Takeaways state to use sizeof(arr)/sizeof(arr[0])."
       },
@@ -2891,12 +2891,12 @@
        "type": "mcq",
        "prompt": "What does the Bounded Array Sum Loop program print?",
        "options": [
-        "Total = 108",
-        "Total = 108 ↵ ",
         "Total = 1080",
-        "Total = 0"
+        "Total = 0",
+        "Total = 108",
+        "Total = 108 ↵ "
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "It sums {4,8,15,16,23,42} which equals 108, then prints that value."
       },
@@ -2905,12 +2905,12 @@
        "type": "mcq",
        "prompt": "Which for‑loop header correctly iterates over an array of size n using size_t indexing?",
        "options": [
+        "for (size_t i = 0; i <= n; ++i)",
         "for (size_t i = 0; i < n; ++i)",
         "for (int i = 0; i <= n; ++i)",
-        "for (size_t i = 1; i <= n; ++i)",
-        "for (size_t i = 0; i <= n; ++i)"
+        "for (size_t i = 1; i <= n; ++i)"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson example uses i < n with size_t for bounded loops."
       },
@@ -2919,12 +2919,12 @@
        "type": "mcq",
        "prompt": "According to the starter code comment, which loop types are appropriate for printing the factorial of 6?",
        "options": [
-        "for or while",
         "do‑while only",
         "while only",
-        "for, while, or do‑while"
+        "for, while, or do‑while",
+        "for or while"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Assignment says use a for or while loop to compute factorials."
       }
@@ -3367,12 +3367,12 @@
        "type": "mcq",
        "prompt": "What does `calloc(n, size)` do that `malloc` does not?",
        "options": [
+        "Automatically frees the memory",
         "Zero‑initializes the allocated memory",
         "Leaves memory uninitialized",
-        "Allocates memory on the stack",
-        "Automatically frees the memory"
+        "Allocates memory on the stack"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "calloc zero‑initializes memory; malloc leaves it uninitialized (lesson key takeaways)."
       },
@@ -3381,12 +3381,12 @@
        "type": "mcq",
        "prompt": "What is the output of the \"Safe realloc Pattern\" program?",
        "options": [
+        "Undefined behavior",
         "11 22 33 44",
         "11 22 0 0",
-        "0 0 33 44",
-        "Undefined behavior"
+        "0 0 33 44"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "The program fills buf[0..3] with 11,22,33,44 and prints them (shown in code)."
       },
@@ -3395,12 +3395,12 @@
        "type": "mcq",
        "prompt": "Why should `realloc` be assigned to a temporary pointer first?",
        "options": [
-        "To avoid leaking the original block if allocation fails",
         "To make the code run faster",
         "Because `realloc` returns a different type",
-        "To automatically free the old pointer"
+        "To automatically free the old pointer",
+        "To avoid leaking the original block if allocation fails"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Using a temp pointer prevents loss of original memory on OOM (safe realloc pattern)."
       },
@@ -3409,12 +3409,12 @@
        "type": "mcq",
        "prompt": "According to the Golden C Memory Rules, what should you do immediately after calling `free(ptr)`?",
        "options": [
+        "Allocate a new block with the same size",
         "Set `ptr = NULL`",
         "Reuse `ptr` without checking",
-        "Leave `ptr` unchanged",
-        "Allocate a new block with the same size"
+        "Leave `ptr` unchanged"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Rule 3: set pointer to NULL after freeing to prevent use‑after‑free/double‑free."
       }
@@ -3857,12 +3857,12 @@
        "type": "mcq",
        "prompt": "What does the array `pre` store in a prefix sum implementation?",
        "options": [
-        "Cumulative sums up to each index",
-        "Original array values",
         "Differences between consecutive elements",
-        "Indices of maximum values"
+        "Indices of maximum values",
+        "Cumulative sums up to each index",
+        "Original array values"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson: pre[i] = sum of the first i numbers, i.e., cumulative sums."
       },
@@ -3871,12 +3871,12 @@
        "type": "mcq",
        "prompt": "After the loop, what does `pre[i+1]` contain?",
        "options": [
-        "Sum of a[0] through a[i]",
         "Value of a[i]",
         "Sum of a[i] through a[n-1]",
-        "Number of elements processed"
+        "Number of elements processed",
+        "Sum of a[0] through a[i]"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Code sets pre[i+1] = pre[i] + a[i]; thus sum of first i+1 elements."
       },
@@ -3885,12 +3885,12 @@
        "type": "mcq",
        "prompt": "Which expression gives the sum of the sub‑array a[l..r]?",
        "options": [
+        "pre[r] + pre[l]",
         "pre[r+1] - pre[l]",
         "pre[r] - pre[l+1]",
-        "pre[l] - pre[r]",
-        "pre[r] + pre[l]"
+        "pre[l] - pre[r]"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson states sum = pre[r+1] - pre[l]."
       },
@@ -3899,12 +3899,12 @@
        "type": "mcq",
        "prompt": "Why would using `pre[r] - pre[l]` be incorrect for the sum a[l..r]?",
        "options": [
-        "It omits a[r] from the total",
-        "It includes an extra element",
         "It swaps l and r",
-        "It uses uninitialized values"
+        "It uses uninitialized values",
+        "It omits a[r] from the total",
+        "It includes an extra element"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "pre[r] excludes a[r]; correct formula needs pre[r+1]."
       }
@@ -4067,12 +4067,12 @@
        "type": "mcq",
        "prompt": "What is the main idea of dynamic programming as described in the lesson?",
        "options": [
-        "Combine answers to smaller versions of the same problem",
         "Sort the input array",
         "Use recursion without memoization",
-        "Apply greedy choices"
+        "Apply greedy choices",
+        "Combine answers to smaller versions of the same problem"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson states DP solves a problem by combining answers to smaller versions."
       },
@@ -4081,12 +4081,12 @@
        "type": "mcq",
        "prompt": "What does the example code output for n = 5?",
        "options": [
-        "5",
-        "8",
         "3",
-        "0"
+        "0",
+        "5",
+        "8"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "dp[5] = 5; printed value is 5 % 1e9+7 = 5."
       },
@@ -4095,12 +4095,12 @@
        "type": "mcq",
        "prompt": "According to the lesson, what does a DP \"state\" represent?",
        "options": [
+        "The final result only",
         "Answer to a subproblem",
         "The entire original problem",
-        "A loop counter variable",
-        "The final result only"
+        "A loop counter variable"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "State means what the subproblem’s answer stores."
       },
@@ -4109,12 +4109,12 @@
        "type": "mcq",
        "prompt": "If the loop were changed to `for (int i = 1; i <= n; i++) dp[i] = dp[i-1] + dp[i-2];`, what issue arises?",
        "options": [
-        "Accesses dp[-1] when i=1",
         "Infinite loop",
         "Incorrect modulo operation",
-        "Compiles but gives wrong answer"
+        "Compiles but gives wrong answer",
+        "Accesses dp[-1] when i=1"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "At i=1 the code reads dp[-1], causing out‑of‑bounds access."
       }
@@ -4137,12 +4137,12 @@
        "type": "mcq",
        "prompt": "Which expression tests whether bit i of integer x is set?",
        "options": [
-        "x & (1 << i)",
         "x | (1 << i)",
         "x ^ (1 << i)",
-        "x & -x"
+        "x & -x",
+        "x & (1 << i)"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson lists x & (1 << i) as the test for bit i."
       },
@@ -4151,12 +4151,12 @@
        "type": "mcq",
        "prompt": "In the function countBits, what does the statement `x &= x - 1;` accomplish?",
        "options": [
-        "Removes the lowest set bit from x",
         "Sets the lowest bit",
         "Flips all bits",
-        "Finds the lowest set bit"
+        "Finds the lowest set bit",
+        "Removes the lowest set bit from x"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "The code uses x &= x-1 to remove the lowest set bit each loop."
       },
@@ -4165,12 +4165,12 @@
        "type": "mcq",
        "prompt": "What does the expression `x & -x` evaluate to?",
        "options": [
-        "The lowest set bit of x",
-        "The number of set bits",
         "True if x is power of two",
-        "Sets bit i"
+        "Sets bit i",
+        "The lowest set bit of x",
+        "The number of set bits"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson states x & -x gives the lowest set bit."
       },
@@ -4179,12 +4179,12 @@
        "type": "mcq",
        "prompt": "According to the practice idea, in what order should the positions of set bits be printed?",
        "options": [
-        "From lowest to highest",
-        "From highest to lowest",
         "Random order",
-        "Only even positions"
+        "Only even positions",
+        "From lowest to highest",
+        "From highest to lowest"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Practice idea: print positions of all set bits, from lowest to highest."
       }
@@ -4850,12 +4850,12 @@
        "type": "mcq",
        "prompt": "Which command creates a virtual environment named `.venv`?",
        "options": [
+        "venv create .venv",
         "python3 -m venv .venv",
         "python -m venv .venv",
-        "python3 -m virtualenv .venv",
-        "venv create .venv"
+        "python3 -m virtualenv .venv"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson states: use `python3 -m venv .venv` to isolate project packages."
       },
@@ -4864,12 +4864,12 @@
        "type": "mcq",
        "prompt": "In the lesson’s code example, what does `sys.version_info.major` represent?",
        "options": [
-        "Major version number of the Python interpreter",
         "Minor version number of the Python interpreter",
         "Patch level of the Python interpreter",
-        "Platform name of the system"
+        "Platform name of the system",
+        "Major version number of the Python interpreter"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "The example prints \"Python major version:\" using `sys.version_info.major`."
       },
@@ -4878,12 +4878,12 @@
        "type": "mcq",
        "prompt": "What does this snippet print?\n```python\nimport sys\nprint(f\"{sys.version_info.major}.{sys.version_info.minor}\")\n```",
        "options": [
-        "The major and minor version numbers separated by a dot (e.g., 3.10)",
-        "\"Python major version:\" followed by a number",
         "The platform string (e.g., win32)",
-        "\"Executable check passed\""
+        "\"Executable check passed\"",
+        "The major and minor version numbers separated by a dot (e.g., 3.10)",
+        "\"Python major version:\" followed by a number"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson’s assignment expects an f‑string showing major.minor version."
       },
@@ -4892,12 +4892,12 @@
        "type": "mcq",
        "prompt": "Why does the starter code contain the comment `# TODO: Print Python major.minor version neatly using an f-string`?",
        "options": [
-        "It instructs to format the version with an f‑string",
         "It suggests printing without any formatting",
         "It requires importing the os module",
-        "It asks to print the platform name"
+        "It asks to print the platform name",
+        "It instructs to format the version with an f‑string"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "The comment directs students to use an f‑string for formatted version output."
       }
@@ -5060,12 +5060,12 @@
        "type": "mcq",
        "prompt": "What type does `input()` always return?",
        "options": [
-        "str",
         "int",
         "float",
-        "list"
+        "list",
+        "str"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson states input() always returns a str."
       },
@@ -5074,12 +5074,12 @@
        "type": "mcq",
        "prompt": "What is the output of the following code?\n```python\nname = \"Amina\".strip()\nratio = 7 / 3\nprint(\"Student\", name, sep=\": \")\nprint(f\"Formatted ratio: {ratio:.2f}\")\n```",
        "options": [
-        "Student: Amina ↵ Formatted ratio: 2.33",
-        "Student: Amina ↵ Formatted ratio: 2.333333",
         "Student Amina ↵ Formatted ratio: 2.33",
-        "Student Amina ↵ Formatted ratio: 2.333333"
+        "Student Amina ↵ Formatted ratio: 2.333333",
+        "Student: Amina ↵ Formatted ratio: 2.33",
+        "Student: Amina ↵ Formatted ratio: 2.333333"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Uses sep=\": \" and f-string with .2f as shown."
       },
@@ -5088,12 +5088,12 @@
        "type": "mcq",
        "prompt": "Which format specifier prints a value with one decimal place, width 5, right‑aligned?",
        "options": [
+        "{val:1.5f}",
         "{val:5.1f}",
         "{val:.1f}",
-        "{val:5f}",
-        "{val:1.5f}"
+        "{val:5f}"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson example uses {val:5.1f}% for aligned output."
       },
@@ -5102,12 +5102,12 @@
        "type": "mcq",
        "prompt": "To complete the starter code, which line correctly prints the average as a percentage rounded to 2 decimals with a % sign?",
        "options": [
-        "print(f\"{score_sum/count:.2f}%\")",
         "print(f\"{(score_sum/count):.2f}%\")",
         "print(f\"{score_sum/count*100:.2f}%\")",
-        "print(f\"{score_sum/count*100:.0f}%\")"
+        "print(f\"{score_sum/count*100:.0f}%\")",
+        "print(f\"{score_sum/count:.2f}%\")"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Assignment asks for exact percentage rounded to 2 decimals; use .2f on the average."
       }
@@ -5270,12 +5270,12 @@
        "type": "mcq",
        "prompt": "What does a while loop do in Python?",
        "options": [
-        "Runs as long as its condition stays true",
         "Runs a fixed number of times",
         "Runs only once",
-        "Runs until a break is encountered"
+        "Runs until a break is encountered",
+        "Runs as long as its condition stays true"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson states a while loop runs as long as its condition stays true."
       },
@@ -5284,12 +5284,12 @@
        "type": "mcq",
        "prompt": "What is the output of the following code?\n```python\ncountdown = 3\nwhile countdown > 0:\n    print(\"T-minus\", countdown)\n    countdown -= 1\nprint(\"Launch!\")\n```",
        "options": [
+        "T-minus 1\nT-minus 2\nT-minus 3\nLaunch!",
         "T-minus 3\nT-minus 2\nT-minus 1\nLaunch!",
         "T-minus 3\nT-minus 2\nLaunch!",
-        "Launch!\nT-minus 3\nT-minus 2\nT-minus 1",
-        "T-minus 1\nT-minus 2\nT-minus 3\nLaunch!"
+        "Launch!\nT-minus 3\nT-minus 2\nT-minus 1"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson’s example shows those exact prints."
       },
@@ -5298,12 +5298,12 @@
        "type": "mcq",
        "prompt": "Why would the following while loop cause an infinite loop?\n```python\nwhile n > 0:\n    print(n)\n```",
        "options": [
-        "Because n is never changed inside the loop",
-        "Because print adds a newline",
         "Because while needs a break",
-        "Because n is not defined"
+        "Because n is not defined",
+        "Because n is never changed inside the loop",
+        "Because print adds a newline"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson stresses updating loop state inside while loops."
       },
@@ -5312,12 +5312,12 @@
        "type": "mcq",
        "prompt": "Which sequence correctly counts the number of digits in variable `n` using a while loop (without converting to string)?",
        "options": [
+        "while n != 0:\n    count += 1\n    n = n * 10",
         "while n > 0:\n    count += 1\n    n //= 10",
         "while n > 0:\n    n //= 10\n    count += 1",
-        "while n >= 0:\n    count += 1\n    n //= 10",
-        "while n != 0:\n    count += 1\n    n = n * 10"
+        "while n >= 0:\n    count += 1\n    n //= 10"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson’s starter code implies counting then dividing (n //= 10) each iteration."
       }
@@ -5550,12 +5550,12 @@
        "type": "mcq",
        "prompt": "What does `dict.get(key, default)` return when the key is missing?",
        "options": [
-        "The default value",
-        "Raises a KeyError",
         "Deletes the key",
-        "Adds a new key with None"
+        "Adds a new key with None",
+        "The default value",
+        "Raises a KeyError"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson states .get returns default instead of raising KeyError."
       },
@@ -5564,12 +5564,12 @@
        "type": "mcq",
        "prompt": "What is the exact output of the first code example?",
        "options": [
-        "Vote counts: {'python': 3, 'cpp': 2, 'c': 1}",
-        "Vote counts: {'cpp': 2, 'python': 3, 'c': 1}",
         "Vote counts: {'c': 1, 'python': 3, 'cpp': 2}",
-        "Vote counts: {'python': 3, 'c': 1, 'cpp': 2}"
+        "Vote counts: {'python': 3, 'c': 1, 'cpp': 2}",
+        "Vote counts: {'python': 3, 'cpp': 2, 'c': 1}",
+        "Vote counts: {'cpp': 2, 'python': 3, 'c': 1}"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "The tally dict ends with those counts; print shows them in insertion order."
       },
@@ -5578,12 +5578,12 @@
        "type": "mcq",
        "prompt": "If you access a missing key with `tally[missing]`, what happens?",
        "options": [
-        "KeyError is raised",
         "None is returned",
         "The key is added with value 0",
-        "The program crashes silently"
+        "The program crashes silently",
+        "KeyError is raised"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson advises using .get to avoid KeyError from direct indexing."
       },
@@ -5592,12 +5592,12 @@
        "type": "mcq",
        "prompt": "According to the lesson, how do dictionaries handle element order in Python 3.7+?",
        "options": [
+        "They reverse insertion order",
         "They preserve insertion order",
         "Order is random each run",
-        "They automatically sort keys",
-        "They reverse insertion order"
+        "They automatically sort keys"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Key takeaway: dictionaries preserve insertion order in Python 3.7+."
       }
@@ -5900,12 +5900,12 @@
        "type": "mcq",
        "prompt": "What is the purpose of the `else` block in a try/except/else/finally construct?",
        "options": [
-        "Runs only when no exception occurs",
         "Runs after any except block",
         "Runs regardless of exceptions",
-        "Runs before the try block"
+        "Runs before the try block",
+        "Runs only when no exception occurs"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "The lesson states `else` runs only when the try succeeded."
       },
@@ -5914,12 +5914,12 @@
        "type": "mcq",
        "prompt": "What does `safe_divide(\"10\", \"0\")` return?",
        "options": [
+        "Raises an exception",
         "Cannot divide by zero",
         "Invalid number: ...",
-        "0",
-        "Raises an exception"
+        "0"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "The function catches ZeroDivisionError and returns that message."
       },
@@ -5928,12 +5928,12 @@
        "type": "mcq",
        "prompt": "Why is a bare `except:` discouraged according to the lesson?",
        "options": [
-        "It hides bugs like typos",
-        "It catches KeyboardInterrupt",
         "It improves performance",
-        "It guarantees cleanup"
+        "It guarantees cleanup",
+        "It hides bugs like typos",
+        "It catches KeyboardInterrupt"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson warns bare except hides bugs such as typos."
       },
@@ -5942,12 +5942,12 @@
        "type": "mcq",
        "prompt": "What does `parse_int(text)` return when `text` cannot be converted to an int?",
        "options": [
+        "Empty string",
         "None",
         "0",
-        "Raises ValueError",
-        "Empty string"
+        "Raises ValueError"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "The function catches ValueError and returns None."
       }
@@ -6110,12 +6110,12 @@
        "type": "mcq",
        "prompt": "What does the first code example print?",
        "options": [
+        "{\"passed\": [], \"average\": 0, \"total\": 0}",
         "{\"passed\": [\"Nora\", \"Sara\"], \"average\": 80.3, \"total\": 3}",
         "{\"passed\": [\"Ali\"], \"average\": 80.3, \"total\": 3}",
-        "{\"passed\": [\"Nora\", \"Ali\", \"Sara\"], \"average\": 80.3, \"total\": 3}",
-        "{\"passed\": [], \"average\": 0, \"total\": 0}"
+        "{\"passed\": [\"Nora\", \"Ali\", \"Sara\"], \"average\": 80.3, \"total\": 3}"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "The code builds the passed list (score ≥ 70) and prints the summary dict as shown."
       },
@@ -6124,12 +6124,12 @@
        "type": "mcq",
        "prompt": "In the second code example, what value is stored under the key \"top\"?",
        "options": [
+        "None",
         "Nora",
         "Ali",
-        "Sara",
-        "None"
+        "Sara"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "`max` selects the tuple with the highest score (92), returning the student name 'Nora'."
       },
@@ -6138,12 +6138,12 @@
        "type": "mcq",
        "prompt": "Which key takeaway stresses separating parsing, business rules, and output formatting?",
        "options": [
-        "Separate parsing, business rules, and output formatting into distinct functions.",
-        "Test edge cases (empty inputs, ties, invalid fields) before shipping.",
         "Combine collections, OOP, JSON, and error handling to build a full engine.",
-        "Build a CLI Grade & Event Summarizer."
+        "Build a CLI Grade & Event Summarizer.",
+        "Separate parsing, business rules, and output formatting into distinct functions.",
+        "Test edge cases (empty inputs, ties, invalid fields) before shipping."
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "The first bullet point explicitly mentions separating those concerns."
       },
@@ -6152,12 +6152,12 @@
        "type": "mcq",
        "prompt": "What is the TODO in the starter code meant to do?",
        "options": [
-        "Count INFO vs ERROR lines and print a clean summary dict",
-        "Sort logs alphabetically",
         "Remove duplicate log entries",
-        "Convert logs to JSON"
+        "Convert logs to JSON",
+        "Count INFO vs ERROR lines and print a clean summary dict",
+        "Sort logs alphabetically"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Comment says: Count INFO vs ERROR lines and print a clean summary dict."
       }
@@ -6428,12 +6428,12 @@
        "type": "mcq",
        "prompt": "What is the main advantage of binary exponentiation over naive multiplication?",
        "options": [
-        "It uses about log n steps",
-        "It uses n steps",
         "It uses n² steps",
-        "It runs in constant time"
+        "It runs in constant time",
+        "It uses about log n steps",
+        "It uses n steps"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson says it reduces multiplications to about log n steps."
       },
@@ -6442,12 +6442,12 @@
        "type": "mcq",
        "prompt": "What does `power(2,5,100)` return?",
        "options": [
-        "32",
-        "64",
         "0",
-        "2"
+        "2",
+        "32",
+        "64"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Function computes aⁿ mod mod as shown in the example."
       },
@@ -6456,12 +6456,12 @@
        "type": "mcq",
        "prompt": "If the line `a %= mod;` is omitted, what problem may occur?",
        "options": [
-        "Intermediate values can overflow before modulo",
         "The loop may become infinite",
         "n never changes",
-        "r stays 1"
+        "r stays 1",
+        "Intermediate values can overflow before modulo"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson includes `a %= mod;` to keep values bounded during multiplication."
       },
@@ -6470,12 +6470,12 @@
        "type": "mcq",
        "prompt": "In the while loop, which operation must happen before `n >>= 1`?",
        "options": [
-        "If (n & 1) multiply r by a",
         "Square a",
         "Return r",
-        "Initialize r"
+        "Initialize r",
+        "If (n & 1) multiply r by a"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Code shows the if‑check and possible multiplication occur before shifting n."
       }
@@ -6568,12 +6568,12 @@
        "type": "mcq",
        "prompt": "According to the lesson, the greatest common divisor of a and b equals the GCD of which pair?",
        "options": [
-        "b and a mod b",
         "a and b mod a",
         "a and b",
-        "b and a"
+        "b and a",
+        "b and a mod b"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson: GCD(a,b) = GCD(b, a mod b)."
       },
@@ -6582,12 +6582,12 @@
        "type": "mcq",
        "prompt": "What does `gcd(48, 18)` return using the provided function?",
        "options": [
-        "6",
         "12",
         "30",
-        "0"
+        "0",
+        "6"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Loop runs until b=0, returning 6 as shown by the algorithm."
       },
@@ -6596,12 +6596,12 @@
        "type": "mcq",
        "prompt": "Why does the LCM formula divide before multiplying?",
        "options": [
-        "to avoid overflow",
-        "to speed up computation",
         "to ensure integer division",
-        "because a and b are floats"
+        "because a and b are floats",
+        "to avoid overflow",
+        "to speed up computation"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson notes: divide first to avoid overflow."
       },
@@ -6610,12 +6610,12 @@
        "type": "mcq",
        "prompt": "In `lcm(a, b)` the first operation performed is:",
        "options": [
-        "Compute gcd(a,b)",
-        "Divide a by gcd",
         "Multiply result by b",
-        "Return the result"
+        "Return the result",
+        "Compute gcd(a,b)",
+        "Divide a by gcd"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "The function calls `gcd(a,b)` before the division step."
       }
@@ -6918,12 +6918,12 @@
        "type": "mcq",
        "prompt": "What two operations does a DSU support efficiently?",
        "options": [
-        "join two sets and ask if two elements are in the same set",
-        "find minimum spanning tree",
         "sort arrays",
-        "compute factorial"
+        "compute factorial",
+        "join two sets and ask if two elements are in the same set",
+        "find minimum spanning tree"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson states DSU keeps sets and supports join and same-set query."
       },
@@ -6932,12 +6932,12 @@
        "type": "mcq",
        "prompt": "What does the `find` lambda in the example return?",
        "options": [
-        "the root of x with path compression",
-        "the size of the set containing x",
         "the next edge to process",
-        "a swapped element"
+        "a swapped element",
+        "the root of x with path compression",
+        "the size of the set containing x"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Code: `return parent[x]==x?x:parent[x]=find(parent[x]);` performs path compression."
       },
@@ -6946,12 +6946,12 @@
        "type": "mcq",
        "prompt": "When does the `unite` lambda return false?",
        "options": [
-        "when a and b are already in the same set",
         "when sz[a] < sz[b]",
         "when parent array is empty",
-        "when swap fails"
+        "when swap fails",
+        "when a and b are already in the same set"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "It returns false immediately if `a == b` after finding roots."
       },
@@ -6960,12 +6960,12 @@
        "type": "mcq",
        "prompt": "According to the practice idea, when should you print something?",
        "options": [
-        "when the number of components drops to one",
         "after each edge is added",
         "before any edge is processed",
-        "never"
+        "never",
+        "when the number of components drops to one"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Practice idea: print when components count becomes one."
       }
@@ -7268,12 +7268,12 @@
        "type": "mcq",
        "prompt": "What does the two‑pointer technique use instead of two loops?",
        "options": [
+        "Binary search",
         "Two positions walking through the array",
         "Recursion",
-        "Hash map",
-        "Binary search"
+        "Hash map"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson says two pointers walk through an array with two positions instead of two loops."
       },
@@ -7282,12 +7282,12 @@
        "type": "mcq",
        "prompt": "What does `two_sum([1,3,4,5], 9)` return?",
        "options": [
-        "(2,3)",
-        "(1,2)",
         "(0,3)",
-        "None"
+        "None",
+        "(2,3)",
+        "(1,2)"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Example returns i,j when a[i]+a[j]==target."
       },
@@ -7296,12 +7296,12 @@
        "type": "mcq",
        "prompt": "When the sum s is less than the target, which pointer moves?",
        "options": [
-        "i increments",
         "j decrements",
         "both move",
-        "none"
+        "none",
+        "i increments"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson: if s < target, i += 1."
       },
@@ -7310,12 +7310,12 @@
        "type": "mcq",
        "prompt": "What is the time complexity of the two‑pointer approach on a sorted array?",
        "options": [
+        "O(1)",
         "O(n)",
         "O(n log n)",
-        "O(n^2)",
-        "O(1)"
+        "O(n^2)"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson states total work stays O(n)."
       }
@@ -7338,12 +7338,12 @@
        "type": "mcq",
        "prompt": "What does a sliding window keep according to the lesson?",
        "options": [
-        "A range [l, r] that grows or shrinks",
         "A single pointer moving forward",
         "A stack of elements",
-        "A sorted subarray"
+        "A sorted subarray",
+        "A range [l, r] that grows or shrinks"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson states a sliding window keeps a range [l, r] and grows or shrinks it."
       },
@@ -7352,12 +7352,12 @@
        "type": "mcq",
        "prompt": "In the example code, what does the variable `best` represent?",
        "options": [
-        "Length of the longest subarray with sum ≤ limit",
         "Maximum sum encountered",
         "Current value of r",
-        "Index of the left pointer l"
+        "Index of the left pointer l",
+        "Length of the longest subarray with sum ≤ limit"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "`best = max(best, r - l + 1)` tracks the longest valid window length."
       },
@@ -7366,12 +7366,12 @@
        "type": "mcq",
        "prompt": "Why does the `while (sum > limit)` loop shrink the window?",
        "options": [
-        "Because the current sum exceeds the allowed limit",
-        "Because the sum is less than the limit",
         "To increase the sum further",
-        "To reset l to zero"
+        "To reset l to zero",
+        "Because the current sum exceeds the allowed limit",
+        "Because the sum is less than the limit"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "The loop removes elements from the left until sum ≤ limit, as described."
       },
@@ -7380,12 +7380,12 @@
        "type": "mcq",
        "prompt": "The practice idea works only when which condition holds for the array values?",
        "options": [
-        "All values are positive",
         "Values may be negative",
         "Array is sorted",
-        "Limit S is zero"
+        "Limit S is zero",
+        "All values are positive"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson’s practice idea assumes positive values for the monotone condition."
       }
@@ -7968,12 +7968,12 @@
        "type": "mcq",
        "prompt": "What does `atcoder::pow_mod(x, n, m)` compute?",
        "options": [
-        "x raised to n modulo m",
         "x multiplied by n modulo m",
         "modular inverse of x",
-        "Chinese remainder theorem"
+        "Chinese remainder theorem",
+        "x raised to n modulo m"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson states pow_mod is fast modular power."
       },
@@ -7982,12 +7982,12 @@
        "type": "mcq",
        "prompt": "What does the example code output (ignoring exact numbers)?",
        "options": [
-        "p = 3^1000000 mod 1e9+7 and inv = modular inverse of 3 mod 1e9+7",
         "p = modular inverse of 3 and inv = 3^1000000 mod 1e9+7",
         "Both p and inv are equal to 3",
-        "p and inv are unrelated"
+        "p and inv are unrelated",
+        "p = 3^1000000 mod 1e9+7 and inv = modular inverse of 3 mod 1e9+7"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson example defines p and inv accordingly."
       },
@@ -7996,12 +7996,12 @@
        "type": "mcq",
        "prompt": "According to the practice idea, which expression should evaluate to 1?",
        "options": [
+        "floor_sum(3,1000000007,3,0)",
         "3 * inv_mod(3, 1000000007) % 1000000007",
         "inv_mod(3, 1000000007) * inv_mod(3, 1000000007) % 1000000007",
-        "pow_mod(3, 1000000007, 1000000007)",
-        "floor_sum(3,1000000007,3,0)"
+        "pow_mod(3, 1000000007, 1000000007)"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Practice idea states that expression equals 1."
       },
@@ -8010,12 +8010,12 @@
        "type": "mcq",
        "prompt": "Which ACL function implements the Chinese remainder theorem?",
        "options": [
+        "floor_sum",
         "crt",
         "pow_mod",
-        "inv_mod",
-        "floor_sum"
+        "inv_mod"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson lists crt for the Chinese remainder theorem."
       }
@@ -8038,12 +8038,12 @@
        "type": "mcq",
        "prompt": "What does `convolution` do according to the lesson?",
        "options": [
-        "Multiplies two sequences as polynomials",
         "Adds two sequences element‑wise",
         "Sorts a sequence",
-        "Finds the maximum element"
+        "Finds the maximum element",
+        "Multiplies two sequences as polynomials"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Lesson states convolution multiplies two sequences as polynomials."
       },
@@ -8052,12 +8052,12 @@
        "type": "mcq",
        "prompt": "Given `vector<long long> a = {1, 2, 3}, b = {4, 5}; auto c = atcoder::convolution(a, b);`, what does the loop print?",
        "options": [
-        "4 13 22 15",
         "1 2 3 4",
         "9 10 11",
-        "4 5 6"
+        "4 5 6",
+        "4 13 22 15"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Example output in the lesson is `{4, 13, 22, 15}`."
       },
@@ -8066,12 +8066,12 @@
        "type": "mcq",
        "prompt": "If the first sequence has length n and the second has length m, the convolution result length is:",
        "options": [
-        "n + m - 1",
-        "n + m",
         "max(n, m)",
-        "min(n, m)"
+        "min(n, m)",
+        "n + m - 1",
+        "n + m"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson notes result length is n + m - 1."
       },
@@ -8080,12 +8080,12 @@
        "type": "mcq",
        "prompt": "The vector `a = {1, 2, 3}` represents which polynomial?",
        "options": [
-        "1 + 2x + 3x^2",
         "1x + 2x^2 + 3x^3",
         "3 + 2x + 1x^2",
-        "x + 2x^2 + 3x^3"
+        "x + 2x^2 + 3x^3",
+        "1 + 2x + 3x^2"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Practice idea shows (1 + 2x + 3x^2) corresponds to that vector."
       }
@@ -8571,12 +8571,12 @@
        "type": "mcq",
        "prompt": "Which technique properly verifies an HMAC tag without leaking bytes via timing side channels?",
        "options": [
-        "== string comparison",
         "hmac.compare_digest()",
         "strlen comparison",
-        "Base64 decode only"
+        "Base64 decode only",
+        "== string comparison"
        ],
-       "correct": 1,
+       "correct": 0,
        "acceptable": [],
        "explanation": "hmac.compare_digest() executes in constant time."
       },
@@ -8597,12 +8597,12 @@
        "type": "mcq",
        "prompt": "Which cookie attribute prevents client-side JavaScript (`document.cookie`) from reading a session cookie?",
        "options": [
-        "Max-Age",
-        "HttpOnly",
         "Path",
-        "Domain"
+        "Domain",
+        "Max-Age",
+        "HttpOnly"
        ],
-       "correct": 1,
+       "correct": 3,
        "acceptable": [],
        "explanation": "HttpOnly blocks browser JS access to sensitive cookies, limiting XSS impact."
       },
@@ -8624,12 +8624,12 @@
        "type": "mcq",
        "prompt": "What policy permits only documented required ports (e.g., 443) and drops everything else?",
        "options": [
+        "Port mirroring",
         "Default-allow",
         "Default-deny allowlisting",
-        "Open relay",
-        "Port mirroring"
+        "Open relay"
        ],
-       "correct": 1,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Default-deny allowlisting drops any unapproved inbound or outbound traffic."
       }
@@ -8841,12 +8841,12 @@
        "type": "mcq",
        "prompt": "What does Kernel Mode (Ring 0) manage according to the lesson?",
        "options": [
+        "Network packet routing",
         "Hardware, memory page tables, and drivers",
         "User applications only",
-        "Persistent disk storage",
-        "Network packet routing"
+        "Persistent disk storage"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Lesson states Ring 0 manages hardware, memory page tables, and drivers."
       },
@@ -8855,12 +8855,12 @@
        "type": "mcq",
        "prompt": "What is the exact output of the first code example?",
        "options": [
+        "[Ring 3] User Applications (browser, python, editor) ↵ [Hardware] CPU NX bit, TPM, Memory MMU ↵ [Ring 0] OS Kernel (process isolation, memory virtualizer)",
         "[Ring 3] User Applications (browser, python, editor) ↵ [Ring 0] OS Kernel (process isolation, memory virtualizer) ↵ [Hardware] CPU NX bit, TPM, Memory MMU",
         "[Hardware] CPU NX bit, TPM, Memory MMU ↵ [Ring 0] OS Kernel (process isolation, memory virtualizer) ↵ [Ring 3] User Applications (browser, python, editor)",
-        "[Ring 0] OS Kernel (process isolation, memory virtualizer) ↵ [Ring 3] User Applications (browser, python, editor) ↵ [Hardware] CPU NX bit, TPM, Memory MMU",
-        "[Ring 3] User Applications (browser, python, editor) ↵ [Hardware] CPU NX bit, TPM, Memory MMU ↵ [Ring 0] OS Kernel (process isolation, memory virtualizer)"
+        "[Ring 0] OS Kernel (process isolation, memory virtualizer) ↵ [Ring 3] User Applications (browser, python, editor) ↵ [Hardware] CPU NX bit, TPM, Memory MMU"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "The loop prints each tuple in list order as shown."
       },
@@ -8869,12 +8869,12 @@
        "type": "mcq",
        "prompt": "Why does the assignment ask to flag services running as \"root\"?",
        "options": [
-        "To warn about non‑system services running with excessive privileges",
-        "To list all services regardless of user",
         "To start services automatically",
-        "To encrypt service data"
+        "To encrypt service data",
+        "To warn about non‑system services running with excessive privileges",
+        "To list all services regardless of user"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson’s key takeaway: least privilege; flag root‑run user‑space services."
       },
@@ -8883,12 +8883,12 @@
        "type": "mcq",
        "prompt": "Arrange the layers from highest privilege to lowest as described in the lesson.",
        "options": [
-        "Hardware → Ring 0 → Ring 3",
-        "Ring 3 → Ring 0 → Hardware",
         "Ring 0 → Hardware → Ring 3",
-        "Ring 3 → Hardware → Ring 0"
+        "Ring 3 → Hardware → Ring 0",
+        "Hardware → Ring 0 → Ring 3",
+        "Ring 3 → Ring 0 → Hardware"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Hardware is most privileged, then Kernel (Ring 0), then User (Ring 3)."
       }
@@ -9681,12 +9681,12 @@
        "type": "mcq",
        "prompt": "What is the main goal of the assignment in the lesson?",
        "options": [
-        "Parse logs and count 401/403 per IP and flag IPs exceeding 2 failures",
-        "Convert timestamps to local time",
         "Encrypt log files",
-        "Generate an HTML report"
+        "Generate an HTML report",
+        "Parse logs and count 401/403 per IP and flag IPs exceeding 2 failures",
+        "Convert timestamps to local time"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "The assignment asks to count 401/403 per IP and flag any IP exceeding 2 failures."
       },
@@ -9695,12 +9695,12 @@
        "type": "mcq",
        "prompt": "What does the first code example print when executed?",
        "options": [
-        "Brute-force candidates: {'203.0.113.8': 3}",
-        "Brute-force candidates: {'198.51.100.4': 1}",
         "Brute-force candidates: {}",
-        "Brute-force candidates: {'203.0.113.8': 2}"
+        "Brute-force candidates: {'203.0.113.8': 2}",
+        "Brute-force candidates: {'203.0.113.8': 3}",
+        "Brute-force candidates: {'198.51.100.4': 1}"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Only three rows have code 401 for 203.0.113.8, so the dict shows that count."
       },
@@ -9709,12 +9709,12 @@
        "type": "mcq",
        "prompt": "In the starter code, which condition correctly identifies a non‑200 event?",
        "options": [
+        "if code in [\"401\",\"403\"]:",
         "if code != \"200\":",
         "if code == \"200\":",
-        "if code.startswith(\"2\"):",
-        "if code in [\"401\",\"403\"]:"
+        "if code.startswith(\"2\"):"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Non‑200 events are any code not equal to 200, so `code != \"200\"` works."
       },
@@ -9723,12 +9723,12 @@
        "type": "mcq",
        "prompt": "According to the lesson, which practice is recommended for log content?",
        "options": [
-        "Log timestamps in UTC ISO‑8601 format",
-        "Log plaintext passwords for debugging",
         "Store API keys in each log line",
-        "Omit IP addresses for privacy"
+        "Omit IP addresses for privacy",
+        "Log timestamps in UTC ISO‑8601 format",
+        "Log plaintext passwords for debugging"
        ],
-       "correct": 0,
+       "correct": 2,
        "acceptable": [],
        "explanation": "Lesson states timestamps should be UTC ISO‑8601; never log passwords or keys."
       }
@@ -9821,12 +9821,12 @@
        "type": "mcq",
        "prompt": "What does the lesson define as the Order of Volatility?",
        "options": [
+        "Capture logs after imaging",
         "Capture RAM and network before disk",
         "Capture disk before RAM",
-        "Capture CPU registers first",
-        "Capture logs after imaging"
+        "Capture CPU registers first"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Volatile RAM and live network must be captured before powering down disk storage."
       },
@@ -9835,12 +9835,12 @@
        "type": "mcq",
        "prompt": "What does the provided Python hash‑checking code print?",
        "options": [
+        "`None`",
         "`Chain of custody intact? True`",
         "`Chain of custody intact? False`",
-        "`Error`",
-        "`None`"
+        "`Error`"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "Both hashes match, so the printed result is True."
       },
@@ -9849,12 +9849,12 @@
        "type": "mcq",
        "prompt": "Why compute a SHA‑256 hash immediately upon acquisition?",
        "options": [
-        "To verify integrity at every handoff",
         "To encrypt the evidence",
         "To speed up analysis",
-        "To compress the data"
+        "To compress the data",
+        "To verify integrity at every handoff"
        ],
-       "correct": 0,
+       "correct": 3,
        "acceptable": [],
        "explanation": "Hashing ensures evidence integrity throughout the chain of custody."
       },
@@ -9863,12 +9863,12 @@
        "type": "mcq",
        "prompt": "How does the timeline helper code output events?",
        "options": [
+        "Alphabetical order of descriptions",
         "Chronological ascending order",
         "Chronological descending order",
-        "Random order",
-        "Alphabetical order of descriptions"
+        "Random order"
        ],
-       "correct": 0,
+       "correct": 1,
        "acceptable": [],
        "explanation": "`sorted(timeline)` prints events from earliest to latest timestamps."
       }

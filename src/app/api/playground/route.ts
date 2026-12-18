@@ -27,9 +27,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: EXECUTION_PAUSED_AR }, { status: 503, headers });
   }
 
-  const blocked = [rateLimit(`play:guest:${guestId}`, 20, 60_000), rateLimit(`play:ip:${ip}`, 40, 60_000)].find(
-    (limit) => !limit.ok,
-  );
+  const identity = readGuestId(request.headers.get("cookie")) ?? ip;
+  const blocked = [
+    rateLimit(`play:id:${identity}`, 15, 60_000),
+    rateLimit(`play:ip:${ip}`, 30, 60_000),
+    rateLimit("play:global", 60, 60_000),
+  ].find((limit) => !limit.ok);
   if (blocked) {
     return NextResponse.json(
       { error: "تجاوزت عدد التشغيلات المسموح. انتظر قليلًا.", retryAfter: blocked.retryAfterSeconds },

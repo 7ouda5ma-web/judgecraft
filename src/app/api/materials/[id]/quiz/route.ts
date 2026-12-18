@@ -24,6 +24,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (typeof value === "number" && Number.isInteger(value) && value >= 0) answers[key] = value;
     else if (typeof value === "string" && value.trim().length > 0) answers[key] = value.trim().slice(0, 200);
   }
+  // A submit that arrives before the form holds any answer (a click during
+  // hydration, a stale tab) must not be recorded as a failed attempt.
+  if (Object.keys(answers).length === 0) {
+    return NextResponse.json({ error: "أجب عن سؤال واحد على الأقل قبل الإرسال." }, { status: 400 });
+  }
   const grade = gradeQuiz(materialId, answers);
   if (!grade) return NextResponse.json({ error: "not found" }, { status: 404 });
   // The attempt belongs to the account, not the browser: the same email sees it on any device.
