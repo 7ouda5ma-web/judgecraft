@@ -1,60 +1,61 @@
 # JudgeCraft — منصة سقراط الذكي للبرمجة التنافسية
 
-A rebuild of the JudgeCraft training platform, written from scratch for the BATU ICPC
-hackathon (December 2026). Arabic-first, right-to-left, with a real judge for Python and
-C++ and a coach that refuses to hand over the answer.
+منصة تدريب عربية للبرمجة التنافسية، بُنيت لطلبة الجامعات المصرية ومسابقات ICPC. تعرض المسائل
+والمسابقات والترتيب للزائر بدون حساب، وتطلب حسابًا فقط للحل ودخول المسابقة. الواجهة عربية من
+اليمين لليسار، ومعها مفتاح ترجمة لأي نص إنجليزي.
 
-## What is in this build
+الموقع المباشر: https://thejudgecraft.xyz
 
-- **Home** (`/`) — hero, live counts from the database, latest problems, topics.
-- **Problems** (`/problems`) — server-rendered list with search, difficulty and topic
-  filters. Every filter is a URL, so it works without JavaScript and is crawlable.
-- **Problem workspace** (`/problems/[slug]`) — statement, limits, samples, per-language
-  starter code, editor, custom-input run, submit, verdict panel, and the Socrates panel.
-- **Judge** — compiles C++ with `g++ -O2 -std=c++17` and runs Python 3, one test at a time,
-  stopping at the first failure. Verdicts: AC, WA, TLE, RTE, CE, OLE.
-- **Socrates** — an OpenAI-compatible provider chain (primary plus optional fallback) with a
-  deterministic guard that runs on every reply. No key, a provider outage, or a reply that
-  leaks code all degrade to a labelled canned question instead of an empty panel.
-- **Health** (`/api/health`) — `{status, judge_ready, languages, runner, load}`.
+## ما في المنصة
 
-Not built yet: accounts, contests, leaderboard, boxes/materials, the admin panel, the
-weakness map, translation, and the general assistant. The data model keeps room for them.
+- **الرئيسية** (`/`) — واجهة البداية، وأرقام حيّة من قاعدة البيانات.
+- **المسائل** (`/problems`) — قائمة مصحّحة على السيرفر، بحث وفلاتر بالصعوبة والموضوع، وكل فلتر
+  رابط في العنوان، فتعمل الصفحة بدون جافاسكريبت وتُفهرس.
+- **صفحة المسألة** (`/problems/[slug]`) — نص المسألة، الحدود، الأمثلة، كود بداية لكل لغة، محرر،
+  تجربة على مدخل مخصص، إرسال، لوحة النتيجة، ولوحة سقراط.
+- **المصحّح** — يبني C++ بـ`g++ -O2 -std=c++17`، ويشغّل Python 3 وC وجافا وجافاسكريبت، اختبارًا
+  بعد اختبار ويتوقف عند أول فشل. الأحكام: AC, WA, TLE, RTE, CE, OLE.
+- **سقراط** — مدرب لا يعطي الحل: يرشد إلى الخطأ خطوة بخطوة، ويجري على كل رد فحص يمنع تسريب الكود.
+  لو تعطّل المزوّد أو رفض الرد، يتحول إلى سؤال جاهز معلَّم بدل لوحة فارغة.
+- **المساعد** — زر عائم لشرح فكرة أو مراجعة كود قصير، منفصل عن سقراط.
+- **المواد والكتب** (`/boxes`) — خمس مواد منهجية، كل مادة بدروسها واختبار لكل درس.
+- **المسابقات والترتيب** (`/contests`, `/leaderboard`) — مسابقات بنقاط وترتيب، وصفحة تفاصيل لكل مسابقة.
+- **خريطة أخطائي** (`/weakness`)، **الامتحانات** (`/exams`)، **الشارات** (`/badges`)،
+  **التدريب اليومي** (`/daily`)، **ملعب التجربة** (`/playground`).
+- **الحسابات** — تسجيل بالبريد أو بجوجل، وحساب جديد ينتظر موافقة المالك قبل التفعيل.
+- **لوحة المالك** (`/ops-7f21c9`) — إدارة المستخدمين والمواد والمسابقات والإعلان، ورفع ملفات PDF.
+- **الإشعارات** — جرس داخل الموقع، وإشعارات Web Push على المتصفح.
+- **الصحة** (`/api/health`) — `{status, judge_ready, languages, runner, load}`.
 
-## Stack
-
-Next.js 15 (App Router, TypeScript) · React 19 · SQLite through `better-sqlite3` ·
-hand-written CSS design system (navy and gold, RTL) · one Node process, one port.
-
-The judge and the site share the process on purpose: no second service, no proxy, nothing to
-drift out of sync on a free host.
-
-## Security notes
-
-- Student code runs as the unprivileged container user, in a throwaway directory, with a
-  minimal environment (no server variables, so no API key can leak into a submission).
-- `runner/jcrun.c` applies `RLIMIT_AS` / `RLIMIT_CPU` / `RLIMIT_NOFILE` / `RLIMIT_FSIZE`,
-  sets `PR_SET_NO_NEW_PRIVS`, and installs a seccomp filter that returns `EPERM` for every
-  socket syscall. Verified: `socket.socket()` and DNS lookups fail inside judged code.
-- The judge is rate limited per visitor, per IP and globally, and runs at most
-  `JUDGE_MAX_CONCURRENT` jobs; extra submissions get `429` instead of queueing.
-- Hidden tests and reference solutions never leave the server: the problem page ships only
-  the visible samples.
-
-## Running locally
+## التشغيل
 
 ```bash
 npm install
-npm run seed      # optional: seeds happen automatically on first request
 npm run dev
 ```
 
-Environment variables are documented in `.env.example`. Nothing is required to browse and
-judge; `MODEL_API_KEY` / `MODEL_BASE_URL` / `MODEL_NAME` turn on the real coach.
+المتغيرات موثّقة في `.env.example`. لا شيء مطلوبًا للتصفح والتحكيم؛
+`MODEL_API_KEY` / `MODEL_BASE_URL` / `MODEL_NAME` تشغّل سقراط والمساعد والترجمة على مزوّد حقيقي.
 
-## Problem bank
+## التقنيات
 
-Twelve hand-written problems in `src/lib/content/problems.ts`, each with Arabic statement,
-constraints, starter code for both languages and a reference solution. Expected outputs are
-frozen into `src/lib/content/tests.generated.json` by `npm run freeze`, which also
-cross-checks that the Python and C++ references agree.
+Next.js (App Router، TypeScript) · React 19 · SQLite عبر `better-sqlite3` · نظام تصميم CSS مكتوب
+باليد (كحلي وذهبي، RTL) · عملية Node واحدة على منفذ واحد. المصحّح والموقع في نفس العملية عن قصد:
+خدمة واحدة، بلا وسيط، ولا شيء يفصل بينهما على استضافة مجانية.
+
+## ملاحظات الأمان
+
+- كود الطالب يعمل بمستخدم الحاوية غير المميز، في مجلد مؤقت، وببيئة مصغّرة (بلا متغيرات السيرفر،
+  فلا يمكن لمفتاح API أن يتسرب داخل إرسال).
+- `runner/jcrun.c` يضبط `RLIMIT_AS` / `RLIMIT_CPU` / `RLIMIT_NOFILE` / `RLIMIT_FSIZE`، ويضع
+  `PR_SET_NO_NEW_PRIVS`، وفلتر seccomp يرد `EPERM` على كل نداء socket. متحقَّق منه:
+  `socket.socket()` واستعلامات DNS تفشل داخل الكود المحكوم.
+- التحكيم محدود المعدل لكل زائر ولكل IP وللجميع، ويشغّل `JUDGE_MAX_CONCURRENT` مهمة في وقت واحد؛
+  الزيادة تأخذ `429` بدل الانتظار في طابور.
+- الاختبارات المخفية والحلول المرجعية لا تخرج من السيرفر: صفحة المسألة تُرسل الأمثلة الظاهرة فقط.
+
+## بنك المسائل
+
+في `src/lib/content/` مسائل مكتوبة باليد، ولكل واحدة نص عربي وحدود وكود بداية للغتين وحل مرجعي.
+المخرجات المتوقعة مثبَّتة في `src/lib/content/tests.generated.json` بالأمر `npm run freeze`،
+وهو أيضًا يتحقق أن حلّ Python وحلّ C++ يتفقان.

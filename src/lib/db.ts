@@ -297,8 +297,71 @@ function open(): Database.Database {
   db.exec(SCHEMA);
   ensureColumns(db);
   syncContent(db);
+  scrubLegacyCredits(db);
   syncTrackVideos(db, TRACK_VIDEOS);
   return db;
+}
+
+/**
+ * Some lesson and problem text came over from an earlier prototype that stamped
+ * its own name and address on every entry. The JSON the content is seeded from is
+ * clean; this rewrites the copies an existing database already holds, so a deploy
+ * does not have to rebuild the content tables (which would also drop the owner's
+ * own materials) just to delete a line of text. It runs once and records that it
+ * ran, so it costs nothing after the first request.
+ */
+function scrubLegacyCredits(db: Database.Database) {
+  const done = db.prepare("SELECT value FROM meta WHERE key = 'legacy_credit_scrub'").get() as
+    | { value: string }
+    | undefined;
+  if (done?.value === "1") return;
+
+  const credit = /\s*·\s*المصدر:[^*]*\*|\n\n\*(?:المصدر|منقول من)[^*]*\*/g;
+  const renames: [RegExp, string][] = [
+    [/THE FUTURE Code Lab/g, "JudgeCraft"],
+    [/on THE FUTURE!/g, "on JudgeCraft!"],
+    [/THE FUTURE\*\*/g, "JudgeCraft**"],
+    [/THE FUTURE Weekly Algorithm Sprint/g, "JudgeCraft Weekly Algorithm Sprint"],
+    [
+      /print 1-based indices "i j" \(0-indexed accepted if ordered\? No: print 0-based "i j" with i < j\)/g,
+      'print the 0-based indices "i j" with i < j',
+    ],
+  ];
+  const clean = (text: string) => {
+    let out = text.replace(credit, "");
+    for (const [pattern, replacement] of renames) out = out.replace(pattern, replacement);
+    return out;
+  };
+
+  const tables: [string, string[]][] = [
+    [
+      "problems",
+      ["title_ar", "title_en", "statement_md", "statement_en", "constraints_ar", "constraints_en", "editorial_ar", "editorial_en"],
+    ],
+    ["materials", ["title_ar", "body_md"]],
+    ["boxes", ["title_ar", "subtitle_ar", "description_ar"]],
+    ["quizzes", ["title_ar"]],
+    ["quiz_questions", ["prompt", "explanation"]],
+  ];
+
+  const run = db.transaction(() => {
+    for (const [table, columns] of tables) {
+      const match = columns
+        .map((column) => `${column} LIKE '%ai.studio%' OR ${column} LIKE '%THE FUTURE%' OR ${column} LIKE '%0-indexed accepted%'`)
+        .join(" OR ");
+      const rows = db.prepare(`SELECT id, ${columns.join(", ")} FROM ${table} WHERE ${match}`).all() as Record<
+        string,
+        unknown
+      >[];
+      if (rows.length === 0) continue;
+      const update = db.prepare(`UPDATE ${table} SET ${columns.map((column) => `${column} = ?`).join(", ")} WHERE id = ?`);
+      for (const row of rows) update.run(...columns.map((column) => clean(String(row[column] ?? ""))), row.id);
+    }
+    db.prepare(
+      "INSERT INTO meta (key, value) VALUES ('legacy_credit_scrub', '1') " + "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+    ).run();
+  });
+  run();
 }
 
 /** Adds columns that a database created by an older release is missing. */
