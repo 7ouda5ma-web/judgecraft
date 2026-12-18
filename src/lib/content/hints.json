@@ -526,5 +526,185 @@
     "a2": "خد التمثيل الثنائي كنص، وقارن أول حرف بآخر حرف لحد النص.",
     "e1": "Turn the number into binary first, then compare from both ends.",
     "e2": "Take the binary as a string and compare the first character with the last, moving inward."
+  },
+  "sum-of-digits-base-b": {
+    "a1": "الأرقام هنا في أساس مختلف، مش الأساس العشري.",
+    "a2": "حوّل n للأساس b وانت بتقسم وتشيل بواقي، واجمع البواقي اللي بتطلع.",
+    "e1": "The digits here are in another base, not decimal.",
+    "e2": "Convert n to base b by dividing and taking remainders, adding each remainder you get."
+  },
+  "second-min-distinct": {
+    "a1": "تاني قيمة مختلفة، مش تاني عنصر في المصفوفة.",
+    "a2": "شيل التكرار، رتّب، وخد التاني؛ ولو مفيش اطبع -1.",
+    "e1": "The second distinct value, not the second element.",
+    "e2": "Drop duplicates, sort, and take the second; print -1 when there is none."
+  },
+  "rotate-left-k": {
+    "a1": "k ممكن تكون أكبر من طول المصفوفة.",
+    "a2": "خد k بالنسبة للطول، وأول k عنصر بيروحوا آخر المصفوفة.",
+    "e1": "k can be larger than the length.",
+    "e2": "Reduce k by the length, then the first k elements move to the end."
+  },
+  "count-words-with-prefix": {
+    "a1": "المطلوب بداية الكلمة، مش إن البادئة موجودة في أي مكان.",
+    "a2": "لكل كلمة، قارن أول حروفها بالبادئة، وعدّ اللي تطابق.",
+    "e1": "The prefix must start the word, not appear anywhere in it.",
+    "e2": "For each word, compare its first characters with the prefix and count the matches."
+  },
+  "longest-word-in-sentence": {
+    "a1": "الطول هو المعيار، والتعادل بيروح للي ظهرت الأول.",
+    "a2": "امشي على الكلمات، واحتفظ بالأطول، ومتغيّرهاش لو الجديدة نفس الطول.",
+    "e1": "Length is the measure, and a tie goes to the one that appeared first.",
+    "e2": "Walk the words, keep the longest, and do not replace it when a new one ties."
+  },
+  "max-consecutive-ones": {
+    "a1": "المطلوب سلسلة متصلة، مش مجموع الواحدات.",
+    "a2": "عدّ وانت ماشي، وصفّر العدّاد أول ما تلاقي صفر، واحتفظ بأطول عدّ.",
+    "e1": "A contiguous run is wanted, not the total of ones.",
+    "e2": "Count as you walk, reset at every zero, and keep the longest count."
+  },
+  "digit-root": {
+    "a1": "المطلوب تكرر جمع الأرقام لحد ما يفضل رقم واحد.",
+    "a2": "اجمع الأرقام، ولو الناتج أكتر من رقم ارجع اجمع تاني.",
+    "e1": "Repeat the digit sum until a single digit is left.",
+    "e2": "Add the digits, and while the result has more than one digit, add again."
+  },
+  "count-multiples-in-range": {
+    "a1": "مش محتاج تلف على كل عدد في المدى.",
+    "a2": "عدد المضاعفات = قسمة r على k (لتحت) ناقص قسمة l-1 على k.",
+    "e1": "You do not need to walk the whole range.",
+    "e2": "The count is r divided by k rounded down, minus l-1 divided by k rounded down."
+  },
+  "swap-first-last": {
+    "a1": "العنصرين اللي في الطرف هما اللي بيتبدلوا، والباقي زي ما هو.",
+    "a2": "احفظ الأول، حط مكانه الأخير، وحط المحفوظ في آخر مكان.",
+    "e1": "Only the two ends swap; the rest stays put.",
+    "e2": "Save the first, put the last in its place, and put the saved one at the end."
+  },
+  "find-missing-number": {
+    "a1": "المجموع الكامل معروف، والناقص هو الفرق.",
+    "a2": "اجمع كل الأعداد من 1 لـn، اطرح مجموع اللي وصلك، والناتج هو الناقص.",
+    "e1": "The full total is known, and the missing number is the difference.",
+    "e2": "Add every number from 1 to n, subtract the sum you were given, and the result is the missing one."
+  },
+  "matrix-column-sums": {
+    "a1": "المطلوب مجموع كل عمود، مش كل صف.",
+    "a2": "امشي على الصفوف، وزوّد كل قيمة في عدّاد العمود بتاعها.",
+    "e1": "The sum of each column is wanted, not each row.",
+    "e2": "Walk the rows and add each value into the counter of its own column."
+  },
+  "check-arithmetic-progression": {
+    "a1": "الفرق لازم يكون ثابت بعد الترتيب، والترتيب هو المفتاح.",
+    "a2": "رتّب، خد فرق أول عنصرين، وتأكد إن كل الفروق زيها.",
+    "e1": "After sorting, the gap must be constant; sorting is the key.",
+    "e2": "Sort, take the gap of the first two, and check every gap matches it."
+  },
+  "string-halves-equal": {
+    "a1": "النص بيتقسم نصين متساويين في الطول.",
+    "a2": "قارن أول نص الطول بالتاني حرف بحرف.",
+    "e1": "The string splits into two halves of equal length.",
+    "e2": "Compare the first half with the second, character by character."
+  },
+  "sum-odd-index-digits": {
+    "a1": "الترقيم من الشمال، وأول رقم موضعه 1 (فردي).",
+    "a2": "امشي على الأرقام بالترتيب، واجمع اللي موضعه فردي.",
+    "e1": "Positions count from the left, and the first digit is position 1, which is odd.",
+    "e2": "Walk the digits in order and add the ones sitting at odd positions."
+  },
+  "average-of-positive": {
+    "a1": "الموجب بس اللي بيتحسب، ولو مفيش موجب الناتج 0.00.",
+    "a2": "اجمع الموجب وعدّه، واقسم على العدد، وخد بالك من حالة الصفر.",
+    "e1": "Only positives count, and with no positives the answer is 0.00.",
+    "e2": "Add the positives and count them, divide, and handle the empty case."
+  },
+  "check-sorted-descending": {
+    "a1": "المقارنة مع اللي قبله، والشرط إنه أصغر أو يساوي.",
+    "a2": "لو لقيت عنصر أكبر من اللي قبله، يبقى مش تنازلي.",
+    "e1": "Compare with the element before, and it must be smaller or equal.",
+    "e2": "The moment an element is bigger than the one before it, it is not descending."
+  },
+  "count-uppercase-letters": {
+    "a1": "المطلوب الحروف الكبيرة بس، مش كل الحروف.",
+    "a2": "امشي على النص، وعدّ الحرف لو بين A وZ.",
+    "e1": "Only upper-case letters count, not every letter.",
+    "e2": "Walk the string and count a character when it sits between A and Z."
+  },
+  "max-sum-of-k-elements": {
+    "a1": "أكبر مجموع لـk عنصر هو مجموع أكبر k قيمة.",
+    "a2": "رتّب تنازليًا وخد أول k، واجمعهم.",
+    "e1": "The biggest sum of k elements is the sum of the k biggest values.",
+    "e2": "Sort descending, take the first k, and add them."
+  },
+  "count-frequency-of-max": {
+    "a1": "محتاج القيمة الأكبر وعدد ظهورها، الاتنين مع بعض.",
+    "a2": "دورة واحدة: حدّث الأكبر، ولو لقيت أكبر جديد صفّر العدّاد.",
+    "e1": "Both the largest value and how often it appears are wanted.",
+    "e2": "One pass: update the largest, and reset the count when a new largest appears."
+  },
+  "common-letters": {
+    "a1": "المطلوب حروف مختلفة مشتركة، مش عدد التكرار.",
+    "a2": "حوّل كل نص لمجموعة حروف، وخد التقاطع بينهم، وعدّه.",
+    "e1": "Distinct shared letters are wanted, not the number of repeats.",
+    "e2": "Turn each string into a set, take the intersection, and count it."
+  },
+  "count-pairs-choose-two": {
+    "a1": "الأزواج غير مرتبة، فـ(a,b) و(b,a) زوج واحد.",
+    "a2": "العدد = n × (n-1) ÷ 2، وخد الباقي على 10^9+7.",
+    "e1": "Pairs are unordered, so (a,b) and (b,a) are one pair.",
+    "e2": "The count is n × (n-1) ÷ 2, taken modulo 10^9+7."
+  },
+  "check-permutation": {
+    "a1": "التبديل نفس العناصر بنفس العدد، بأي ترتيب.",
+    "a2": "رتّب الاتنين وقارن، أو عدّ تكرار كل قيمة في الاتنين.",
+    "e1": "A permutation has the same elements with the same counts, in any order.",
+    "e2": "Sort both and compare, or count each value in both."
+  },
+  "diagonal-difference": {
+    "a1": "القطرين: واحد بيمشي (i,i) والتاني (i,n-1-i).",
+    "a2": "اجمع كل قطر وانت ماشي على الصفوف، وبعدين اطرح وخد القيمة المطلقة.",
+    "e1": "The two diagonals walk (i,i) and (i,n-1-i).",
+    "e2": "Add each diagonal while walking the rows, then subtract and take the absolute value."
+  },
+  "longest-common-suffix": {
+    "a1": "اللاحقة في آخر النص، فابدأ من الآخر.",
+    "a2": "امشي من آخر حرف في الاتنين لورا، وعدّ لحد أول اختلاف.",
+    "e1": "A suffix sits at the end, so start from the end.",
+    "e2": "Walk backwards from the last character of both and count until they differ."
+  },
+  "count-words-ending-with": {
+    "a1": "المطلوب نهاية الكلمة، مش وجود اللاحقة في أي مكان.",
+    "a2": "قارن آخر حروف الكلمة باللاحقة، وعدّ اللي تطابق.",
+    "e1": "The suffix must end the word, not appear anywhere in it.",
+    "e2": "Compare the last characters of each word with the suffix and count the matches."
+  },
+  "sum-divisible-by-k-in-range": {
+    "a1": "مش محتاج تلف على كل عدد؛ المضاعفات ليها نمط.",
+    "a2": "امشي على مضاعفات k نفسها (k، 2k، 3k...) لحد n واجمعهم.",
+    "e1": "You do not need every number; the multiples follow a pattern.",
+    "e2": "Walk the multiples of k themselves up to n and add them."
+  },
+  "count-equal-adjacent-pairs": {
+    "a1": "المقارنة بين كل عنصر واللي بعده.",
+    "a2": "امشي من أول عنصر لحد قبل الأخير، وزوّد لو الاتنين متساويين.",
+    "e1": "Each element is compared with the next one.",
+    "e2": "Walk from the first element up to the one before last, counting the equal pairs."
+  },
+  "count-local-maxima": {
+    "a1": "العنصر لازم يكون أكبر من الاتنين اللي جنبه، فالأطراف مستبعدة.",
+    "a2": "امشي من العنصر التاني لحد قبل الأخير، وقارن التلاتة.",
+    "e1": "An element must beat both neighbours, so the two ends are out.",
+    "e2": "Walk from the second element to the one before last and compare the three."
+  },
+  "product-of-digits": {
+    "a1": "حاصل ضرب مش مجموع، وخد بالك من الصفر جوه العدد.",
+    "a2": "خد كل رقم بالباقي على ١٠ واضربه في الناتج، وشيله بالقسمة الصحيحة.",
+    "e1": "A product, not a sum, and a zero digit makes the whole product zero.",
+    "e2": "Take each digit with a remainder by 10, multiply it into the result, and drop it with integer division."
+  },
+  "count-vowels-per-word": {
+    "a1": "لكل كلمة عدّاد لوحده، والترتيب هو ترتيب الكلمات.",
+    "a2": "امشي على الكلمات، وعدّ حروف العلة في كل واحدة، واطبع الأعداد في سطر واحد.",
+    "e1": "Each word gets its own count, in the order the words came.",
+    "e2": "Walk the words, count the vowels in each, and print the counts on one line."
   }
 }
