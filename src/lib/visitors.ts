@@ -4,6 +4,8 @@ export interface VisitorInfo {
   guestId: string;
   ip: string;
   userAgent: string;
+  /** The name the visitor typed in the welcome box, when the cookie carries one. */
+  name?: string;
 }
 
 /** A short, readable browser label from the user agent, not the whole string. */
@@ -66,10 +68,20 @@ export function trackVisitor(info: VisitorInfo): void {
         );
       }
     } else {
+      const label = (info.name || "").trim().slice(0, 40) || `زائر ${info.guestId.slice(0, 6)}`;
       db.prepare(
         `INSERT INTO users (email, password_hash, display_name, role, created_at, guest_id, last_ip, ua, first_seen, last_seen, visits, active)
          VALUES ('', '', ?, 'guest', ?, ?, ?, ?, ?, ?, 1, 1)`,
-      ).run(`زائر ${info.guestId.slice(0, 6)}`, now, info.guestId, info.ip, ua, now, now);
+      ).run(label, now, info.guestId, info.ip, ua, now, now);
+    }
+    // The name the visitor typed belongs on their row: the panel then shows the
+    // person instead of the label the platform made up. Runs on every page view
+    // and only writes when the stored name is different.
+    const typed = (info.name || "").trim().slice(0, 40);
+    if (typed) {
+      db.prepare(
+        "UPDATE users SET display_name = ? WHERE guest_id = ? AND role = 'guest' AND display_name <> ?",
+      ).run(typed, info.guestId, typed);
     }
   }
 

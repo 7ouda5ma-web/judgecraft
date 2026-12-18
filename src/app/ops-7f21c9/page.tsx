@@ -98,17 +98,20 @@ export default async function AdminDashboard() {
     )
     .all() as { verdict: string; created_at: number; title_ar: string; display_name: string }[];
 
-  const cards: { label: string; value: number }[] = [
-    { label: "الصناديق", value: counts.boxes },
-    { label: "المواد", value: counts.materials },
-    { label: "المسائل", value: counts.problems },
-    { label: "الزوار", value: counts.guests },
-    { label: "الحسابات", value: counts.accounts },
-    { label: "الطلاب", value: counts.students },
+  // Every number that names a page is a door to that page: pressing it opens
+  // the tab it counts, instead of answering with a bubble that says where the
+  // details are.
+  const cards: { label: string; value: number; href?: string }[] = [
+    { label: "الصناديق", value: counts.boxes, href: "/ops-7f21c9/boxes" },
+    { label: "المواد", value: counts.materials, href: "/ops-7f21c9/materials" },
+    { label: "المسائل", value: counts.problems, href: "/ops-7f21c9/problems" },
+    { label: "الزوار", value: counts.guests, href: "/ops-7f21c9/visitors" },
+    { label: "الحسابات", value: counts.accounts, href: "/ops-7f21c9/users" },
+    { label: "الطلاب", value: counts.students, href: "/ops-7f21c9/visitors" },
     { label: "المحاولات", value: counts.submissions },
     { label: "الأخطاء المصنّفة", value: counts.mistakes },
-    { label: "الملفات", value: counts.uploads },
-    { label: "المشرفون", value: counts.admins },
+    { label: "الملفات", value: counts.uploads, href: "/ops-7f21c9/uploads" },
+    { label: "المشرفون", value: counts.admins, href: "/ops-7f21c9/admins" },
   ];
 
   return (
@@ -132,12 +135,19 @@ export default async function AdminDashboard() {
       <AdminNav active="/ops-7f21c9" />
 
       <div className="admin-stats">
-        {cards.map((card) => (
-          <div key={card.label} className="card admin-stat">
-            <div className="tiny muted">{card.label}</div>
-            <div className="admin-stat-num">{card.value}</div>
-          </div>
-        ))}
+        {cards.map((card) =>
+          card.href ? (
+            <Link key={card.label} href={card.href} className="card admin-stat admin-stat-link">
+              <div className="tiny muted">{card.label}</div>
+              <div className="admin-stat-num">{card.value}</div>
+            </Link>
+          ) : (
+            <div key={card.label} className="card admin-stat">
+              <div className="tiny muted">{card.label}</div>
+              <div className="admin-stat-num">{card.value}</div>
+            </div>
+          ),
+        )}
       </div>
 
       <div className="admin-pairs">

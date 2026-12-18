@@ -135,6 +135,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const settings = getSettings();
   const tokens = tokensFromSettings(settings);
   const head = await headers();
+  // A guest who typed their name keeps it on their own row, so the admin table
+  // shows the person. The cookie is the source; the row follows it.
+  const guestNameRaw = (await cookies()).get("jc_guest_name")?.value ?? "";
+  let guestName: string | undefined;
+  try {
+    guestName = guestNameRaw ? decodeURIComponent(guestNameRaw) : undefined;
+  } catch {
+    guestName = undefined;
+  }
   const guestId = head.get("x-jc-guest");
   if (guestId) {
     try {
@@ -142,6 +151,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         guestId,
         ip: (head.get("x-forwarded-for") || "").split(",").pop()?.trim() || head.get("x-real-ip") || "",
         userAgent: head.get("user-agent") || "",
+        name: guestName,
       });
     } catch {
       /* tracking must never break a page */
@@ -173,15 +183,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   const user = await currentUser();
-  // A guest has no account, so the name they typed on their first visit is kept
-  // in a cookie and used to greet them by name, the same way a member is greeted.
-  const guestNameRaw = user ? "" : ((await cookies()).get("jc_guest_name")?.value ?? "");
-  let guestName: string | undefined;
-  try {
-    guestName = guestNameRaw ? decodeURIComponent(guestNameRaw) : undefined;
-  } catch {
-    guestName = undefined;
-  }
   // The base theme every visitor gets is the one saved from the dashboard, and
   // only that one. The switch in the header is held in memory by ViewControls:
   // it is never stored, never sent and never reaches another browser, and every

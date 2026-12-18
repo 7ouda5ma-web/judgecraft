@@ -33,7 +33,9 @@ export async function POST(request: Request) {
   // The visitor's own row gets the name they typed, so the admin table shows the
   // person instead of the label the platform made up. The row is keyed by the
   // visitor id, not by an email: a guest has no email.
-  const guestId = store.get(GUEST_COOKIE)?.value;
+  const cookieHeader = request.headers.get("cookie") ?? "";
+  const guestId =
+    store.get(GUEST_COOKIE)?.value || /(?:^|;\s*)jc_guest=([A-Za-z0-9_-]{16,64})/.exec(cookieHeader)?.[1] || "";
   if (guestId) {
     try {
       const db = getDb();
