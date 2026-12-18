@@ -1047,6 +1047,12 @@ a:hover { opacity: 0.92; }
 @media (max-width: 560px) {
   /* On a phone the switch is the globe alone: the header has no room for a word. */
   .lang-btn .lang-label { display: none; }
+  /* One floating control on a small screen, not two: the text pill next to the
+     assistant button was landing on the statement headings. The round assistant
+     button still opens the same panel, which carries the quick help links. */
+  .dock > .btn.btn-ghost { display: none; }
+  /* And the end of the page always clears the button that is left. */
+  .main { padding-bottom: 96px; }
 }
 .lang-fail {
   width: 6px;
