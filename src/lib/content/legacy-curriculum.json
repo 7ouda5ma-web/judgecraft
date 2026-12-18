@@ -2,7 +2,7 @@
  {
   "slug": "track-basics-cpp",
   "titleAr": "أساسيات البرمجة و++C",
-  "subtitleAr": "Introduction to CS & C++ · C++ fundamentals · C basics · CSES Handbook",
+  "subtitleAr": "مقدمة في علوم الحاسب و++C · أساسيات C++ · أساسيات C · كتاب CSES",
   "descriptionAr": "من أول سطر كود لبناء برامج ++C: مقدمة علوم الحاسب، المتغيرات، الشروط، الدوال، وأساسيات لغة C.",
   "color": "#4f7cff",
   "icon": "code",
@@ -4196,7 +4196,7 @@
  {
   "slug": "track-loops-arrays",
   "titleAr": "الحلقات والدوال والمصفوفات",
-  "subtitleAr": "Loops · Functions · Arrays · Python foundations",
+  "subtitleAr": "الحلقات · الدوال · المصفوفات · أساسيات Python",
   "descriptionAr": "الحلقات والتكرار والدوال والمصفوفات، ومعاها دروس بايثون الأساسية.",
   "color": "#e0b23c",
   "icon": "bolt",
@@ -6169,7 +6169,7 @@
  {
   "slug": "track-prefix-binary",
   "titleAr": "البادئات والترددات والبحث الثنائي",
-  "subtitleAr": "Frequency Array · Prefix Sum · Binary Search · CP reference books",
+  "subtitleAr": "مصفوفة الترددات · المجاميع البادئة · البحث الثنائي · مراجع المسابقات",
   "descriptionAr": "مصفوفة التردد والمجموع التراكمي والبحث الثنائي، مع كتب مرجعية في البرمجة التنافسية.",
   "color": "#2f9e6e",
   "icon": "chart",
@@ -8167,7 +8167,7 @@
  {
   "slug": "track-cyber-practice",
   "titleAr": "الأمن السيبراني والمهارات العملية",
-  "subtitleAr": "Cybersecurity academy · Labs · Code Battles · Challenges",
+  "subtitleAr": "أكاديمية الأمن السيبراني · معامل · معارك كود · تحديات",
   "descriptionAr": "أكاديمية الأمن السيبراني مع معامل الفيشنج ومعارك الكود والتحديات اليومية والمسابقات.",
   "color": "#d1584f",
   "icon": "shield",
@@ -9950,7 +9950,7 @@
  {
   "slug": "track-paths-exams",
   "titleAr": "المسارات والامتحانات والشارات",
-  "subtitleAr": "Career roadmaps · Badges · Assignments · Quizzes & final exams",
+  "subtitleAr": "خرائط المسار المهني · الشارات · الواجبات · الكويزات والامتحانات النهائية",
   "descriptionAr": "المسارات المهنية والشارات والواجبات، وكل كويزات الفصول والامتحانات النهائية.",
   "color": "#c9a227",
   "icon": "route",

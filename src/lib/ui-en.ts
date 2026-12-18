@@ -530,6 +530,13 @@ export const UI_EN: Record<string, string> = {
   "مؤشران": "Two pointers",
   "بدون موضوع": "No topic",
 
+  // --- box subtitles, which now read in Arabic on the home page ---
+  "مقدمة في علوم الحاسب و++C · أساسيات C++ · أساسيات C · كتاب CSES": "Introduction to CS & C++ · C++ fundamentals · C basics · CSES Handbook",
+  "الحلقات · الدوال · المصفوفات · أساسيات Python": "Loops · Functions · Arrays · Python foundations",
+  "مصفوفة الترددات · المجاميع البادئة · البحث الثنائي · مراجع المسابقات": "Frequency array · Prefix sums · Binary search · Contest reference books",
+  "أكاديمية الأمن السيبراني · معامل · معارك كود · تحديات": "Cybersecurity academy · Labs · Code battles · Challenges",
+  "خرائط المسار المهني · الشارات · الواجبات · الكويزات والامتحانات النهائية": "Career roadmaps · Badges · Assignments · Quizzes and final exams",
+
 };
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
