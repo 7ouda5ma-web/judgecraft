@@ -200,7 +200,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           nonce={head.get("x-nonce") || undefined}
           dangerouslySetInnerHTML={{
             __html:
-              "try{var s=JSON.parse(sessionStorage.getItem('jc_view')||'null');if(s&&s.mode){var r=document.documentElement;r.dataset.theme=s.mode;r.style.colorScheme=s.mode;var v=s.vars||{};for(var k in v){if(Object.prototype.hasOwnProperty.call(v,k))r.style.setProperty(k,v[k]);}}}catch(e){}",
+              "try{var s=JSON.parse(sessionStorage.getItem('jc_view_v2')||'null');if(s&&s.mode){var r=document.documentElement;r.dataset.theme=s.mode;r.style.colorScheme=s.mode;var v=s.vars||{};for(var k in v){if(Object.prototype.hasOwnProperty.call(v,k))r.style.setProperty(k,v[k]);}}}catch(e){}",
           }}
         />
         <style dangerouslySetInnerHTML={{ __html: themeCss(palette) }} />

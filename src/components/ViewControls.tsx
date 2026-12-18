@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { MODE_PALETTES, themeVars, type ThemeMode } from "@/lib/theme";
 
 const VARIANTS = {
@@ -9,7 +9,7 @@ const VARIANTS = {
 };
 
 type Mode = "light" | "dark";
-const KEY = "jc_view";
+const KEY = "jc_view_v2";
 
 /**
  * سلّم الدرجات اللي شريط السطوع بيمشي عليه، مرتّب من أقل سطوع لأعلاه:
@@ -46,6 +46,10 @@ export default function ViewControls() {
   const [variant, setVariant] = useState(0);
   const [brightness, setBrightness] = useState(100);
   const [open, setOpen] = useState(false);
+  // Only a press from the visitor is worth remembering. Applying the server's
+  // own theme on mount is not a choice, and storing it would pin this session
+  // to a theme the site may no longer have.
+  const touched = useRef(false);
 
   useEffect(() => {
     try {
@@ -77,6 +81,7 @@ export default function ViewControls() {
     // text out or bury the controls. The colour shift above does the rest.
     const filterPct = Math.round(100 + (brightness - 100) * 0.2);
     root.style.filter = brightness === 100 ? "" : `brightness(${Math.min(106, Math.max(92, filterPct))}%)`;
+    if (!touched.current) return;
     try {
       // Session storage, not local storage and not a cookie: the switch is for
       // this visit only. The values are kept alongside so the next page can
@@ -116,6 +121,7 @@ export default function ViewControls() {
                 onClick={() => {
                   // Pressing the mode you are already in walks to its next
                   // palette; pressing the other one switches mode.
+                  touched.current = true;
                   if (mode === item) setVariant((current) => current + 1);
                   else {
                     setMode(item as ThemeMode);
@@ -137,7 +143,10 @@ export default function ViewControls() {
             min={60}
             max={130}
             value={brightness}
-            onChange={(event) => setBrightness(Number(event.target.value))}
+            onChange={(event) => {
+              touched.current = true;
+              setBrightness(Number(event.target.value));
+            }}
           />
         </div>
       ) : null}
