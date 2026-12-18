@@ -1498,5 +1498,155 @@
     "a2": "عدد طرق n = طرق n-1 + طرق n-2 (دومينو رأسي أو اتنين أفقيين).",
     "e1": "The last two columns decide the ways.",
     "e2": "The ways for n are the ways for n-1 plus n-2: one vertical domino or two lying ones."
+  },
+  "min-jumps-array": {
+    "a1": "كل موضع بيقولك لأي مدى تقدر توصل منه.",
+    "a2": "امشي بالموجات: احتفظ بأبعد موضع تقدر توصله بعدد قفزات معروف، وكل ما تخلص المدى زوّد قفزة.",
+    "e1": "Each position tells you how far it can reach.",
+    "e2": "Walk in waves: keep the farthest reach with the jumps used, and add a jump each time the current range ends."
+  },
+  "frog-jump-min-cost": {
+    "a1": "كل حجر ليه أقل تكلفة للوصول، والقرار من الحجر اللي قبله أو اللي قبله باتنين.",
+    "a2": "احسب من أول حجر: أقل تكلفة للحجر i هي الأقل من (i-1) و(i-2) زائد فرق الارتفاع.",
+    "e1": "Each stone has a cheapest way to reach it, from the one before or the one before that.",
+    "e2": "Work forward: the cost at stone i is the cheaper of i-1 and i-2 plus the height gap."
+  },
+  "longest-alternating-subsequence": {
+    "a1": "المهم إشارة الفرق، مش قيمة الفرق.",
+    "a2": "امشي واحتفظ بأطول تتابع بينتهي بزيادة وأطول تتابع بينتهي بنقص.",
+    "e1": "The sign of the gap matters, not its size.",
+    "e2": "Walk keeping the longest ending in a rise and the longest ending in a fall."
+  },
+  "bfs-distances": {
+    "a1": "المسافة بعدد الأضلاع، فالانتشار طبقة طبقة هو الطبيعي.",
+    "a2": "ابدأ من البداية، وكل جار لم يتزار بعد خد مسافته = مسافة الحالي + 1.",
+    "e1": "Distance is counted in edges, so spreading layer by layer fits.",
+    "e2": "Start from the source, and every unvisited neighbour takes the current distance plus one."
+  },
+  "count-islands": {
+    "a1": "الجزيرة خلايا 1 متصلة أفقي أو رأسي.",
+    "a2": "كل مرة تلاقي 1 مش متزار، اعدّ جزيرة وامسح كل المتصل بيه.",
+    "e1": "An island is 1s connected sideways or up and down.",
+    "e2": "Each time you meet an unvisited 1, count an island and clear everything connected to it."
+  },
+  "flood-fill-area": {
+    "a1": "المطلوب مساحة المنطقة المتصلة بخلية البداية.",
+    "a2": "ابدأ من الخلية وامش على كل جار 1 لم يتزار وعدّهم.",
+    "e1": "The area connected to the starting cell is wanted.",
+    "e2": "Start at that cell, walk every unvisited 1 next to it, and count them."
+  },
+  "bipartite-check": {
+    "a1": "كل ضلع لازم يوصل بين لونين مختلفين.",
+    "a2": "لوّن العقدة الأولى، وأي جار خد اللون العكس، ولو لقيت جار بنفس اللون يبقى NO.",
+    "e1": "Every edge must join two different colours.",
+    "e2": "Colour the first node, give each neighbour the opposite colour, and a neighbour with the same colour means NO."
+  },
+  "undirected-cycle-check": {
+    "a1": "دايرة معناها إنك توصل لعقدة شفتها قبل كده من غير الضلع اللي جيت منه.",
+    "a2": "امش على المكونات، ولو لقيت جار متزار ومش الأب يبقى فيه دايرة.",
+    "e1": "A cycle means reaching a node you already saw, other than the edge you came from.",
+    "e2": "Walk the components; a visited neighbour that is not the parent means a cycle."
+  },
+  "is-tree-check": {
+    "a1": "الشجرة = متصلة + مفيهاش دواير، وعدد الأضلاع بيساعد.",
+    "a2": "لو عدد الأضلاع ≠ n-1 يبقى NO، وإلا اتأكد إنها متصلة ومفيهاش دايرة.",
+    "e1": "A tree is connected with no cycles, and the edge count helps.",
+    "e2": "If the edge count is not n-1 it is NO; otherwise confirm it is connected and cycle-free."
+  },
+  "maze-shortest-path": {
+    "a1": "أقصر عدد خطوات، مش أي طريق.",
+    "a2": "انتشار طبقة طبقة من S، وأول ما توصل E يكون أقصر طريق.",
+    "e1": "The fewest steps, not any path.",
+    "e2": "Spread layer by layer from S; the first time E is reached is the shortest path."
+  },
+  "dsu-component-count": {
+    "a1": "الربط بيقلل عدد المكونات.",
+    "a2": "ابدأ بـn مكونات، وكل ربط بين مكونين مختلفين يقلل العدد بواحد.",
+    "e1": "Joining things reduces the number of components.",
+    "e2": "Start with n components; each join between two different components drops the count by one."
+  },
+  "count-components-after-unions": {
+    "a1": "الربط المتكرر مبيزودش مكونات.",
+    "a2": "اربط كل الأضلاع وعدّ الجذور المختلفة.",
+    "e1": "Repeated joins do not add components.",
+    "e2": "Join every edge, then count the distinct roots."
+  },
+  "path-exists-query": {
+    "a1": "أسئلة كتير على نفس الجراف.",
+    "a2": "اربط كل الأضلاع مرة واحدة، وبعدها السؤال بقى: نفس المكون؟",
+    "e1": "Many questions over the same graph.",
+    "e2": "Join every edge once; then each question is just whether the two share a component."
+  },
+  "count-bits-range": {
+    "a1": "عدّ البتات لكل عدد لوحده بطيء.",
+    "a2": "لكل بت، احسب كام مرة بيتكرر من 1 لـn بدورة منتظمة.",
+    "e1": "Counting bits per number is too slow.",
+    "e2": "For each bit position, work out how often it repeats from 1 to n in its regular cycle."
+  },
+  "prime-factorization": {
+    "a1": "المطلوب العوامل الأولية المختلفة، مش كل القواسم.",
+    "a2": "اقسم على كل قاسم أولي لحد جذر n، ولو فضل أكبر من 1 يبقى عامل أولي.",
+    "e1": "The distinct prime factors are wanted, not every divisor.",
+    "e2": "Divide by each prime up to the square root of n; anything above 1 left over is prime too."
+  },
+  "euler-totient": {
+    "a1": "المطلوب الأعداد اللي مالهاش قاسم مشترك مع n.",
+    "a2": "حلّل n لعوامله الأولية، واطرح نسبة 1/p لكل عامل.",
+    "e1": "The numbers sharing no divisor with n are wanted.",
+    "e2": "Factor n, then remove a 1/p share for each distinct prime p."
+  },
+  "xor-of-range": {
+    "a1": "XOR تراكمي من 1 لـx فيه نمط بيتكرر كل 4.",
+    "a2": "احسب xor(0..x) بالنمط، وخد xor(l..r) = xor(0..r) ^ xor(0..l-1).",
+    "e1": "The running XOR from 1 to x repeats in a pattern every 4.",
+    "e2": "Get xor(0..x) from the pattern, then xor(l..r) is xor(0..r) XOR xor(0..l-1)."
+  },
+  "modular-inverse": {
+    "a1": "المطلوب عدد يضرب في a ويدّي 1 بالباقي.",
+    "a2": "بما إن p أولي، استخدم القوة p-2 بالباقي.",
+    "e1": "A number that multiplies a to give 1 modulo p is wanted.",
+    "e2": "Since p is prime, use the power p-2 modulo p."
+  },
+  "max-and-pair": {
+    "a1": "AND بيكبر لما البتات المشتركة تزيد.",
+    "a2": "ابنِ الناتج بت بت: جرّب تضيف بت وشوف فيه اتنين عندهم الناتج ده.",
+    "e1": "AND grows as more bits are shared.",
+    "e2": "Build the answer bit by bit: try adding a bit and check whether two numbers still carry it."
+  },
+  "min-xor-pair": {
+    "a1": "أصغر XOR بيجي من أقرب قيمتين بعد الترتيب.",
+    "a2": "رتّب، وخد XOR بين كل عنصر واللي بعده.",
+    "e1": "The smallest XOR comes from the two closest values after sorting.",
+    "e2": "Sort, then XOR each element with the one after it."
+  },
+  "count-odd-divisors": {
+    "a1": "القواسم بتيجي أزواج، فالفردي بس اللي بيفضل لوحده.",
+    "a2": "عدد القواسم الفردية هو عدد قواسم الجزء الفردي من العدد.",
+    "e1": "Divisors come in pairs, so only odd ones stand alone.",
+    "e2": "The odd divisors are the divisors of the odd part of the number."
+  },
+  "is-square-free": {
+    "a1": "المربع الكامل بيقسم n لو فيه عامل أولي متكرر.",
+    "a2": "حلّل n، ولو أي عامل اتكرر يبقى NO.",
+    "e1": "A square divides n when a prime factor repeats.",
+    "e2": "Factor n; if any prime repeats the answer is NO."
+  },
+  "sum-absolute-differences": {
+    "a1": "جمع كل الأزواج مباشرة بطيء.",
+    "a2": "رتّب، وكل عنصر بيساهم بمعامل بيتزايد؛ احسب بالتراكمي.",
+    "e1": "Adding every pair directly is too slow.",
+    "e2": "Sort, then each element contributes with a growing weight; work it out from the running total."
+  },
+  "count-perfect-numbers": {
+    "a1": "الأعداد المثالية قليلة جدًا في المدى.",
+    "a2": "احسب مجموع القواسم الحقيقية لكل عدد لحد n، وعدّ اللي يساوي نفسه.",
+    "e1": "Perfect numbers are very few in any range.",
+    "e2": "Work out the proper-divisor sum for each number up to n and count the ones equal to themselves."
+  },
+  "binary-to-gray": {
+    "a1": "القانون مكتوب في المسألة.",
+    "a2": "n ^ (n >> 1) هو الحل مباشرة.",
+    "e1": "The formula is given in the problem.",
+    "e2": "n XOR (n shifted right by one) is the answer directly."
   }
 }
