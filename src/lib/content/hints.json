@@ -940,5 +940,125 @@
     "a2": "خد k بالنسبة للطول، وآخر k عنصر بييجوا في الأول.",
     "e1": "k can be larger than the length.",
     "e2": "Reduce k by the length, and the last k elements come first."
+  },
+  "range-sum": {
+    "a1": "q استعلامات من نفس النوع، فالتجميع من الأول كل مرة هيتعب.",
+    "a2": "مجموع 1..x ليه قانون جاهز؛ ومجموع l..r = مجموع 1..r ناقص مجموع 1..(l-1).",
+    "e1": "q questions of the same kind, so summing from scratch each time will not do.",
+    "e2": "The sum 1..x has a closed form; l..r is the sum to r minus the sum to l-1."
+  },
+  "fib-mod": {
+    "a1": "الحساب التكراري البسيط هيعيد نفس الشغل ملايين المرات.",
+    "a2": "احسب من الصغير للكبير، وخد الباقي عند كل خطوة، وخزّن آخر قيمتين بس.",
+    "e1": "The naive recursion repeats the same work millions of times.",
+    "e2": "Go from small to large, keep the remainder at every step, and hold only the last two values."
+  },
+  "divisors-count": {
+    "a1": "القواسم بتيجي أزواج: لو d يقسم n يبقى n/d كمان.",
+    "a2": "كفاية تدور لحد جذر n، وكل قاسم تلاقيه بيضيف اتنين، إلا لو كان هو الجذر.",
+    "e1": "Divisors come in pairs: if d divides n then so does n/d.",
+    "e2": "Searching up to the square root of n is enough; each divisor adds two, except the root itself."
+  },
+  "tf-ex-cpp-max": {
+    "a1": "محتاج القيمة الأكبر وعدد مراتها في نفس الدورة.",
+    "a2": "لما تلاقي أكبر جديد صفّر العدّاد، ولما تلاقي نفس الأكبر زوّده.",
+    "e1": "The largest value and its count come from one pass.",
+    "e2": "Reset the count when a new largest appears, and bump it when you meet the same largest."
+  },
+  "tf-chal-daily-1": {
+    "a1": "فلترة الأول، وبعدين متوسط على اللي عدّى الفلتر.",
+    "a2": "اجمع اللي أكبر من أو يساوي 70 وعدّه، ولو العدّاد صفر اطبع 0.0.",
+    "e1": "Filter first, then average what passed.",
+    "e2": "Add the ones at 70 or above and count them; print 0.0 when the count is zero."
+  },
+  "tf-chal-weekly-1": {
+    "a1": "المصفوفة مرتبة، فاستخدم الترتيب بدل ما تجرب كل الأزواج.",
+    "a2": "مؤشرين من الطرفين: لو المجموع صغير حرّك الشمال، ولو كبير حرّك اليمين.",
+    "e1": "The array is sorted, so use that instead of trying every pair.",
+    "e2": "Two pointers from the ends: move the left up when the sum is small, the right down when it is large."
+  },
+  "tf-cotd-py-clamp": {
+    "a1": "المدى شامل الطرفين، والشرط إن العدد بينهم.",
+    "a2": "امشي على الأعداد وزوّد اللي بين 10 و100.",
+    "e1": "The range includes both ends.",
+    "e2": "Walk the numbers and add the ones between 10 and 100."
+  },
+  "tf-cotd-cpp-freq": {
+    "a1": "المطلوب تاني قيمة مختلفة، مش تاني عنصر.",
+    "a2": "شيل التكرار، رتّب، وخد التاني؛ ولو مفيش اطبع -1.",
+    "e1": "The second distinct value, not the second element.",
+    "e2": "Drop duplicates, sort, take the second; print -1 if there is none."
+  },
+  "tf-cotd-c-minmax": {
+    "a1": "دورة واحدة تجيب الطرفين.",
+    "a2": "احتفظ بالأكبر والأصغر، واطبع الفرق.",
+    "e1": "One pass gets both ends.",
+    "e2": "Keep the largest and the smallest, then print the difference."
+  },
+  "tf-cotd-sec-headers": {
+    "a1": "المطلوب عدّ العناوين المطلوبة اللي ظهرت، مش كل سطر.",
+    "a2": "خزّن العناوين المطلوبة في مجموعة، وكل سطر شوفه لو واحد منهم.",
+    "e1": "Count the required headers that appear, not every line.",
+    "e2": "Keep the required names in a set and check each line against it."
+  },
+  "tf-battle-anagram-py": {
+    "a1": "نفس الحروف بنفس العدد، بأي ترتيب.",
+    "a2": "رتّب حروف الكلمتين وقارن، أو قارن عدّادات الحروف.",
+    "e1": "Same letters, same counts, any order.",
+    "e2": "Sort the letters of both and compare, or compare letter counts."
+  },
+  "tf-battle-cidr-sec": {
+    "a1": "لكل IP عدّاد لوحده، والمطلوب اللي عدّاده أكبر من 2.",
+    "a2": "عدّ حالات 401 لكل IP، وبعدين رتّب الأسماء اللي عدّت الحد.",
+    "e1": "Each IP gets its own counter, and only those above 2 qualify.",
+    "e2": "Count 401s per IP, then sort the ones over the limit."
+  },
+  "tf-comp-algo-sprint": {
+    "a1": "المطلوب عدد القيم المختلفة وأكبرها، مش المصفوفة كلها.",
+    "a2": "حط القيم في مجموعة، وبعدين خد الحجم والأكبر.",
+    "e1": "The number of distinct values and the biggest one, not the whole array.",
+    "e2": "Put the values in a set, then take its size and its maximum."
+  },
+  "tf-comp-sec-triage": {
+    "a1": "المطلوب مستخدمين مختلفين، مش عدد السطور.",
+    "a2": "حط المستخدمين اللي حالتهم 401 في مجموعة وعدّ حجمها.",
+    "e1": "Distinct users, not lines.",
+    "e2": "Put the users with status 401 in a set and count its size."
+  },
+  "pair-sum-count": {
+    "a1": "كل زوج بيتحسب مرة واحدة، والترتيب مهم.",
+    "a2": "عدّ تكرار كل قيمة، وكل قيمة x دور على k-x، وخد بالك من العدّ المزدوج.",
+    "e1": "Each pair counts once, and order matters.",
+    "e2": "Count the occurrences of each value, look for k-x for each x, and avoid counting a pair twice."
+  },
+  "range-add-queries": {
+    "a1": "q إضافات على مدى، فالتعديل عنصر عنصر هيكون بطيء.",
+    "a2": "سجّل بداية ونهاية كل إضافة في مصفوفة فروق، وبعدين اجمعها تراكميًا في الآخر.",
+    "e1": "q range additions, so editing element by element will be slow.",
+    "e2": "Record each addition's start and end in a difference array, then take a running total at the end."
+  },
+  "longest-run": {
+    "a1": "سلسلة متساوية ورا بعض، مش تكرار متفرق.",
+    "a2": "عدّ وانت ماشي، وصفّر أول ما القيمة تتغير، واحتفظ بأطول عدّ.",
+    "e1": "Equal values in a row, not scattered repeats.",
+    "e2": "Count as you walk, reset when the value changes, and keep the longest count."
+  },
+  "merge-two-sorted": {
+    "a1": "الاتنين مرتبتين، فمش محتاج ترتيب جديد.",
+    "a2": "امشي على الاتنين مع بعض، وخد الأصغر في كل خطوة، وكمّل اللي فضل في الآخر.",
+    "e1": "Both are sorted, so no fresh sort is needed.",
+    "e2": "Walk both together taking the smaller each step, then append whatever is left."
+  },
+  "binary-search-first": {
+    "a1": "الترتيب بيسمحلك تتخطى نص المصفوفة كل مرة.",
+    "a2": "نصّف المدى، ولو الوسط = x كمّل ناحية الشمال عشان تجيب أول موضع.",
+    "e1": "The order lets you skip half the array each time.",
+    "e2": "Halve the range, and when the middle equals x keep going left to find the first position."
+  },
+  "count-at-most": {
+    "a1": "الترتيب بيسمحلك تعرف عدد الأصغر من x من موضع واحد.",
+    "a2": "دوّر على أول موضع أكبر من x، واللي قبله هو الإجابة.",
+    "e1": "The order lets one position tell you how many are below x.",
+    "e2": "Find the first position holding something bigger than x; everything before it is the answer."
   }
 }
