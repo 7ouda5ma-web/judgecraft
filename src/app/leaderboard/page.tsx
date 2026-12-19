@@ -26,7 +26,7 @@ export default async function LeaderboardPage() {
       <div className="section-head">
         <h1 className="h2">المتصدرون</h1>
         <span className="spacer" />
-        <span className="chip tiny"><span className="mono">{stats.submissions}</span> إرسالًا حتى الآن</span>
+        <span className="chip tiny"><span className="mono">{stats.submissions}</span> محاولة حتى الآن</span>
       </div>
 
       {mine ? (
@@ -51,7 +51,7 @@ export default async function LeaderboardPage() {
             </div>
           </div>
           <div className="empty">
-            الترتيب بيبدأ من أول حل مقبول. كل إرسال بيتحسب لصاحبه على طول، والتقييم بيطلع وينزل مع الحل والأخطاء.
+            الترتيب بيبدأ من أول حل مقبول. كل محاولة بتتحسب لصاحبها على طول، والتقييم بيطلع وينزل مع الحل والأخطاء.
           </div>
         </div>
       ) : (

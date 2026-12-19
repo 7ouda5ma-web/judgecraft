@@ -636,6 +636,8 @@ html[data-theme="light"] .btn-gold { color: #1b1408; }
 
 /* The three header icons keep their order and size on every width. */
 .header-menu, .view-controls, .header-inner .icon-btn { flex: 0 0 auto; }
+/* The header call to action is one line in every language and never wraps. */
+.header-cta { white-space: nowrap; flex: 0 0 auto; }
 
 /* Menu, brightness and (for the owner) settings, grouped at the header's left edge. */
 .header-icons { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; flex-direction: row-reverse; }

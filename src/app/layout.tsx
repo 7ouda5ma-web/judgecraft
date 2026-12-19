@@ -116,7 +116,7 @@ const NAV = [
   { href: "/problems", label: "المسائل", icon: "problems" },
   { href: "/contests", label: "المسابقات", icon: "contests" },
   { href: "/submissions", label: "محاولاتي", icon: "attempts" },
-  { href: "/leaderboard", label: "المتصدرين", icon: "board" },
+  { href: "/leaderboard", label: "المتصدرون", icon: "board" },
   { href: "/exams", label: "الامتحانات", icon: "exams" },
   { href: "/weakness", label: "خريطة أخطائي", icon: "weakness" },
   { href: "/badges", label: "شاراتي", icon: "badges" },

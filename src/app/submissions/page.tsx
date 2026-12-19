@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "محاولاتي",
-  description: "كل إرسالاتك على JudgeCraft مع الحكم والزمن.",
+  description: "كل محاولاتك على JudgeCraft مع الحكم والزمن.",
   alternates: { canonical: "/submissions" },
 };
 
@@ -46,7 +46,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps) {
       <div className="section-head">
         <h1 className="h2">محاولاتي</h1>
         <span className="spacer" />
-        <span className="chip tiny">{rows.length} إرسالًا</span>
+        <span className="chip tiny">{rows.length} محاولة</span>
       </div>
       <div className="filter-group">
         {FILTERS.map((item) => (
@@ -62,7 +62,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps) {
       </div>
       {rows.length === 0 ? (
         <div className="empty-card">
-          <h2>لا توجد محاولات بعد</h2>
+          <h2>مفيش محاولات لسه</h2>
           <p>أرسل حلًا لأي مسألة وسيظهر هنا حكمه وزمنه وعدد الاختبارات التي نجح فيها.</p>
           <div className="row" style={{ justifyContent: "center", marginTop: 14 }}>
             <Link href="/problems" className="btn btn-gold btn-sm">
