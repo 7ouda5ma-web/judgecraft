@@ -69,6 +69,14 @@ export default function Workspace(props: Props) {
   // The runner has a short queue: after a moment of waiting the button says
   // so, and a busy platform reads as "wait your turn" instead of a frozen page.
   const [waiting, setWaiting] = useState(false);
+
+  // The floating helper can only talk about the code if it can see it: the
+  // editor publishes what it holds, and nothing leaves the browser until the
+  // student asks the helper a question.
+  useEffect(() => {
+    const store = window as unknown as { jcWorkspace?: { slug: string; language: string; code: string; verdict: string } };
+    store.jcWorkspace = { slug, language, code, verdict: (result as { verdict?: string } | null)?.verdict ?? "" };
+  }, [slug, language, code, result]);
   const [error, setError] = useState<string | null>(null);
   // The custom input starts empty on purpose: what runs is exactly what the
   // student typed, never the example from the statement.

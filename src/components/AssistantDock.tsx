@@ -97,7 +97,19 @@ export default function AssistantDock() {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question, history, page: window.location.pathname }),
+        body: JSON.stringify({
+          question,
+          history,
+          page: window.location.pathname,
+          ...(() => {
+            const store = window as unknown as {
+              jcWorkspace?: { slug: string; language: string; code: string; verdict: string };
+            };
+            const workspace = store.jcWorkspace;
+            if (!workspace) return {};
+            return { code: workspace.code, language: workspace.language, verdict: workspace.verdict };
+          })(),
+        }),
       });
       const data = (await response.json()) as { reply?: string; error?: string };
       if (!response.ok || !data.reply) {

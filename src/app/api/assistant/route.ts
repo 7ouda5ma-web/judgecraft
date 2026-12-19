@@ -10,6 +10,9 @@ interface Body {
   question?: string;
   history?: ChatTurn[];
   page?: string;
+  code?: string;
+  language?: string;
+  verdict?: string;
 }
 
 /** Only a path is kept: nothing from the query string or the browser reaches the model. */
@@ -48,6 +51,17 @@ export async function POST(request: Request) {
   const question = (body.question ?? "").trim().slice(0, 1200);
   if (question.length < 2) return NextResponse.json({ error: "اكتب سؤالك أولًا." }, { status: 400, headers });
 
+  // The student's own editor, when they are on a problem page: it lets the
+  // helper talk about their code and their last verdict instead of guessing.
+  const code = typeof body.code === "string" ? body.code.slice(0, 1500) : "";
+  const language = typeof body.language === "string" ? body.language.slice(0, 12) : "";
+  const verdict = typeof body.verdict === "string" ? body.verdict.slice(0, 24) : "";
+  const codeLine = code.trim()
+    ? `كود الطالب في المحرر دلوقتي (${language || "لغة غير معروفة"}):\n${code}\nآخر نتيجة إرسال: ${verdict || "لم يرسل بعد"}.`
+    : verdict
+      ? `آخر نتيجة إرسال للطالب: ${verdict}.`
+      : "";
+
   const history: ChatTurn[] = Array.isArray(body.history)
     ? body.history
         .filter((turn) => (turn.role === "user" || turn.role === "assistant") && typeof turn.content === "string")
@@ -59,6 +73,7 @@ export async function POST(request: Request) {
     [
       { role: "assistant", content: ASSISTANT_SYSTEM_PROMPT },
       { role: "assistant", content: pageLine(body.page) },
+      ...(codeLine ? [{ role: "assistant" as const, content: codeLine }] : []),
       ...history,
       { role: "user", content: question },
     ],
