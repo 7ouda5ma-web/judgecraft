@@ -9,6 +9,14 @@ export const maxDuration = 60;
 interface Body {
   question?: string;
   history?: ChatTurn[];
+  page?: string;
+}
+
+/** Only a path is kept: nothing from the query string or the browser reaches the model. */
+function pageLine(page: string | undefined): string {
+  const path = (page ?? "").split("?")[0].split("#")[0].slice(0, 120).replace(/[^\w\-/\u0600-\u06FF]/g, "");
+  if (!path || path === "/") return "الصفحة الحالية: الرئيسية.";
+  return `الصفحة الحالية: ${path}.`;
 }
 
 /** The general helper: explains ideas and reviews code, without the coach's guard. */
@@ -48,7 +56,12 @@ export async function POST(request: Request) {
     : [];
 
   const { text } = await askModel(
-    [{ role: "assistant", content: ASSISTANT_SYSTEM_PROMPT }, ...history, { role: "user", content: question }],
+    [
+      { role: "assistant", content: ASSISTANT_SYSTEM_PROMPT },
+      { role: "assistant", content: pageLine(body.page) },
+      ...history,
+      { role: "user", content: question },
+    ],
     400,
   );
 

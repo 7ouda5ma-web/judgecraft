@@ -18,6 +18,30 @@ export default function AssistantDock() {
   const [help, setHelp] = useState(false);
   const pending = useRef<string | null>(null);
 
+  // The conversation survives a refresh: it is the student's own thread, kept on
+  // this browser only, and nothing is sent anywhere until they ask again.
+  const STORE = "jc_assistant_turns";
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(STORE);
+      if (!saved) return;
+      const parsed = JSON.parse(saved) as Turn[];
+      if (Array.isArray(parsed)) {
+        setTurns(parsed.filter((turn) => turn && typeof turn.content === "string").slice(-20));
+      }
+    } catch {
+      /* a private window can refuse storage */
+    }
+  }, []);
+  useEffect(() => {
+    try {
+      if (turns.length === 0) window.localStorage.removeItem(STORE);
+      else window.localStorage.setItem(STORE, JSON.stringify(turns.slice(-20)));
+    } catch {
+      /* ignore */
+    }
+  }, [turns]);
+
   // The statement's selection menu hands text over through this event.
   useEffect(() => {
     function onAsk(event: Event) {
@@ -73,7 +97,7 @@ export default function AssistantDock() {
       const response = await fetch("/api/assistant", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question, history }),
+        body: JSON.stringify({ question, history, page: window.location.pathname }),
       });
       const data = (await response.json()) as { reply?: string; error?: string };
       if (!response.ok || !data.reply) {
