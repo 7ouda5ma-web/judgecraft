@@ -822,13 +822,31 @@ export function getTests(problemId: number): { idx: number; input: string; expec
     .all(problemId) as { idx: number; input: string; expected: string; visible: number }[];
 }
 
+/**
+ * Counts that everybody sees the same answer to do not need to be recomputed on
+ * every visit. A short window keeps the numbers honest (a new attempt shows up
+ * within half a minute) and takes the full-table counts off the hot path.
+ */
+const MEMO_MS = 30_000;
+const memoStore = new Map<string, { at: number; value: unknown }>();
+function memo<T>(key: string, compute: () => T): T {
+  const hit = memoStore.get(key);
+  const now = Date.now();
+  if (hit && now - hit.at < MEMO_MS) return hit.value as T;
+  const value = compute();
+  memoStore.set(key, { at: now, value });
+  return value;
+}
+
 export function platformStats() {
-  const db = getDb();
-  const problems = (db.prepare("SELECT COUNT(*) AS n FROM problems").get() as { n: number }).n;
-  const tests = (db.prepare("SELECT COUNT(*) AS n FROM tests").get() as { n: number }).n;
-  const submissions = (db.prepare("SELECT COUNT(*) AS n FROM submissions").get() as { n: number }).n;
-  const accepted = (db.prepare("SELECT COUNT(*) AS n FROM submissions WHERE verdict = 'AC'").get() as { n: number }).n;
-  return { problems, tests, submissions, accepted };
+  return memo("platformStats", () => {
+    const db = getDb();
+    const problems = (db.prepare("SELECT COUNT(*) AS n FROM problems").get() as { n: number }).n;
+    const tests = (db.prepare("SELECT COUNT(*) AS n FROM tests").get() as { n: number }).n;
+    const submissions = (db.prepare("SELECT COUNT(*) AS n FROM submissions").get() as { n: number }).n;
+    const accepted = (db.prepare("SELECT COUNT(*) AS n FROM submissions WHERE verdict = 'AC'").get() as { n: number }).n;
+    return { problems, tests, submissions, accepted };
+  });
 }
 
 
@@ -1167,12 +1185,12 @@ export interface RatingRow {
 }
 
 export function topRatings(limit = 25): RatingRow[] {
-  return getDb()
+  return memo(`topRatings:${limit}`, () => getDb()
     .prepare(
       `SELECT owner, rating, peak, solved, attempts, updated_at FROM ratings
        ORDER BY rating DESC, solved DESC, updated_at ASC LIMIT ?`,
     )
-    .all(limit) as RatingRow[];
+    .all(limit) as RatingRow[]);
 }
 
 export function ratingFor(owner: string): RatingRow | null {
@@ -1671,11 +1689,13 @@ export function listMaterialIds(): number[] {
 }
 
 export function curriculumStats() {
-  const db = getDb();
-  return {
-    boxes: (db.prepare("SELECT COUNT(*) AS n FROM boxes").get() as { n: number }).n,
-    materials: (db.prepare("SELECT COUNT(*) AS n FROM materials").get() as { n: number }).n,
-  };
+  return memo("curriculumStats", () => {
+    const db = getDb();
+    return {
+      boxes: (db.prepare("SELECT COUNT(*) AS n FROM boxes").get() as { n: number }).n,
+      materials: (db.prepare("SELECT COUNT(*) AS n FROM materials").get() as { n: number }).n,
+    };
+  });
 }
 
 export interface TrackVideoRow {
