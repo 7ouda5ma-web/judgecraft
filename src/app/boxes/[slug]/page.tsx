@@ -85,7 +85,6 @@ export default async function BoxPage({ params }: PageProps) {
                 {videos.map((video) => (
                   <div key={video.youtube_id} className="video-card">
                     <VideoFacade id={video.youtube_id} title={video.title} />
-                    <div className="tiny" style={{ marginTop: 6 }}>{video.title}</div>
                     <a className="tiny gold" href={watchUrl(video.youtube_id)} target="_blank" rel="noreferrer">
                       افتح على يوتيوب · {video.channel}
                     </a>
