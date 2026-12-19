@@ -391,8 +391,9 @@ export async function acquireSlot(): Promise<"ok" | "full" | "timeout"> {
   return new Promise((resolve) => {
     const waiter: Waiter = {
       grant: () => {
+        // The slot is handed over, not added: the run that finished already
+        // counted it, so `active` stays at the cap while the line moves.
         clearTimeout(waiter.timer);
-        active += 1;
         resolve("ok");
       },
       timer: setTimeout(() => {
