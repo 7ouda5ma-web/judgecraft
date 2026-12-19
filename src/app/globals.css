@@ -838,7 +838,6 @@ a:hover { opacity: 0.92; }
   .glyph-4 { animation-duration: 35s; animation-delay: -14s; }
   .glyph-5 { animation-duration: 24s; animation-delay: -6s; }
   .glyph-6 { animation-duration: 31s; animation-delay: -2s; }
-  .icon-btn svg { animation: icon-spin 14s linear infinite; }
   /* The card sways and floats; the cover itself turns a full circle, so the
      motion is obvious on a phone without ever mirroring the text. */
   .book { animation: book-sway 9s ease-in-out infinite; transform-style: preserve-3d; }
@@ -1383,3 +1382,9 @@ html[data-theme="light"] .code-gutter-inner { color: #64748b; }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .video-poster:focus-visible { outline: 2px solid rgb(var(--accent-rgb)); outline-offset: 2px; }
+
+/* ---------- leaderboard ---------- */
+/* Four columns, one line per member: the shared problem row is built for the
+   three column problem list, and here it pushed the rating onto its own line. */
+.board-row { grid-template-columns: 44px 1fr 64px 96px; cursor: default; }
+.board-row .board-rating { font-variant-numeric: tabular-nums; }

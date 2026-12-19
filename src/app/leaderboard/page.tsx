@@ -44,7 +44,7 @@ export default async function LeaderboardPage() {
       {rows.length === 0 ? (
         <div className="card" style={{ padding: 0 }}>
           <div className="problem-table">
-            <div className="problem-row" style={{ fontSize: 12, color: "rgb(var(--muted-rgb))" }}>
+            <div className="problem-row board-row" style={{ fontSize: 12, color: "rgb(var(--muted-rgb))" }}>
               <span className="problem-num">#</span>
               <div>المتدرب</div>
               <span>التقييم</span>
@@ -57,18 +57,18 @@ export default async function LeaderboardPage() {
       ) : (
         <div className="card" style={{ padding: 0 }}>
           <div className="problem-table">
-            <div className="problem-row" style={{ fontSize: 12, color: "rgb(var(--muted-rgb))" }}>
+            <div className="problem-row board-row" style={{ fontSize: 12, color: "rgb(var(--muted-rgb))" }}>
               <span className="problem-num">#</span>
               <div>المتدرب</div>
               <span>حل</span>
               <span>التقييم</span>
             </div>
             {rows.map((row, index) => (
-              <div key={row.owner} className="problem-row">
+              <div key={row.owner} className="problem-row board-row">
                 <span className="problem-num">{index + 1}</span>
                 <div className={row.owner === viewer.owner ? "gold" : undefined}>{label(row.owner)}</div>
                 <span>{row.solved}</span>
-                <span className="mono">{row.rating}</span>
+                <span className="mono board-rating">{row.rating}</span>
               </div>
             ))}
           </div>
