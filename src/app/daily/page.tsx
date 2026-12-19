@@ -64,7 +64,7 @@ export default async function DailyPage() {
         <h2 className="h3" style={{ margin: 0 }}>
           كويز سريع
         </h2>
-        <DailyQuiz questions={questions} signedIn={Boolean(user)} />
+        <DailyQuiz questions={questions} />
       </section>
     </div>
   );

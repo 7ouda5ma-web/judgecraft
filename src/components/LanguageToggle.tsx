@@ -249,6 +249,7 @@ export default function LanguageToggle() {
   const toggle = useCallback(() => {
     if (on) {
       restore();
+      document.documentElement.dataset.lang = "ar";
       setOn(false);
       try {
         window.localStorage.setItem(FLAG, "ar");
@@ -258,6 +259,7 @@ export default function LanguageToggle() {
       return;
     }
     setOn(true);
+    document.documentElement.dataset.lang = "en";
     try {
       window.localStorage.setItem(FLAG, "en");
     } catch {
@@ -275,6 +277,7 @@ export default function LanguageToggle() {
     }
     if (!wanted) return;
     setOn(true);
+    document.documentElement.dataset.lang = "en";
     const timer = window.setTimeout(() => void translatePage(), 250);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps

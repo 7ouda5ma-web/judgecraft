@@ -77,15 +77,21 @@ code, pre, .mono {
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
 .brand-name { font-weight: 800; letter-spacing: 0.2px; color: rgb(var(--accent-soft-rgb)); font-size: 17px; }
 .brand-sub { font-size: 10px; color: rgb(var(--muted-rgb)); letter-spacing: 0.4px; }
-.nav { display: none; gap: 4px; }
+.nav { display: none; gap: 4px; flex-wrap: nowrap; }
 .nav a {
   padding: 7px 12px; border-radius: 10px; font-size: 14px;
   color: rgb(var(--text-soft-rgb));
   transition: background 120ms ease, color 120ms ease;
+  /* One line in every language: "My mistakes map" must never stack. */
+  white-space: nowrap;
 }
 .nav a:hover { background: rgb(var(--surface-rgb) / 0.9); color: rgb(var(--accent-soft-rgb)); }
 .nav a[data-active="true"] { color: rgb(var(--accent-soft-rgb)); background: rgb(var(--accent-rgb) / 0.1); }
 @media (min-width: 880px) { .nav { display: flex; } }
+/* English labels are longer than the Arabic ones, so the same eight links get
+   a tighter setting instead of wrapping or pushing the header apart. */
+html[data-lang="en"] .nav { gap: 2px; }
+html[data-lang="en"] .nav a { font-size: 12.5px; padding: 6px 9px; }
 
 /* ---------- cards, buttons, chips ---------- */
 .card {

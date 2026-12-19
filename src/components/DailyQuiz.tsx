@@ -8,7 +8,7 @@ interface Question {
   options: string[];
 }
 
-export default function DailyQuiz({ questions, signedIn }: { questions: Question[]; signedIn: boolean }) {
+export default function DailyQuiz({ questions }: { questions: Question[] }) {
   const [streak, setStreak] = useState<number | null>(null);
   const [answers, setAnswers] = useState<Record<number, { picked: string; correct: boolean; explanation: string }>>({});
   const [busy, setBusy] = useState<number | null>(null);
@@ -48,7 +48,6 @@ export default function DailyQuiz({ questions, signedIn }: { questions: Question
         <span className="chip tiny">
           {answered}/{questions.length} جاوبت · {correct} صح
         </span>
-        {!signedIn ? <span className="tiny muted">سجّل دخولك عشان الـstreak يتحفظ</span> : null}
       </div>
 
       {questions.map((question, index) => {

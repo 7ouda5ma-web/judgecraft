@@ -163,7 +163,8 @@ export default function Greeting({
   // on a phone. The hello itself keeps its short slide-in.
   const placement: React.CSSProperties = asked
     ? { position: "relative", margin: "10px auto" }
-    : { position: "fixed", top: 16 };
+    // Under the header, not over it: the nav stays readable while the hello is up.
+    : { position: "fixed", top: 72 };
 
   return (
     <div

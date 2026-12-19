@@ -32,13 +32,12 @@ export default async function BadgesPage() {
       {!user ? (
         <section className="card stack" style={{ gap: 8 }}>
           <p className="small" style={{ margin: 0 }}>
-            الشارات بتتحسب على حسابك، فسجّل دخولك الأول عشان تتحفظ وتفضل معاك على أي جهاز.
+            شاراتك بتتحسب من شغلك على المتصفح ده: {overview.lessonsDone} درس خلصته · {overview.quizzesTaken} محاولة كويز ·{" "}
+            {overview.quizzesPassed} كويز ناجح.
           </p>
-          <div className="row">
-            <Link href="/" className="btn btn-gold btn-sm">
-              الرئيسية
-            </Link>
-          </div>
+          <p className="tiny muted" style={{ margin: 0 }}>
+            لو عملت حساب، كل اللي عملته هنا ينتقل معاك على حسابك وعلى أي جهاز.
+          </p>
         </section>
       ) : (
         <section className="card stack" style={{ gap: 6 }}>
