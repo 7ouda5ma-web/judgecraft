@@ -214,8 +214,24 @@ export default function LanguageToggle() {
         }
       }
 
-      texts.current = [...savedNodes].map(([node, text]) => ({ node, text }));
-      attrs.current = [...savedAttrs].flatMap(([el, list]) => list.map((entry) => ({ el, name: entry.name, value: entry.value })));
+      // Keep the original text of everything translated so far, not only of the
+      // nodes this pass touched: a second pass (a client navigation, a late
+      // render) used to overwrite the list with the few nodes that still held
+      // Arabic, so pressing «عربي» could not put back what the first pass had
+      // already turned into English.
+      const keepText = new Map(texts.current.map((item) => [item.node, item.text] as const));
+      for (const [node, text] of savedNodes) if (!keepText.has(node)) keepText.set(node, text);
+      texts.current = [...keepText].map(([node, text]) => ({ node, text }));
+
+      const keepAttr = new Set(attrs.current.map((item) => `${item.name}:${item.value}`));
+      const mergedAttrs = [...attrs.current];
+      for (const [el, list] of savedAttrs) {
+        for (const entry of list) {
+          if (keepAttr.has(`${entry.name}:${entry.value}`)) continue;
+          mergedAttrs.push({ el, name: entry.name, value: entry.value });
+        }
+      }
+      attrs.current = mergedAttrs;
       return;
 
     } catch {
