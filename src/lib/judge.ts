@@ -365,18 +365,52 @@ export async function judgeSubmission(params: {
 
 let active = 0;
 
+/* A short waiting line in front of the runner. A burst of students should wait
+   their turn for a few seconds, not be turned away: only a queue that is itself
+   full gets a refusal. */
+const QUEUE_MAX = Math.max(1, Number(process.env.JUDGE_QUEUE_MAX || 15));
+const QUEUE_TIMEOUT_MS = Math.max(2_000, Number(process.env.JUDGE_QUEUE_TIMEOUT_MS || 30_000));
+
+interface Waiter {
+  grant: () => void;
+  timer: NodeJS.Timeout;
+}
+const waiters: Waiter[] = [];
+
 export function judgeLoad() {
-  return { active, max: MAX_CONCURRENT };
+  return { active, max: MAX_CONCURRENT, waiting: waiters.length, queue_max: QUEUE_MAX };
 }
 
-export function tryAcquireSlot(): boolean {
-  if (active >= MAX_CONCURRENT) return false;
-  active += 1;
-  return true;
+/** Waits for a runner slot. "full" and "timeout" are the only refusals. */
+export async function acquireSlot(): Promise<"ok" | "full" | "timeout"> {
+  if (active < MAX_CONCURRENT) {
+    active += 1;
+    return "ok";
+  }
+  if (waiters.length >= QUEUE_MAX) return "full";
+  return new Promise((resolve) => {
+    const waiter: Waiter = {
+      grant: () => {
+        clearTimeout(waiter.timer);
+        active += 1;
+        resolve("ok");
+      },
+      timer: setTimeout(() => {
+        const index = waiters.indexOf(waiter);
+        if (index >= 0) waiters.splice(index, 1);
+        resolve("timeout");
+      }, QUEUE_TIMEOUT_MS),
+    };
+    waiters.push(waiter);
+  });
 }
 
 export function releaseSlot() {
-  active = Math.max(0, active - 1);
+  // A slot that frees up goes straight to the next in line, so the queue moves
+  // on the same tick the runner is done.
+  const next = waiters.shift();
+  if (next) next.grant();
+  else active = Math.max(0, active - 1);
 }
 
 let readyCache: { at: number; value: boolean } | null = null;

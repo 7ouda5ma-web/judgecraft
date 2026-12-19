@@ -66,6 +66,9 @@ export default function Workspace(props: Props) {
   const [code, setCode] = useState(starterPy);
   const [result, setResult] = useState<SubmissionResult | null>(null);
   const [busy, setBusy] = useState<"submit" | "run" | null>(null);
+  // The runner has a short queue: after a moment of waiting the button says
+  // so, and a busy platform reads as "wait your turn" instead of a frozen page.
+  const [waiting, setWaiting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The custom input starts empty on purpose: what runs is exactly what the
   // student typed, never the example from the statement.
@@ -91,14 +94,18 @@ export default function Workspace(props: Props) {
 
   const submit = useCallback(async () => {
     setBusy("submit");
+    setWaiting(false);
     setError(null);
     setRunOutput(null);
+    const waitTimer = window.setTimeout(() => setWaiting(true), 2500);
     try {
       const response = await fetch(`/api/problems/${slug}/submit`, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ language, code }),
       });
+      window.clearTimeout(waitTimer);
+      setWaiting(false);
       const data = (await response.json()) as SubmissionResult & { error?: string; retryAfter?: number };
       if (!response.ok) {
         setError(
@@ -114,6 +121,8 @@ export default function Workspace(props: Props) {
     } catch {
       setError("تعذّر الوصول إلى الخادم. تحقّق من الاتصال وأعد المحاولة.");
     } finally {
+      window.clearTimeout(waitTimer);
+      setWaiting(false);
       setBusy(null);
     }
   }, [slug, language, code, customInput]);
@@ -205,7 +214,7 @@ export default function Workspace(props: Props) {
         <div className="row">
           <button className="btn btn-gold" type="button" onClick={submit} disabled={busy !== null}>
             {busy === "submit" ? <span className="spin" /> : null}
-            {busy === "submit" ? "جارٍ التصحيح…" : "إرسال الحل"}
+            {busy === "submit" ? (waiting ? "في الطابور… دورك قريب" : "جارٍ التصحيح…") : "إرسال الحل"}
           </button>
           <button className="btn" type="button" onClick={run} disabled={busy !== null}>
             {busy === "run" ? <span className="spin" /> : null}

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/lib/db";
 import { currentUser } from "@/lib/auth";
-import { EXECUTION_PAUSED_AR, executionPaused, releaseSlot, runCustom, tryAcquireSlot, type Language } from "@/lib/judge";
+import { EXECUTION_PAUSED_AR, executionPaused, acquireSlot, releaseSlot, runCustom, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
 import { ownerKey } from "@/lib/ownership";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -57,7 +57,8 @@ export async function POST(request: Request) {
   const input = typeof payload.input === "string" ? payload.input.slice(0, 100_000) : "";
   if (!code.trim()) return NextResponse.json({ error: "اكتب كودًا أولًا." }, { status: 400, headers });
 
-  if (!tryAcquireSlot()) {
+  const slot = await acquireSlot();
+  if (slot === "full" || slot === "timeout") {
     return NextResponse.json({ error: "المصحّح مشغول الآن، جرّب بعد لحظة.", retryAfter: 3 }, { status: 429, headers });
   }
 

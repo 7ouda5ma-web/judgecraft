@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { applyRating, findDuplicate, flagSubmission, getDb, getProblem, getTests, recordMistake } from "@/lib/db";
 import { diagnoseMistake } from "@/lib/diagnose";
-import { EXECUTION_PAUSED_AR, executionPaused, judgeSubmission, releaseSlot, tryAcquireSlot, type Language } from "@/lib/judge";
+import { EXECUTION_PAUSED_AR, acquireSlot, executionPaused, judgeSubmission, releaseSlot, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
 import { currentUser } from "@/lib/auth";
 import { ownerKey } from "@/lib/ownership";
@@ -65,7 +65,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const problem = getProblem(slug);
   if (!problem) return fail(404, "المسألة غير موجودة.");
 
-  if (!tryAcquireSlot()) return fail(429, "المصحّح مشغول الآن. أعد المحاولة بعد ثوانٍ قليلة.", 3);
+  // Busy runner: wait in line for a short while instead of refusing outright.
+  const queuedAt = Date.now();
+  const slot = await acquireSlot();
+  if (slot === "full") {
+    return fail(429, "المصحّح مشغول والطابور مليان دلوقتي. استنى نص دقيقة وجرّب تاني.", 20);
+  }
+  if (slot === "timeout") {
+    return fail(429, "المصحّح مشغول والطابور طويل. جرّب تاني بعد لحظات.", 10);
+  }
+  const queuedMs = Date.now() - queuedAt;
 
   const submissionId = randomUUID();
   const startedAt = Date.now();
@@ -147,7 +156,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
       difficulty: problem.difficulty,
     });
 
-    return NextResponse.json({ id: submissionId, ...result, rating }, { headers });
+    return NextResponse.json({ id: submissionId, ...result, rating, queuedMs }, { headers });
   } catch {
     return fail(500, "حدث خطأ داخلي في المصحّح. أعد المحاولة.");
   } finally {

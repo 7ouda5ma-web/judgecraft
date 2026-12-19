@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getProblem } from "@/lib/db";
-import { EXECUTION_PAUSED_AR, executionPaused, releaseSlot, runCustom, tryAcquireSlot, type Language } from "@/lib/judge";
+import { EXECUTION_PAUSED_AR, executionPaused, acquireSlot, releaseSlot, runCustom, type Language } from "@/lib/judge";
 import { GUEST_COOKIE, newGuestId, readGuestId } from "@/lib/identity";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
@@ -48,7 +48,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const problem = getProblem(slug);
   if (!problem) return NextResponse.json({ error: "المسألة غير موجودة." }, { status: 404, headers });
 
-  if (!tryAcquireSlot()) {
+  const slot = await acquireSlot();
+  if (slot === "full" || slot === "timeout") {
     return NextResponse.json({ error: "المصحّح مشغول الآن.", retryAfter: 3 }, { status: 429, headers });
   }
   try {
