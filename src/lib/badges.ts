@@ -66,7 +66,7 @@ export function badgesFor(owner: string): Badge[] {
 }
 
 const BADGE_DEFS: Omit<Badge, "now" | "earned">[] = [
-  { id: "first_lesson", title: "أول خطوة", desc: "خلصت أول درس على حسابك", target: 1 },
+  { id: "first_lesson", title: "أول خطوة", desc: "خلصت أول درس", target: 1 },
   { id: "five_lessons", title: "مثابر", desc: "خلصت خمس دروس", target: 5 },
   { id: "full_track", title: "مسار كامل", desc: "خلصت كل مواد مسار واحد", target: 1 },
   { id: "first_quiz", title: "أول نجاح", desc: "نجحت في كويز", target: 1 },
