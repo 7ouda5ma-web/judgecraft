@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getBox, listMaterials, videosForBox } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
-import { embedUrl, watchUrl } from "@/lib/videos";
+import { watchUrl } from "@/lib/videos";
+import VideoFacade from "@/components/VideoFacade";
 import { currentViewer } from "@/lib/viewer";
 import { boxProgress, doneMaterialIds } from "@/lib/progress";
 
@@ -83,16 +84,7 @@ export default async function BoxPage({ params }: PageProps) {
               <div className="video-grid">
                 {videos.map((video) => (
                   <div key={video.youtube_id} className="video-card">
-                    <div className="video-frame">
-                      <iframe
-                        src={embedUrl(video.youtube_id)}
-                        title={video.title}
-                        loading="lazy"
-                        allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                        referrerPolicy="strict-origin-when-cross-origin"
-                        allowFullScreen
-                      />
-                    </div>
+                    <VideoFacade id={video.youtube_id} title={video.title} />
                     <div className="tiny" style={{ marginTop: 6 }}>{video.title}</div>
                     <a className="tiny gold" href={watchUrl(video.youtube_id)} target="_blank" rel="noreferrer">
                       افتح على يوتيوب · {video.channel}

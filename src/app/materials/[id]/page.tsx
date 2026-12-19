@@ -9,7 +9,8 @@ import MaterialDone from "@/components/MaterialDone";
 import { currentViewer } from "@/lib/viewer";
 import { bestQuizScore, isMaterialDone, savedQuizAnswers, touchActivity } from "@/lib/progress";
 import { renderMarkdown } from "@/lib/markdown";
-import { embedUrl, watchUrl, youtubeIdFrom } from "@/lib/videos";
+import { watchUrl, youtubeIdFrom } from "@/lib/videos";
+import VideoFacade from "@/components/VideoFacade";
 
 export const dynamic = "force-dynamic";
 
@@ -82,16 +83,7 @@ export default async function MaterialPage({ params }: PageProps) {
         </h1>
         {videoId ? (
           <div className="stack" style={{ gap: 8 }}>
-            <div className="video-frame">
-              <iframe
-                src={embedUrl(videoId)}
-                title={material.title_ar}
-                loading="lazy"
-                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                referrerPolicy="strict-origin-when-cross-origin"
-                allowFullScreen
-              />
-            </div>
+            <VideoFacade id={videoId} title={material.title_ar} />
             <a className="btn btn-sm btn-ghost" href={watchUrl(videoId)} target="_blank" rel="noreferrer">
               افتح الفيديو على يوتيوب
             </a>

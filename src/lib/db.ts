@@ -1202,7 +1202,14 @@ export function ownerLabel(owner: string): string {
   if (!guestId) return "زائر";
   const named = db.prepare("SELECT name FROM guest_names WHERE guest_id = ?").get(guestId) as { name: string } | undefined;
   if (named?.name) return named.name;
-  return `متدرب ${guestId.slice(-4)}`;
+  // A visitor who never typed a name still reads as a person: a steady four
+  // digit number from their own id, not the raw id fragment the panel used to
+  // print (which looked like test data on the leaderboard).
+  let hash = 0;
+  for (let index = 0; index < guestId.length; index += 1) {
+    hash = (hash * 31 + guestId.charCodeAt(index)) % 9000;
+  }
+  return `متدرب ${1000 + hash}`;
 }
 
 /* ------------------------------ contests ------------------------------ */
