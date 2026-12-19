@@ -92,6 +92,10 @@ code, pre, .mono {
    a tighter setting instead of wrapping or pushing the header apart. */
 html[data-lang="en"] .nav { gap: 2px; }
 html[data-lang="en"] .nav a { font-size: 12.5px; padding: 6px 9px; }
+html[data-lang="en"] .nav svg { display: none; }
+/* English needs more room for the same eight links than Arabic does. Below this
+   width they move into the menu button instead of squeezing the header. */
+@media (max-width: 1199px) { html[data-lang="en"] .nav { display: none; } }
 
 /* ---------- cards, buttons, chips ---------- */
 .card {
