@@ -32,7 +32,7 @@ export interface JudgeResult {
 
 const MAX_OUTPUT_BYTES = Number(process.env.JUDGE_MAX_OUTPUT_BYTES || 1_048_576);
 const COMPILE_TIMEOUT_MS = Number(process.env.JUDGE_COMPILE_TIMEOUT_S || 10) * 1000;
-const MAX_CONCURRENT = Math.max(1, Number(process.env.JUDGE_MAX_CONCURRENT || 2));
+const MAX_CONCURRENT = Math.max(1, Number(process.env.JUDGE_MAX_CONCURRENT || 3));
 const RUNNER_BIN = process.env.JUDGE_RUNNER_BIN || "/usr/local/bin/jcrun";
 
 /**
