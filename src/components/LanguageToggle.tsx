@@ -333,7 +333,13 @@ export default function LanguageToggle() {
       onClick={toggle}
       aria-pressed={on}
       aria-label={on ? "Switch back to Arabic" : "ترجم"}
-      title={on ? "Switch back to Arabic" : "Translate the page into English"}
+      title={
+        failed
+          ? "الترجمة مش متاحة دلوقتي. جرّب تاني بعد لحظة."
+          : on
+            ? "Switch back to Arabic"
+            : "Translate the page into English"
+      }
       data-no-translate
     >
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">

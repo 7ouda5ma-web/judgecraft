@@ -73,7 +73,8 @@ export default async function AdminDashboard() {
   const ready = await judgeReady();
   const runner = await runnerMode();
   const load = judgeLoad();
-  const provider = providerChain()[0];
+  const chain = providerChain();
+  const provider = chain[0];
 
   // The same function the visitors tab reads, so the two pages always agree.
   const people = peopleCounts();
@@ -187,6 +188,14 @@ export default async function AdminDashboard() {
               </span>
             ) : (
               <span className="admin-warn">وضع تجريبي (بدون مفتاح موديل)</span>
+            )}
+            <br />
+            {chain.length > 1 ? (
+              <>
+                مزوّد احتياطي: <span dir="ltr">{chain[1].model}</span>
+              </>
+            ) : (
+              <span className="admin-warn">مفيش مزوّد احتياطي متظبط: لو الأساسي وقع، سقراط بيرد بأسئلة جاهزة</span>
             )}
             <br />
             الحارس بيمنع أي رد فيه كود أو تصنيف أو رقم سطر أو مخرج متوقع.
