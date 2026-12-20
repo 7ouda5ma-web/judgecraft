@@ -740,7 +740,8 @@ html[data-theme="light"] input[type="file"] {
   width: min(820px, 100%);
   margin: 8px auto 0;
   perspective: 1000px;
-  animation: laptop-float 7.5s ease-in-out infinite;
+  will-change: transform;
+  animation: laptop-float 15s ease-in-out infinite;
 }
 .laptop-stage:has(.is-dragging) { animation-play-state: paused; }
 .laptop-interactive {
@@ -773,9 +774,21 @@ html[data-theme="light"] input[type="file"] {
   color: rgb(var(--accent-soft-rgb));
   font-size: 11px;
 }
+/* The drift is slow enough to read as breathing rather than motion: one full
+   cycle every fifteen seconds, and it moves on the compositor (translate3d) so
+   a phone never repaints the image underneath it. */
 @keyframes laptop-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-9px); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
+}
+
+/* Fewer pixels moved, and slower still, on a small screen. */
+@keyframes laptop-float-small {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -5px, 0); }
+}
+@media (max-width: 700px) {
+  .laptop-stage { animation-name: laptop-float-small; animation-duration: 18s; }
 }
 
 /* ---------- hover / focus / active on everything ---------- */
