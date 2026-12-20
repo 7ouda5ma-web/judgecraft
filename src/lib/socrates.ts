@@ -103,6 +103,7 @@ export async function askModel(messages: ChatTurn[], maxTokens = 180): Promise<{
   if (chain.length === 0) return { text: null };
   return new Promise<{ text: string | null; provider?: string }>((resolve) => {
     let settled = false;
+    let started = 0;
     let pending = 0;
     const timers: ReturnType<typeof setTimeout>[] = [];
     const finish = (result: { text: string | null; provider?: string }) => {
@@ -111,25 +112,40 @@ export async function askModel(messages: ChatTurn[], maxTokens = 180): Promise<{
       timers.forEach((timer) => clearTimeout(timer));
       resolve(result);
     };
-    const launch = (provider: (typeof chain)[number]) => {
-      if (settled) return;
+    // The next provider is started when the current one fails, and also when it
+    // is merely slow: a fast failure must never end the walk early.
+    const startNext = () => {
+      if (settled || started >= chain.length) return;
+      const provider = chain[started];
+      started += 1;
       pending += 1;
       callProvider(provider, messages, maxTokens)
         .then((text) => {
           pending -= 1;
           if (settled) return;
-          if (text) finish({ text, provider: provider.label });
+          if (text) {
+            finish({ text, provider: provider.label });
+            return;
+          }
+          if (started < chain.length) startNext();
           else if (pending === 0) finish({ text: null });
         })
         .catch(() => {
           pending -= 1;
-          if (!settled && pending === 0) finish({ text: null });
+          if (settled) return;
+          if (started < chain.length) startNext();
+          else if (pending === 0) finish({ text: null });
         });
     };
-    chain.forEach((provider, index) => {
-      if (index === 0) launch(provider);
-      else timers.push(setTimeout(() => launch(provider), HEDGE_MS * index));
-    });
+    const hedge = () => {
+      if (settled) return;
+      if (started < chain.length) {
+        startNext();
+        timers.push(setTimeout(hedge, HEDGE_MS));
+      }
+    };
+    startNext();
+    timers.push(setTimeout(hedge, HEDGE_MS));
     timers.push(setTimeout(() => finish({ text: null }), HARD_MS));
   });
 }
@@ -307,4 +323,31 @@ export function buildCoachMessages(context: CoachContext, history: ChatTurn[], q
     ...history.slice(-8),
     { role: "user", content: question },
   ];
+}
+
+/**
+ * When no provider answers, the helper still says something true and useful
+ * instead of "not available": where to go, and what to press.
+ */
+export function fallbackReply(question: string): string {
+  const text = question.toLowerCase();
+  if (/ابدأ|أبدأ|start|begin/.test(text)) {
+    return "ابدأ من «المسائل» واختار مستوى «سهل»، أو من «المواد» لو عايز تمشي بالترتيب. أول مسألة في أي مسار مفتوحة، واللي بعدها بيفتح لما تخلص اللي قبلها.";
+  }
+  if (/سقراط|socrates|تلميح|hint/.test(text)) {
+    return "سقراط موجود جوه صفحة المسألة: بعد ما ترسل حل، اضغط «سقراط» وهو بيسألك سؤال يوصّلك للخطأ بنفسك من غير ما يديك الحل. ولو عايز تلميح سريع، فيه زرار «واقف؟ خد تلميح» بنفس الصفحة.";
+  }
+  if (/امتحان|كويز|exam|quiz/.test(text)) {
+    return "الامتحانات في صفحة «الامتحانات»: امتحان قصير بعد كل درس، بتصحيح فوري وشرح لكل سؤال. لازم تجيب ٧٠٪ في كويز الدرس عشان الدرس اللي بعده يفتح.";
+  }
+  if (/مصفوفة بادئة|prefix/.test(text)) {
+    return "مصفوفة البادئة بتخزّن مجموع كل العناصر من الأول لحد كل موضع، فتقدر تجيب مجموع أي نطاق بطرحين بس بدل ما تجمع من الأول كل مرة. جرّب مسائل موضوع «مجاميع بادئة».";
+  }
+  if (/كومنت|تعليق|comment/.test(text)) {
+    return "الكومنتات تحت كل مسألة ودرس: القراءة للجميع، والكتابة للطلاب المسجّلين. وكل اللي كتبته هتلاقيه في «كومنتاتي» من القائمة الجانبية.";
+  }
+  if (/حساب|تسجيل|login|sign/.test(text)) {
+    return "تقدر تحل وتتدرّب من غير حساب، وتقدمك بيتحفظ على المتصفح. لو عملت حساب، تقدمك وكومنتاتك بيتنقلوا معاك على أي جهاز، والحساب الجديد بيستنى موافقة فريق المنصة.";
+  }
+  return "المساعد مش قادر يرد دلوقتي (خدمة النموذج مش متاحة للحظة). جرّب تاني بعد شوية. وفي الوقت ده: «المسائل» فيها بنك مسائل بمصحّح فوري، و«المواد» فيها المسارات مرتبة، و«سقراط» جوه صفحة المسألة بيراجع إرسالك معاك خطوة بخطوة.";
 }

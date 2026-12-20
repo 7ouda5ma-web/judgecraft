@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { newGuestId, readGuestId, GUEST_COOKIE } from "@/lib/identity";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
-import { askModel, ASSISTANT_SYSTEM_PROMPT, type ChatTurn } from "@/lib/socrates";
+import { askModel, ASSISTANT_SYSTEM_PROMPT, fallbackReply, type ChatTurn } from "@/lib/socrates";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -97,7 +97,7 @@ export async function POST(request: Request) {
 
   if (!text) {
     return NextResponse.json(
-      { reply: "المساعد غير متاح الآن. جرّب بعد قليل، أو اسأل سقراط داخل صفحة المسألة.", mode: "stub" },
+      { reply: fallbackReply(question), mode: "fallback" },
       { headers },
     );
   }
