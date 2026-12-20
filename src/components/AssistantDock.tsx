@@ -110,6 +110,7 @@ export default function AssistantDock() {
           question,
           history,
           page: window.location.pathname,
+          lang: document.documentElement.lang || "en",
           ...(() => {
             const store = window as unknown as {
               jcWorkspace?: { slug: string; language: string; code: string; verdict: string };

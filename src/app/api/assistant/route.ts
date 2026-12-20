@@ -13,6 +13,7 @@ interface Body {
   code?: string;
   language?: string;
   verdict?: string;
+  lang?: string;
 }
 
 /** Only a path is kept: nothing from the query string or the browser reaches the model. */
@@ -84,7 +85,13 @@ export async function POST(request: Request) {
 
   // The instructions belong in a system message, not in an assistant turn: a
   // model that sees them as its own earlier reply drifts off the question.
-  const context = [pageLine(body.page), codeLine].filter(Boolean).join("\n");
+  // The reader's interface language decides the language of the answer: an
+  // English page must not get an Arabic reply.
+  const langLine =
+    body.lang === "ar"
+      ? "لغة واجهة القارئ: العربية. رد بالعربي المصري البسيط."
+      : "The reader's interface is English. Answer in English.";
+  const context = [pageLine(body.page), langLine, codeLine].filter(Boolean).join("\n");
   const { text } = await askModel(
     [
       { role: "system", content: ASSISTANT_SYSTEM_PROMPT },
