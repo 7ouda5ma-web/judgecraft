@@ -1221,7 +1221,10 @@ export interface RatingRow {
 export function topRatings(limit = 25): RatingRow[] {
   return memo(`topRatings:${limit}`, () => getDb()
     .prepare(
-      `SELECT owner, rating, peak, solved, attempts, updated_at FROM ratings
+      // The owner's own account is not part of any public ranking: it stays in
+      // the database, it just never appears on a board.
+      `SELECT owner, rating, peak, solved, attempts, updated_at FROM ratings r
+       WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.role = 'owner' AND r.owner = 'u:' || u.id)
        ORDER BY rating DESC, solved DESC, updated_at ASC LIMIT ?`,
     )
     .all(limit) as RatingRow[]);

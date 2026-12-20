@@ -56,8 +56,11 @@ export function listComments(kind: string, target: string, limit = 60): CommentR
   ensureCommentsTable();
   return getDb()
     .prepare(
-      `SELECT ${COLUMNS} FROM comments
+      // Anything the owner wrote stays out of the public thread, the same way
+      // the owner's account stays out of the lists.
+      `SELECT ${COLUMNS} FROM comments c
        WHERE kind = ? AND target = ? AND hidden = 0
+         AND NOT EXISTS (SELECT 1 FROM users u WHERE u.role = 'owner' AND c.owner = 'u:' || u.id)
        ORDER BY created_at DESC, id DESC LIMIT ?`,
     )
     .all(kind, target, limit) as CommentRow[];
@@ -66,7 +69,11 @@ export function listComments(kind: string, target: string, limit = 60): CommentR
 export function countComments(kind: string, target: string): number {
   ensureCommentsTable();
   const row = getDb()
-    .prepare("SELECT COUNT(*) AS n FROM comments WHERE kind = ? AND target = ? AND hidden = 0")
+    .prepare(
+      `SELECT COUNT(*) AS n FROM comments c
+       WHERE kind = ? AND target = ? AND hidden = 0
+         AND NOT EXISTS (SELECT 1 FROM users u WHERE u.role = 'owner' AND c.owner = 'u:' || u.id)`,
+    )
     .get(kind, target) as { n: number };
   return row.n;
 }

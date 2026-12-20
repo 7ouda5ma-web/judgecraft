@@ -43,15 +43,17 @@ export default async function AdminUsers({
     params.push(role);
   }
   const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
+  // The owner's own account is kept out of every list, this one included.
+  const withoutOwner = where ? `${where} AND u.role <> 'owner'` : "WHERE u.role <> 'owner'";
   const rows = getDb()
     .prepare(
       `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at, COALESCE(u.active, 1) AS active, COALESCE(u.status, 'active') AS status,
         (SELECT COUNT(*) FROM submissions s WHERE s.owner = 'u:' || u.id) AS attempts,
         u.guest_id, u.last_ip, u.ua, u.first_seen, u.last_seen, u.visits
-       FROM users u ${where} ORDER BY u.id ASC LIMIT 400`,
+       FROM users u ${withoutOwner} ORDER BY u.id ASC LIMIT 400`,
     )
     .all(...params) as Row[];
-  const total = (getDb().prepare("SELECT COUNT(*) AS n FROM users").get() as { n: number }).n;
+  const total = (getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE role <> 'owner'").get() as { n: number }).n;
   const guestRows = rows.filter((row) => row.role === "guest");
   const accountRows = rows.filter((row) => row.role !== "guest");
 
