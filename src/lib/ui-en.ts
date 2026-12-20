@@ -33,6 +33,11 @@ const TOPIC_EN: Record<string, string> = {
 };
 
 export const UI_EN: Record<string, string> = {
+  "مسائل الدرس": "Lesson problems",
+  "مسائل الدرس بتفتح لما تخلّص الدرس (علامة «خلصت الدرس» أو 70% في الكويز).": "This lesson's problems open once you finish the lesson (the “Lesson done” mark, or 70% on its quiz).",
+  "سهل": "Easy",
+  "متوسط": "Medium",
+  "صعب": "Hard",
   "حسابي والقائمة": "My account and menu",
   "زائر": "Guest",
   "طالب": "Student",
