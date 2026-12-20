@@ -1,0 +1,20 @@
+{
+  "name": "JudgeCraft — منصة سقراط الذكي للبرمجة التنافسية",
+  "short_name": "JudgeCraft",
+  "description": "منصة تدريب للبرمجة التنافسية: مسائل مصحّحة آليًا، مسارات دراسية، ومدرب ذكي يرشدك إلى خطئك.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#060b13",
+  "theme_color": "#060b13",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

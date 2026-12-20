@@ -13,6 +13,7 @@ import { trackVisitor } from "@/lib/visitors";
 import GoogleOneTap from "@/components/GoogleOneTap";
 import Greeting from "@/components/Greeting";
 import NotificationBell from "@/components/NotificationBell";
+import PushNudge from "@/components/PushNudge";
 import NotificationVoice from "@/components/NotificationVoice";
 import LanguageToggle from "@/components/LanguageToggle";
 import { unreadCount } from "@/lib/notifications";
@@ -68,6 +69,9 @@ export const metadata: Metadata = {
     images: ["/og-v2.png"],
   },
   robots: { index: true, follow: true },
+  // The web app manifest: an installable home-screen app, and the file a push
+  // subscription belongs to.
+  manifest: "/manifest.json",
   // Mahmoud's own Google Search Console URL-prefix verification. It stays in
   // the markup permanently, including after Google finishes verifying.
   verification: { google: "v8uVQCaKqXchgxwIuBmAtjQ27G6xlIWnZD8BUzgK06A" },
@@ -329,6 +333,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </footer>
           <AssistantDock />
+          <PushNudge />
         </div>
       </body>
     </html>

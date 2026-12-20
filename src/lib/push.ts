@@ -142,3 +142,65 @@ export function pushNotification(input: { audience: "owner" | "user"; userId?: n
     /* a push must never break the action it describes */
   }
 }
+
+export interface InactivePushStats {
+  /** True when the VAPID keys are present, so a push can actually leave. */
+  ready: boolean;
+  /** Subscriptions whose owner has been quiet for longer than the window. */
+  matched: number;
+  sent: number;
+  dropped: number;
+}
+
+/**
+ * One short reminder for the people who allowed notifications and then went
+ * quiet. Nothing is scheduled here: the caller decides when this runs, so the
+ * platform carries no timer of its own.
+ */
+export async function pushToInactive(input: {
+  hours?: number;
+  limit?: number;
+  title?: string;
+  body?: string;
+  url?: string;
+  dry?: boolean;
+}): Promise<InactivePushStats> {
+  ensure();
+  const hours = Math.min(24 * 30, Math.max(1, Math.floor(input.hours || 24)));
+  const limit = Math.min(500, Math.max(1, Math.floor(input.limit || 200)));
+  const since = Math.floor(Date.now() / 1000) - hours * 3600;
+  const db = getDb();
+  const rows = db
+    .prepare(
+      `SELECT s.endpoint, s.p256dh, s.auth FROM push_subscriptions s
+       JOIN users u ON u.id = s.user_id
+       WHERE COALESCE(u.last_seen, 0) < ?
+       ORDER BY u.last_seen ASC LIMIT ?`,
+    )
+    .all(since, limit) as { endpoint: string; p256dh: string; auth: string }[];
+  const stats: InactivePushStats = { ready: configured, matched: rows.length, sent: 0, dropped: 0 };
+  if (!configured || !webpush || input.dry) return stats;
+  const payload = JSON.stringify({
+    title: input.title || "JudgeCraft",
+    body: input.body || "",
+    url: input.url || "/problems",
+  });
+  for (const row of rows) {
+    try {
+      await webpush.sendNotification(
+        { endpoint: row.endpoint, keys: { p256dh: row.p256dh, auth: row.auth } },
+        payload,
+        { TTL: 3600 },
+      );
+      stats.sent += 1;
+    } catch (error) {
+      const status = (error as { statusCode?: number }).statusCode;
+      // 404/410 mean the browser threw the subscription away.
+      if (status === 404 || status === 410) {
+        dropSubscription(row.endpoint);
+        stats.dropped += 1;
+      }
+    }
+  }
+  return stats;
+}

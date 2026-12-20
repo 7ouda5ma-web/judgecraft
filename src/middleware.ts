@@ -21,6 +21,10 @@ const csp = (nonce: string) =>
     "style-src 'self' 'unsafe-inline'",
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
     "connect-src 'self'",
+    // The push service worker is a same-origin file; naming it keeps it out of
+    // the script-src nonce rule, which only governs page scripts.
+    "worker-src 'self'",
+    "manifest-src 'self'",
     "font-src 'self' data:",
     "frame-src https://www.youtube-nocookie.com https://www.youtube.com https://accounts.google.com",
     "frame-ancestors 'self'",
