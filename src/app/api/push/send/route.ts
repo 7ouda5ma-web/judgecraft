@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { pushToInactive } from "@/lib/push";
+import { pushSendKey } from "@/lib/push-key";
 
 export const dynamic = "force-dynamic";
 
@@ -15,17 +16,20 @@ function sameSecret(a: string, b: string): boolean {
 }
 
 /**
- * The sender is protected by a key: PUSH_SEND_KEY in the environment, sent as
- * `x-push-key` or as a bearer token. Until that variable is set, only the
- * owner's signed-in session may call it, so the route is never open.
+ * The sender is protected by a key, sent as `x-push-key` or as a bearer token.
+ * The key comes from PUSH_SEND_KEY in the environment when it is set, and
+ * otherwise from the one the panel keeps for the owner, so the route is never
+ * open to an anonymous caller.
  */
 async function authorized(request: Request): Promise<boolean> {
-  const configuredKey = (process.env.PUSH_SEND_KEY || "").trim();
+  const configuredKey = (process.env.PUSH_SEND_KEY || "").trim() || pushSendKey();
   const given = (
     request.headers.get("x-push-key") ||
     (/^Bearer\s+(.+)$/i.exec(request.headers.get("authorization") || "")?.[1] ?? "")
   ).trim();
-  if (configuredKey) return sameSecret(configuredKey, given);
+  if (sameSecret(configuredKey, given)) return true;
+  // The owner's own session can always fire it by hand, so a first test never
+  // needs the secret copied anywhere.
   const user = await currentUser();
   return Boolean(user && user.role === "owner");
 }

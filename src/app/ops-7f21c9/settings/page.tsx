@@ -6,6 +6,7 @@ import ContestProblemEditor from "@/components/ContestProblemEditor";
 import ThemeEditor from "@/components/ThemeEditor";
 import AdminNav from "../AdminNav";
 import { createContest, saveContestProblems, saveSettings, sendTestMail } from "../actions";
+import { pushReminderCommand, pushSendKey } from "@/lib/push-key";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الإعدادات — لوحة التحكم", robots: { index: false, follow: false } };
@@ -17,6 +18,9 @@ export default async function AdminSettings() {
 
   const settings = getSettings();
   const contests = listContests();
+  // The secret the daily reminder is called with, and the exact command to run.
+  const sendKey = pushSendKey();
+  const reminderCommand = pushReminderCommand(sendKey);
 
   return (
     <div className="stack" style={{ gap: 16 }}>
@@ -150,6 +154,20 @@ export default async function AdminSettings() {
             );
           })
         )}
+      </section>
+
+      <section className="card stack" style={{ gap: 10 }}>
+        <h2 className="h3" style={{ margin: 0 }}>
+          إشعارات الويب — الأمر اليومي
+        </h2>
+        <p className="small muted" style={{ margin: 0 }}>
+          الأمر ده بيبعت تذكير قصير للمشتركين اللي عدّى عليهم ٢٤ ساعة من غير نشاط. حطه في أي مجدول خارجي
+          (Railway cron أو أي pinger) مرة واحدة كل يوم. المفتاح سر: متحطّهوش في الريبو ولا في الكود.
+        </p>
+        <textarea className="input mono tiny" dir="ltr" readOnly rows={3} defaultValue={reminderCommand} />
+        <p className="tiny muted" style={{ margin: 0 }}>
+          عايز تشوف بس هيتبعت لكام واحد من غير ما يبعت؟ زوّد <span className="mono">?dry=1</span> على اللينك.
+        </p>
       </section>
     </div>
   );
