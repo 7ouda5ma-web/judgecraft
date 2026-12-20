@@ -103,7 +103,13 @@ export interface NewComment {
 /** Returns the stored row, or a reason the reader can act on. */
 export function addComment(input: NewComment): { ok: true; id: number } | { ok: false; error: string } {
   ensureCommentsTable();
-  const body = input.body.replace(/\r\n/g, "\n").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "").trim();
+  // Nothing a reader types is markup: tags are dropped here, and the page
+  // escapes what is left, so a comment can never carry a script.
+  const body = input.body
+    .replace(/\r\n/g, "\n")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "")
+    .replace(/<[^>]*>/g, "")
+    .trim();
   if (body.length < COMMENT_MIN) return { ok: false, error: "اكتب كلام أكتر شوية." };
   if (body.length > COMMENT_MAX) return { ok: false, error: `أقصى طول للكومنت ${COMMENT_MAX} حرف.` };
   if (!input.owner) return { ok: false, error: "لازم تكون مسجّل دخول عشان تكتب." };

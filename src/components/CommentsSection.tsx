@@ -25,9 +25,9 @@ export default async function CommentsSection({ kind, target }: { kind: "problem
         <CommentForm kind={kind} target={target} />
       ) : (
         <p className="small muted" style={{ margin: 0 }}>
-          الكومنتات متاحة للقراءة للجميع، والكتابة للطلاب المسجّلين.{" "}
+          الكومنتات متاحة للقراءة للجميع، والكتابة للطلاب المسجّلين — والتسجيل فوري.{" "}
           <Link href="/ops-7f21c9/signin" className="gold">
-            سجّل دخول
+            سجّل في ثانية
           </Link>{" "}
           عشان تكتب.
         </p>

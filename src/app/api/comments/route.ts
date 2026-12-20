@@ -33,7 +33,7 @@ export async function POST(request: Request) {
 
   const ip = clientIp(request);
   const blocked = [
-    rateLimit(`comment:user:${user.id}`, 4, 60_000),
+    rateLimit(`comment:user:${user.id}`, 5, 60_000),
     rateLimit(`comment:ip:${ip}`, 12, 60_000),
     rateLimit("comment:global", 40, 60_000),
   ].find((limit) => !limit.ok);

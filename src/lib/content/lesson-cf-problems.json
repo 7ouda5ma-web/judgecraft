@@ -1,0 +1,2981 @@
+{
+ "generatedAt": "2026-12-20T10:55:50Z",
+ "lessons": {
+  "track-basics-cpp|1. Introduction to C": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 141,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Amusing Joke",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/141/A"
+    },
+    {
+     "contestId": 723,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "The New Year: Meeting Friends",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/723/A"
+    }
+   ]
+  },
+  "track-basics-cpp|1. Introduction to Programming": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 282,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Bit++",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/282/A"
+    },
+    {
+     "contestId": 158,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Next Round",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/158/A"
+    },
+    {
+     "contestId": 263,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Beautiful Matrix",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/263/A"
+    }
+   ]
+  },
+  "track-basics-cpp|10. Pointers": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1692,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Marathon",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1692/A"
+    },
+    {
+     "contestId": 1807,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Plus or Minus",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1807/A"
+    }
+   ]
+  },
+  "track-basics-cpp|10. Strings": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 71,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Way Too Long Words",
+     "topic": "strings",
+     "url": "https://codeforces.com/problemset/problem/71/A"
+    },
+    {
+     "contestId": 266,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 800,
+     "title": "Queue at the School",
+     "topic": "strings",
+     "url": "https://codeforces.com/problemset/problem/266/B"
+    }
+   ]
+  },
+  "track-basics-cpp|11. Functions": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 486,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Calculating Function",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/486/A"
+    },
+    {
+     "contestId": 467,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "George and Accommodation",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/467/A"
+    }
+   ]
+  },
+  "track-basics-cpp|11. Structures": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1999,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "A+B Again?",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1999/A"
+    },
+    {
+     "contestId": 1829,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Blank Space",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1829/B"
+    }
+   ]
+  },
+  "track-basics-cpp|12. Pointers": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 344,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Magnets",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/344/A"
+    },
+    {
+     "contestId": 200,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Drinks",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/200/B"
+    }
+   ]
+  },
+  "track-basics-cpp|12. Unions": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 581,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Vasya the Hipster",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/581/A"
+    },
+    {
+     "contestId": 1791,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Codeforces Checking",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1791/A"
+    }
+   ]
+  },
+  "track-basics-cpp|13. Memory Management": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1915,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Odd One Out",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1915/A"
+    },
+    {
+     "contestId": 1760,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Medium Number",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1760/A"
+    }
+   ]
+  },
+  "track-basics-cpp|13. References": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 136,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Presents",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/136/A"
+    },
+    {
+     "contestId": 228,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Is your horseshoe on the other hoof?",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/228/A"
+    }
+   ]
+  },
+  "track-basics-cpp|14. File Handling": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1512,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Spy Detected!",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1512/A"
+    },
+    {
+     "contestId": 339,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 1000,
+     "title": "Xenia and Ringroad",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/339/B"
+    }
+   ]
+  },
+  "track-basics-cpp|14. Object-Oriented Programming": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 61,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Ultra-Fast Mathematician",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/61/A"
+    },
+    {
+     "contestId": 705,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Hulk",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/705/A"
+    }
+   ]
+  },
+  "track-basics-cpp|15. Advanced C": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1791,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "C",
+     "rating": 800,
+     "title": "Prepend and Append",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1791/C"
+    },
+    {
+     "contestId": 32,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Borze",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/32/B"
+    }
+   ]
+  },
+  "track-basics-cpp|15. Classes and Objects": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 520,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Pangram",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/520/A"
+    },
+    {
+     "contestId": 405,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Gravity Flip",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/405/A"
+    }
+   ]
+  },
+  "track-basics-cpp|16. Inheritance": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 133,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "HQ9+",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/133/A"
+    },
+    {
+     "contestId": 469,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "I Wanna Be the Guy",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/469/A"
+    }
+   ]
+  },
+  "track-basics-cpp|16. Practical Projects": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1873,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "C",
+     "rating": 800,
+     "title": "Target Practice",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1873/C"
+    },
+    {
+     "contestId": 1850,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "To My Critics",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1850/A"
+    }
+   ]
+  },
+  "track-basics-cpp|17. Polymorphism": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 144,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Arrival of the General",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/144/A"
+    },
+    {
+     "contestId": 443,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Anton and Letters",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/443/A"
+    }
+   ]
+  },
+  "track-basics-cpp|18. Encapsulation": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 148,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Insomnia cure",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/148/A"
+    },
+    {
+     "contestId": 785,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Anton and Polyhedrons",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/785/A"
+    }
+   ]
+  },
+  "track-basics-cpp|19. Advanced C++": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1742,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Sum",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1742/A"
+    },
+    {
+     "contestId": 580,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Kefa and First Steps",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/580/A"
+    }
+   ]
+  },
+  "track-basics-cpp|2. Variables and Data Types": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 131,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "cAPS lOCK",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/131/A"
+    },
+    {
+     "contestId": 1703,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "YES or YES?",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1703/A"
+    }
+   ]
+  },
+  "track-basics-cpp|2. What is C++?": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 112,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Petya and Strings",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/112/A"
+    },
+    {
+     "contestId": 236,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Boy or Girl",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/236/A"
+    },
+    {
+     "contestId": 339,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Helpful Maths",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/339/A"
+    }
+   ]
+  },
+  "track-basics-cpp|20. Problem Solving & Competitive Programming": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 510,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Fox And Snake",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/510/A"
+    },
+    {
+     "contestId": 1352,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Sum of Round Numbers",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1352/A"
+    }
+   ]
+  },
+  "track-basics-cpp|3. Input and Output": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 427,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Police Recruits",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/427/A"
+    },
+    {
+     "contestId": 151,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Soft Drinking",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/151/A"
+    }
+   ]
+  },
+  "track-basics-cpp|3. Installing & Using the Development Environment": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 281,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Word Capitalization",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/281/A"
+    },
+    {
+     "contestId": 791,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Bear and Big Brother",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/791/A"
+    },
+    {
+     "contestId": 266,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Stones on the Table",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/266/A"
+    }
+   ]
+  },
+  "track-basics-cpp|4. Operators": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 381,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Sereja and Dima",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/381/A"
+    },
+    {
+     "contestId": 750,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "New Year and Hurry",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/750/A"
+    }
+   ]
+  },
+  "track-basics-cpp|4. Variables and Data Types": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 546,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Soldier and Bananas",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/546/A"
+    },
+    {
+     "contestId": 59,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Word",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/59/A"
+    },
+    {
+     "contestId": 118,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "String Task",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/118/A"
+    }
+   ]
+  },
+  "track-basics-cpp|5. Conditions": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1669,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Division?",
+     "topic": "conditionals",
+     "url": "https://codeforces.com/problemset/problem/1669/A"
+    },
+    {
+     "contestId": 732,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Buy a Shovel",
+     "topic": "conditionals",
+     "url": "https://codeforces.com/problemset/problem/732/A"
+    }
+   ]
+  },
+  "track-basics-cpp|5. Input and Output": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 977,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Wrong Subtraction",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/977/A"
+    },
+    {
+     "contestId": 110,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Nearly Lucky Number",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/110/A"
+    },
+    {
+     "contestId": 69,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "Young Physicist",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/69/A"
+    }
+   ]
+  },
+  "track-basics-cpp|6. Loops": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 271,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Beautiful Year",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/271/A"
+    },
+    {
+     "contestId": 122,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 1000,
+     "title": "Lucky Division",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/122/A"
+    }
+   ]
+  },
+  "track-basics-cpp|6. Operators": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 734,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Anton and Danik",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/734/A"
+    },
+    {
+     "contestId": 96,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Football",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/96/A"
+    }
+   ]
+  },
+  "track-basics-cpp|7. Arrays": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 160,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Twins",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/160/A"
+    },
+    {
+     "contestId": 158,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "B",
+     "rating": 1100,
+     "title": "Taxi",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/158/B"
+    }
+   ]
+  },
+  "track-basics-cpp|7. Conditional Statements": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 41,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Translation",
+     "topic": "conditionals",
+     "url": "https://codeforces.com/problemset/problem/41/A"
+    },
+    {
+     "contestId": 677,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Vanya and Fence",
+     "topic": "conditionals",
+     "url": "https://codeforces.com/problemset/problem/677/A"
+    }
+   ]
+  },
+  "track-basics-cpp|8. Loops": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 4,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Watermelon",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/4/A"
+    },
+    {
+     "contestId": 231,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Team",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/231/A"
+    }
+   ]
+  },
+  "track-basics-cpp|8. Strings": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 58,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "Chat room",
+     "topic": "strings",
+     "url": "https://codeforces.com/problemset/problem/58/A"
+    },
+    {
+     "contestId": 208,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Dubstep",
+     "topic": "strings",
+     "url": "https://codeforces.com/problemset/problem/208/A"
+    }
+   ]
+  },
+  "track-basics-cpp|9. Arrays": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 116,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Tram",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/116/A"
+    },
+    {
+     "contestId": 1030,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "In Search of an Easy Problem",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/1030/A"
+    }
+   ]
+  },
+  "track-basics-cpp|9. Functions": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 706,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1100,
+     "title": "Interesting drink",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/706/B"
+    },
+    {
+     "contestId": 1676,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Lucky?",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1676/A"
+    }
+   ]
+  },
+  "track-basics-cpp|Bits: numbers as switches": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 579,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "Raising Bacteria",
+     "topic": "bitwise",
+     "url": "https://codeforces.com/problemset/problem/579/A"
+    },
+    {
+     "contestId": 1559,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Mocha and Math",
+     "topic": "bitwise",
+     "url": "https://codeforces.com/problemset/problem/1559/A"
+    }
+   ]
+  },
+  "track-basics-cpp|Complete search: try every answer": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 479,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 1000,
+     "title": "Expression",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/479/A"
+    },
+    {
+     "contestId": 268,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Games",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/268/A"
+    }
+   ]
+  },
+  "track-basics-cpp|Dynamic programming: remember what you solved": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 189,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "A",
+     "rating": 1300,
+     "title": "Cut Ribbon",
+     "topic": "dp",
+     "url": "https://codeforces.com/problemset/problem/189/A"
+    },
+    {
+     "contestId": 455,
+     "difficulty": "hard",
+     "exact": true,
+     "index": "A",
+     "rating": 1500,
+     "title": "Boredom",
+     "topic": "dp",
+     "url": "https://codeforces.com/problemset/problem/455/A"
+    }
+   ]
+  },
+  "track-basics-cpp|Greedy: take the best choice now": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 337,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Puzzles",
+     "topic": "greedy",
+     "url": "https://codeforces.com/problemset/problem/337/A"
+    },
+    {
+     "contestId": 514,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "A",
+     "rating": 1200,
+     "title": "Chewbaсca and Number",
+     "topic": "greedy",
+     "url": "https://codeforces.com/problemset/problem/514/A"
+    }
+   ]
+  },
+  "track-basics-cpp|Prefix sums: answer range questions fast": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 4,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "C",
+     "rating": 1300,
+     "title": "Registration System",
+     "topic": "prefix-sums",
+     "url": "https://codeforces.com/problemset/problem/4/C"
+    },
+    {
+     "contestId": 230,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "B",
+     "rating": 1300,
+     "title": "T-primes",
+     "topic": "prefix-sums",
+     "url": "https://codeforces.com/problemset/problem/230/B"
+    }
+   ]
+  },
+  "track-basics-cpp|Read input and print output": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 758,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Holiday Of Equality",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/758/A"
+    },
+    {
+     "contestId": 1900,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Cover in Water",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1900/A"
+    }
+   ]
+  },
+  "track-basics-cpp|Sorting is your best friend": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 230,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "Dragons",
+     "topic": "sorting",
+     "url": "https://codeforces.com/problemset/problem/230/A"
+    },
+    {
+     "contestId": 1903,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Halloumi Boxes",
+     "topic": "sorting",
+     "url": "https://codeforces.com/problemset/problem/1903/A"
+    }
+   ]
+  },
+  "track-basics-cpp|Time complexity: the 10^8 rule": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 451,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Game With Sticks",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/451/A"
+    },
+    {
+     "contestId": 1560,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Dislike of Threes",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1560/A"
+    }
+   ]
+  },
+  "track-basics-cpp|سيشن 1: مقدمة علوم الحاسب و++C": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1985,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Creating Words",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1985/A"
+    },
+    {
+     "contestId": 1873,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Short Sort",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1873/A"
+    }
+   ]
+  },
+  "track-cyber-practice|1. Introduction to Cybersecurity": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1328,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Divisibility Problem",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1328/A"
+    },
+    {
+     "contestId": 1335,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Candies and Two Sisters",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1335/A"
+    },
+    {
+     "contestId": 1899,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Game with Integers",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1899/A"
+    }
+   ]
+  },
+  "track-cyber-practice|10. Phishing Awareness": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1624,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Plus One on the Subset",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1624/A"
+    },
+    {
+     "contestId": 1996,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Legs",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1996/A"
+    }
+   ]
+  },
+  "track-cyber-practice|11. Malware Awareness": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1551,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Polycarp and Coins",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1551/A"
+    },
+    {
+     "contestId": 1985,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 800,
+     "title": "Maximum Multiple Sum",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1985/B"
+    }
+   ]
+  },
+  "track-cyber-practice|12. Ethical Hacking Fundamentals": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1360,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Minimal Square",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1360/A"
+    },
+    {
+     "contestId": 959,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Mahmoud and Ehab and the even-odd game",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/959/A"
+    }
+   ]
+  },
+  "track-cyber-practice|13. Security Monitoring": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1783,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Make it Beautiful",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1783/A"
+    },
+    {
+     "contestId": 1850,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "C",
+     "rating": 800,
+     "title": "Word on the Paper",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1850/C"
+    }
+   ]
+  },
+  "track-cyber-practice|14. Log Analysis": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1845,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Forbidden Integer",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1845/A"
+    },
+    {
+     "contestId": 2126,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Only One Digit",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/2126/A"
+    }
+   ]
+  },
+  "track-cyber-practice|15. Incident Response": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 2009,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "osu!mania",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/2009/B"
+    },
+    {
+     "contestId": 1294,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Collecting Coins",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1294/A"
+    }
+   ]
+  },
+  "track-cyber-practice|16. Digital Forensics Fundamentals": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1760,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Atilla's Favorite Problem",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1760/B"
+    },
+    {
+     "contestId": 731,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Night at the Museum",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/731/A"
+    }
+   ]
+  },
+  "track-cyber-practice|17. Defensive Security Projects": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1791,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Following Directions",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1791/B"
+    },
+    {
+     "contestId": 2044,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Normal Problem",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/2044/B"
+    }
+   ]
+  },
+  "track-cyber-practice|2. Computer Fundamentals": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1154,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Restoring Three Numbers",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1154/A"
+    },
+    {
+     "contestId": 1901,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Line Trip",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1901/A"
+    },
+    {
+     "contestId": 1857,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Array Coloring",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1857/A"
+    }
+   ]
+  },
+  "track-cyber-practice|3. Networking Fundamentals": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1409,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Yet Another Two Integers Problem",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1409/A"
+    },
+    {
+     "contestId": 1858,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Buttons",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1858/A"
+    },
+    {
+     "contestId": 9,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Die Roll",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/9/A"
+    }
+   ]
+  },
+  "track-cyber-practice|4. Operating System Security": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 472,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Design Tutorial: Learn from Math",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/472/A"
+    },
+    {
+     "contestId": 1343,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 800,
+     "title": "Balanced Array",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1343/B"
+    },
+    {
+     "contestId": 1367,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 800,
+     "title": "Even Array",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1367/B"
+    }
+   ]
+  },
+  "track-cyber-practice|5. Linux Fundamentals": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1374,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Required Remainder",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1374/A"
+    },
+    {
+     "contestId": 2044,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Easy Problem",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/2044/A"
+    },
+    {
+     "contestId": 1853,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Desorting",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1853/A"
+    }
+   ]
+  },
+  "track-cyber-practice|6. Cryptography": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1855,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 900,
+     "title": "Longest Divisors Interval",
+     "topic": "hashing",
+     "url": "https://codeforces.com/problemset/problem/1855/B"
+    },
+    {
+     "contestId": 1294,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "C",
+     "rating": 1300,
+     "title": "Product of Three Numbers",
+     "topic": "hashing",
+     "url": "https://codeforces.com/problemset/problem/1294/C"
+    }
+   ]
+  },
+  "track-cyber-practice|7. Authentication and Access Control": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1877,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Goals of Victory",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1877/A"
+    },
+    {
+     "contestId": 1837,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Grasshopper on a Line",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1837/A"
+    }
+   ]
+  },
+  "track-cyber-practice|8. Web Security Fundamentals": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1283,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Minutes Before the New Year",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1283/A"
+    },
+    {
+     "contestId": 1859,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "United We Stand",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1859/A"
+    }
+   ]
+  },
+  "track-cyber-practice|9. Common Cyber Threats": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1866,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Ambitious Kid",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1866/A"
+    },
+    {
+     "contestId": 1472,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 800,
+     "title": "Fair Division",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1472/B"
+    }
+   ]
+  },
+  "track-loops-arrays|1. Introduction to Python": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1399,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Remove Smallest",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1399/A"
+    },
+    {
+     "contestId": 1829,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Love Story",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1829/A"
+    },
+    {
+     "contestId": 490,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Team Olympiad",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/490/A"
+    }
+   ]
+  },
+  "track-loops-arrays|10. Lists": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 492,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1200,
+     "title": "Vanya and Lanterns",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/492/B"
+    },
+    {
+     "contestId": 466,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "A",
+     "rating": 1200,
+     "title": "Cheap Travel",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/466/A"
+    }
+   ]
+  },
+  "track-loops-arrays|11. Tuples": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 34,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 900,
+     "title": "Sale",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/34/B"
+    },
+    {
+     "contestId": 1896,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Jagged Swaps",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/1896/A"
+    }
+   ]
+  },
+  "track-loops-arrays|12. Dictionaries": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1520,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "D",
+     "rating": 1200,
+     "title": "Same Differences",
+     "topic": "hash-table",
+     "url": "https://codeforces.com/problemset/problem/1520/D"
+    },
+    {
+     "contestId": 368,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "B",
+     "rating": 1100,
+     "title": "Sereja and Suffixes",
+     "topic": "hash-table",
+     "url": "https://codeforces.com/problemset/problem/368/B"
+    }
+   ]
+  },
+  "track-loops-arrays|13. Sets": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 2148,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Sublime Sequence",
+     "topic": "hash-table",
+     "url": "https://codeforces.com/problemset/problem/2148/A"
+    },
+    {
+     "contestId": 1669,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "F",
+     "rating": 1100,
+     "title": "Eating Candies",
+     "topic": "hash-table",
+     "url": "https://codeforces.com/problemset/problem/1669/F"
+    }
+   ]
+  },
+  "track-loops-arrays|14. Functions": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1433,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Boring Apartments",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1433/A"
+    },
+    {
+     "contestId": 1772,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "A+B?",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1772/A"
+    }
+   ]
+  },
+  "track-loops-arrays|15. Modules": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1971,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "My First Sorting Problem",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1971/A"
+    },
+    {
+     "contestId": 1788,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "One and Two",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1788/A"
+    }
+   ]
+  },
+  "track-loops-arrays|16. File Handling": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1814,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Coins",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1814/A"
+    },
+    {
+     "contestId": 1520,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Do Not Be Distracted!",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1520/A"
+    }
+   ]
+  },
+  "track-loops-arrays|17. Exception Handling": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 313,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1100,
+     "title": "Ilya and Queries",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/313/B"
+    },
+    {
+     "contestId": 1722,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Colourblindness",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1722/B"
+    }
+   ]
+  },
+  "track-loops-arrays|18. Object-Oriented Programming": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 749,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Bachgold Problem",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/749/A"
+    },
+    {
+     "contestId": 1624,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 900,
+     "title": "Make AP",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1624/B"
+    }
+   ]
+  },
+  "track-loops-arrays|19. Advanced Python": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1669,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Triple",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1669/B"
+    },
+    {
+     "contestId": 1535,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Fair Playoff",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1535/A"
+    }
+   ]
+  },
+  "track-loops-arrays|2. Installing Python": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 1950,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Stair, Peak, or Neither?",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1950/A"
+    },
+    {
+     "contestId": 432,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Choosing Teams",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/432/A"
+    },
+    {
+     "contestId": 1703,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "ICPC Balloons",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1703/B"
+    }
+   ]
+  },
+  "track-loops-arrays|20. Practical Projects": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 702,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Maximum Increase",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/702/A"
+    },
+    {
+     "contestId": 474,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Keyboard",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/474/A"
+    }
+   ]
+  },
+  "track-loops-arrays|3. Variables": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1367,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Short Substrings",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1367/A"
+    },
+    {
+     "contestId": 1850,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "D",
+     "rating": 900,
+     "title": "Balanced Round",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1850/D"
+    },
+    {
+     "contestId": 1722,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Spell Check",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1722/A"
+    }
+   ]
+  },
+  "track-loops-arrays|4. Data Types": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1370,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Maximum GCD",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1370/A"
+    },
+    {
+     "contestId": 703,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Mishka and Game",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/703/A"
+    },
+    {
+     "contestId": 431,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Black Square",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/431/A"
+    }
+   ]
+  },
+  "track-loops-arrays|5. Input and Output": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 313,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Ilya and Bank Account",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/313/A"
+    },
+    {
+     "contestId": 492,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Vanya and Cubes",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/492/A"
+    },
+    {
+     "contestId": 500,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "New Year Transportation",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/500/A"
+    }
+   ]
+  },
+  "track-loops-arrays|6. Operators": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1807,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "D",
+     "rating": 900,
+     "title": "Odd Queries",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1807/D"
+    },
+    {
+     "contestId": 1926,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Vlad and the Best of Five",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1926/A"
+    }
+   ]
+  },
+  "track-loops-arrays|7. Conditions": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1742,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Increasing",
+     "topic": "conditionals",
+     "url": "https://codeforces.com/problemset/problem/1742/B"
+    },
+    {
+     "contestId": 1619,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Square String?",
+     "topic": "conditionals",
+     "url": "https://codeforces.com/problemset/problem/1619/A"
+    }
+   ]
+  },
+  "track-loops-arrays|8. While Loops": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 155,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "I_love_\\%username\\%",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/155/A"
+    },
+    {
+     "contestId": 2009,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Minimize!",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/2009/A"
+    }
+   ]
+  },
+  "track-loops-arrays|9. For Loops": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 363,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "B",
+     "rating": 1100,
+     "title": "Fence",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/363/B"
+    },
+    {
+     "contestId": 1881,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Don't Try to Count",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/1881/A"
+    }
+   ]
+  },
+  "track-loops-arrays|سيشن 2: الحلقات (Loops)": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 80,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "A",
+     "rating": 800,
+     "title": "Panoramix's Prediction",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/80/A"
+    },
+    {
+     "contestId": 1873,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 800,
+     "title": "Good Kid",
+     "topic": "loops",
+     "url": "https://codeforces.com/problemset/problem/1873/B"
+    }
+   ]
+  },
+  "track-prefix-binary|Binary exponentiation": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "Theatre Square",
+     "topic": "modular-arithmetic",
+     "url": "https://codeforces.com/problemset/problem/1/A"
+    },
+    {
+     "contestId": 318,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Even Odds",
+     "topic": "modular-arithmetic",
+     "url": "https://codeforces.com/problemset/problem/318/A"
+    },
+    {
+     "contestId": 1475,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Odd Divisor",
+     "topic": "modular-arithmetic",
+     "url": "https://codeforces.com/problemset/problem/1475/A"
+    }
+   ]
+  },
+  "track-prefix-binary|Binary search on the answer": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 279,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1400,
+     "title": "Books",
+     "topic": "binary-search",
+     "url": "https://codeforces.com/problemset/problem/279/B"
+    },
+    {
+     "contestId": 474,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1200,
+     "title": "Worms",
+     "topic": "binary-search",
+     "url": "https://codeforces.com/problemset/problem/474/B"
+    },
+    {
+     "contestId": 1744,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "C",
+     "rating": 1000,
+     "title": "Traffic Light",
+     "topic": "binary-search",
+     "url": "https://codeforces.com/problemset/problem/1744/C"
+    }
+   ]
+  },
+  "track-prefix-binary|Bitwise basics": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 467,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1100,
+     "title": "Fedor and New Game",
+     "topic": "bitwise",
+     "url": "https://codeforces.com/problemset/problem/467/B"
+    },
+    {
+     "contestId": 1420,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1200,
+     "title": "Rock and Lever",
+     "topic": "bitwise",
+     "url": "https://codeforces.com/problemset/problem/1420/B"
+    }
+   ]
+  },
+  "track-prefix-binary|Breadth first search": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 580,
+     "difficulty": "hard",
+     "exact": true,
+     "index": "C",
+     "rating": 1500,
+     "title": "Kefa and Park",
+     "topic": "bfs",
+     "url": "https://codeforces.com/problemset/problem/580/C"
+    },
+    {
+     "contestId": 1472,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "C",
+     "rating": 1100,
+     "title": "Long Jumps",
+     "topic": "bfs",
+     "url": "https://codeforces.com/problemset/problem/1472/C"
+    },
+    {
+     "contestId": 1418,
+     "difficulty": "hard",
+     "exact": true,
+     "index": "C",
+     "rating": 1500,
+     "title": "Mortal Kombat Tower",
+     "topic": "bfs",
+     "url": "https://codeforces.com/problemset/problem/1418/C"
+    }
+   ]
+  },
+  "track-prefix-binary|Depth first search": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 489,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1200,
+     "title": "BerSU Ball",
+     "topic": "dfs",
+     "url": "https://codeforces.com/problemset/problem/489/B"
+    },
+    {
+     "contestId": 1829,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "D",
+     "rating": 1000,
+     "title": "Gold Rush",
+     "topic": "dfs",
+     "url": "https://codeforces.com/problemset/problem/1829/D"
+    }
+   ]
+  },
+  "track-prefix-binary|Dijkstra: shortest path with weights": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 893,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "C",
+     "rating": 1300,
+     "title": "Rumor",
+     "topic": "dijkstra",
+     "url": "https://codeforces.com/problemset/problem/893/C"
+    },
+    {
+     "contestId": 1475,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "C",
+     "rating": 1400,
+     "title": "Ball in Berland",
+     "topic": "dijkstra",
+     "url": "https://codeforces.com/problemset/problem/1475/C"
+    }
+   ]
+  },
+  "track-prefix-binary|Disjoint Set Union": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1927,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "D",
+     "rating": 1300,
+     "title": "Find the Different Ones!",
+     "topic": "dsu",
+     "url": "https://codeforces.com/problemset/problem/1927/D"
+    },
+    {
+     "contestId": 1167,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "C",
+     "rating": 1400,
+     "title": "News Distribution",
+     "topic": "dsu",
+     "url": "https://codeforces.com/problemset/problem/1167/C"
+    }
+   ]
+  },
+  "track-prefix-binary|Euclidean algorithm for GCD": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1878,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "C",
+     "rating": 900,
+     "title": "Vasilije in Cacak",
+     "topic": "number-theory",
+     "url": "https://codeforces.com/problemset/problem/1878/C"
+    },
+    {
+     "contestId": 1475,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 900,
+     "title": "New Year's Number",
+     "topic": "number-theory",
+     "url": "https://codeforces.com/problemset/problem/1475/B"
+    },
+    {
+     "contestId": 1883,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "C",
+     "rating": 1000,
+     "title": "Raspberries",
+     "topic": "number-theory",
+     "url": "https://codeforces.com/problemset/problem/1883/C"
+    }
+   ]
+  },
+  "track-prefix-binary|Fast input and output": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 2065,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Skibidus and Amog'u",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/2065/A"
+    },
+    {
+     "contestId": 1915,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "C",
+     "rating": 800,
+     "title": "Can I Square?",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1915/C"
+    }
+   ]
+  },
+  "track-prefix-binary|Fenwick tree": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 276,
+     "difficulty": "hard",
+     "exact": false,
+     "index": "C",
+     "rating": 1500,
+     "title": "Little Girl and Maximum Sum",
+     "topic": "fenwick-tree",
+     "url": "https://codeforces.com/problemset/problem/276/C"
+    },
+    {
+     "contestId": 466,
+     "difficulty": "hard",
+     "exact": false,
+     "index": "C",
+     "rating": 1700,
+     "title": "Number of Ways",
+     "topic": "fenwick-tree",
+     "url": "https://codeforces.com/problemset/problem/466/C"
+    }
+   ]
+  },
+  "track-prefix-binary|Mistakes that cost you points": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 379,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "New Year Candles",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/379/A"
+    },
+    {
+     "contestId": 460,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Vasya and Socks",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/460/A"
+    }
+   ]
+  },
+  "track-prefix-binary|Recursion and backtracking": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 25,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "A",
+     "rating": 1300,
+     "title": "IQ test",
+     "topic": "recursion",
+     "url": "https://codeforces.com/problemset/problem/25/A"
+    },
+    {
+     "contestId": 1791,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "D",
+     "rating": 1000,
+     "title": "Distinct Split",
+     "topic": "recursion",
+     "url": "https://codeforces.com/problemset/problem/1791/D"
+    }
+   ]
+  },
+  "track-prefix-binary|STL containers you need": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 707,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Brain's Photos",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/707/A"
+    },
+    {
+     "contestId": 1426,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Floor Number",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/1426/A"
+    }
+   ]
+  },
+  "track-prefix-binary|Sieve of Eratosthenes": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1374,
+     "difficulty": "easy",
+     "exact": false,
+     "index": "B",
+     "rating": 900,
+     "title": "Multiply by 2, divide by 6",
+     "topic": "sieve",
+     "url": "https://codeforces.com/problemset/problem/1374/B"
+    },
+    {
+     "contestId": 1352,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "C",
+     "rating": 1200,
+     "title": "K-th Not Divisible by n",
+     "topic": "sieve",
+     "url": "https://codeforces.com/problemset/problem/1352/C"
+    },
+    {
+     "contestId": 520,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "B",
+     "rating": 1400,
+     "title": "Two Buttons",
+     "topic": "sieve",
+     "url": "https://codeforces.com/problemset/problem/520/B"
+    }
+   ]
+  },
+  "track-prefix-binary|Sliding window": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1343,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "C",
+     "rating": 1200,
+     "title": "Alternating Subsequence",
+     "topic": "sliding-window",
+     "url": "https://codeforces.com/problemset/problem/1343/C"
+    },
+    {
+     "contestId": 600,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1300,
+     "title": "Queries about less or equal elements",
+     "topic": "sliding-window",
+     "url": "https://codeforces.com/problemset/problem/600/B"
+    }
+   ]
+  },
+  "track-prefix-binary|Two pointers": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1840,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "C",
+     "rating": 1000,
+     "title": "Ski Resort",
+     "topic": "two-pointers",
+     "url": "https://codeforces.com/problemset/problem/1840/C"
+    },
+    {
+     "contestId": 1690,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "D",
+     "rating": 1000,
+     "title": "Black and White Stripe",
+     "topic": "two-pointers",
+     "url": "https://codeforces.com/problemset/problem/1690/D"
+    }
+   ]
+  },
+  "track-prefix-binary|What competitive programming is": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 433,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1200,
+     "title": "Kuriyama Mirai's Stones",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/433/B"
+    },
+    {
+     "contestId": 742,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "Arpa’s hard exam and Mehrdad’s naive cheat",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/742/A"
+    }
+   ]
+  },
+  "track-prefix-binary|What the AtCoder Library gives you": {
+   "generic": true,
+   "items": [
+    {
+     "contestId": 476,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "Dreamoon and Stairs",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/476/A"
+    },
+    {
+     "contestId": 327,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "A",
+     "rating": 1200,
+     "title": "Flipping Game",
+     "topic": "implementation",
+     "url": "https://codeforces.com/problemset/problem/327/A"
+    }
+   ]
+  },
+  "track-prefix-binary|convolution: multiply two polynomials": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1438,
+     "difficulty": "hard",
+     "exact": false,
+     "index": "C",
+     "rating": 2000,
+     "title": "Engineer Artem",
+     "topic": "divide-and-conquer",
+     "url": "https://codeforces.com/problemset/problem/1438/C"
+    },
+    {
+     "contestId": 2072,
+     "difficulty": "hard",
+     "exact": false,
+     "index": "F",
+     "rating": 1700,
+     "title": "Goodbye, Banker Life",
+     "topic": "divide-and-conquer",
+     "url": "https://codeforces.com/problemset/problem/2072/F"
+    }
+   ]
+  },
+  "track-prefix-binary|dsu: union find in one line": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1829,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "E",
+     "rating": 1100,
+     "title": "The Lakes",
+     "topic": "dsu",
+     "url": "https://codeforces.com/problemset/problem/1829/E"
+    },
+    {
+     "contestId": 977,
+     "difficulty": "hard",
+     "exact": true,
+     "index": "E",
+     "rating": 1500,
+     "title": "Cyclic Components",
+     "topic": "dsu",
+     "url": "https://codeforces.com/problemset/problem/977/E"
+    }
+   ]
+  },
+  "track-prefix-binary|fenwick_tree: add a value, ask a range sum": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1398,
+     "difficulty": "hard",
+     "exact": false,
+     "index": "C",
+     "rating": 1600,
+     "title": "Good Subarrays",
+     "topic": "fenwick-tree",
+     "url": "https://codeforces.com/problemset/problem/1398/C"
+    },
+    {
+     "contestId": 1324,
+     "difficulty": "medium",
+     "exact": false,
+     "index": "D",
+     "rating": 1400,
+     "title": "Pair of Topics",
+     "topic": "fenwick-tree",
+     "url": "https://codeforces.com/problemset/problem/1324/D"
+    }
+   ]
+  },
+  "track-prefix-binary|math: powers, inverses and floor sums": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 50,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Domino piling",
+     "topic": "math",
+     "url": "https://codeforces.com/problemset/problem/50/A"
+    },
+    {
+     "contestId": 617,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Elephant",
+     "topic": "math",
+     "url": "https://codeforces.com/problemset/problem/617/A"
+    }
+   ]
+  },
+  "track-prefix-binary|modint: safe modular arithmetic": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1343,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 900,
+     "title": "Candies",
+     "topic": "modular-arithmetic",
+     "url": "https://codeforces.com/problemset/problem/1343/A"
+    },
+    {
+     "contestId": 584,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "Olesya and Rodion",
+     "topic": "modular-arithmetic",
+     "url": "https://codeforces.com/problemset/problem/584/A"
+    }
+   ]
+  },
+  "track-prefix-binary|segtree: any associative operation": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 339,
+     "difficulty": "hard",
+     "exact": false,
+     "index": "D",
+     "rating": 1700,
+     "title": "Xenia and Bit Operations",
+     "topic": "segment-tree",
+     "url": "https://codeforces.com/problemset/problem/339/D"
+    },
+    {
+     "contestId": 1526,
+     "difficulty": "hard",
+     "exact": false,
+     "index": "C2",
+     "rating": 1600,
+     "title": "Potions (Hard Version)",
+     "topic": "segment-tree",
+     "url": "https://codeforces.com/problemset/problem/1526/C2"
+    }
+   ]
+  },
+  "track-prefix-binary|string: z_algorithm and suffix_array": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 550,
+     "difficulty": "hard",
+     "exact": true,
+     "index": "A",
+     "rating": 1500,
+     "title": "Two Substrings",
+     "topic": "string-matching",
+     "url": "https://codeforces.com/problemset/problem/550/A"
+    },
+    {
+     "contestId": 1363,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "B",
+     "rating": 1400,
+     "title": "Subsequence Hate",
+     "topic": "string-matching",
+     "url": "https://codeforces.com/problemset/problem/1363/B"
+    }
+   ]
+  },
+  "track-prefix-binary|سيشن 3: المصفوفات (Arrays)": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 2167,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 800,
+     "title": "Square?",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/2167/A"
+    },
+    {
+     "contestId": 1676,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Equal Candies",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/1676/B"
+    }
+   ]
+  },
+  "track-prefix-binary|سيشن 4: مصفوفة التردد والمجموع التراكمي (Frequency Array & Prefix Sum)": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1353,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "B",
+     "rating": 800,
+     "title": "Two Arrays And Swaps",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/1353/B"
+    },
+    {
+     "contestId": 456,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "A",
+     "rating": 1100,
+     "title": "Laptops",
+     "topic": "arrays",
+     "url": "https://codeforces.com/problemset/problem/456/A"
+    }
+   ]
+  },
+  "track-prefix-binary|سيشن 5: البحث الثنائي في المصفوفات المرتبة (Binary Search)": {
+   "generic": false,
+   "items": [
+    {
+     "contestId": 1873,
+     "difficulty": "medium",
+     "exact": true,
+     "index": "E",
+     "rating": 1100,
+     "title": "Building an Aquarium",
+     "topic": "binary-search",
+     "url": "https://codeforces.com/problemset/problem/1873/E"
+    },
+    {
+     "contestId": 1476,
+     "difficulty": "easy",
+     "exact": true,
+     "index": "A",
+     "rating": 1000,
+     "title": "K-divisible Sum",
+     "topic": "binary-search",
+     "url": "https://codeforces.com/problemset/problem/1476/A"
+    }
+   ]
+  }
+ },
+ "source": "Codeforces problemset API"
+}

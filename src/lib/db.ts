@@ -341,6 +341,7 @@ function open(): Database.Database {
   syncContent(db);
   scrubLegacyCredits(db);
   syncTrackVideos(db, TRACK_VIDEOS);
+  openPendingAccounts(db);
   return db;
 }
 
@@ -353,6 +354,20 @@ function open(): Database.Database {
  * ran, so it costs nothing after the first request.
  */
 const SCRUB_VERSION = "2";
+
+/**
+ * Signup stopped waiting for an approval, so every account still marked pending
+ * is opened once, here, instead of staying locked out of a flow that no longer
+ * has an approver in it. It runs once and records that it ran.
+ */
+function openPendingAccounts(db: Database.Database) {
+  const done = db.prepare("SELECT value FROM meta WHERE key = 'pending_accounts_opened'").get() as
+    | { value: string }
+    | undefined;
+  if (done) return;
+  db.prepare("UPDATE users SET status = 'active' WHERE status = 'pending'").run();
+  db.prepare("INSERT INTO meta (key, value) VALUES ('pending_accounts_opened', '1') ON CONFLICT(key) DO UPDATE SET value = excluded.value").run();
+}
 
 function scrubLegacyCredits(db: Database.Database) {
   const done = db.prepare("SELECT value FROM meta WHERE key = 'legacy_credit_scrub'").get() as

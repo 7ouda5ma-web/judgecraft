@@ -35,6 +35,8 @@ const TOPIC_EN: Record<string, string> = {
 export const UI_EN: Record<string, string> = {
   "مسائل الدرس": "Lesson problems",
   "مسائل الدرس بتفتح لما تخلّص الدرس (علامة «خلصت الدرس» أو 70% في الكويز).": "This lesson's problems open once you finish the lesson (the “Lesson done” mark, or 70% on its quiz).",
+  "تدريب على Codeforces": "Practice on Codeforces",
+  "تدريب عام": "General practice",
   "سهل": "Easy",
   "متوسط": "Medium",
   "صعب": "Hard",
@@ -62,7 +64,9 @@ export const UI_EN: Record<string, string> = {
   "بيحفظ…": "Saving…",
   "اكتب كومنتك…": "Write your comment…",
   "كومنتك": "Your comment",
-  "الكومنتات متاحة للقراءة للجميع، والكتابة للطلاب المسجّلين.": "Comments are open to read for everyone, and to write for registered students.",
+  "الكومنتات متاحة للقراءة للجميع، والكتابة للطلاب المسجّلين — والتسجيل فوري.":
+    "Comments are open to read for everyone; writing is for registered students, and signup is instant.",
+  "سجّل في ثانية": "Sign up in a second",
   "لسه مفيش كومنتات هنا. كن أول واحد يكتب.": "No comments here yet. Be the first to write one.",
   "لسه مفيش كومنتات": "No comments yet",
   "الكومنتات مرتبطة بحسابك، فتظهر على أي جهاز تدخل منه.": "Comments belong to your account, so they follow you to any device.",

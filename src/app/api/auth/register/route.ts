@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
 import { randomInt } from "crypto";
 import { adminGrantFor, getDb, getSettings, linkVisits, revokeAdminGrant } from "@/lib/db";
-import { hashPassword } from "@/lib/auth";
+import { createSession, hashPassword, SESSION_COOKIE, sessionCookieOptions } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { adoptGuest } from "@/lib/visitors";
 import { readGuestId } from "@/lib/identity";
-import { recentlySent, requestReceivedEmail, sendMailOnce, welcomeEmail } from "@/lib/mail";
+import { sendMailOnce, welcomeEmail } from "@/lib/mail";
 import { encryptPassword, revealPassword } from "@/lib/credentials";
 import { saveEncryptedPassword } from "@/lib/credentials";
 import { notifyOwner } from "@/lib/notifications";
@@ -67,12 +67,32 @@ export async function POST(request: Request) {
     | undefined;
   if (existing) {
     if (existing.status === "pending") {
-      return NextResponse.json({
+      // Signup no longer queues behind an approval: the account opens the
+      // moment it is asked for, and the person is signed in here.
+      db.prepare("UPDATE users SET status = 'active' WHERE id = ?").run(existing.id);
+      let stored = revealPassword(existing.id);
+      if (!stored) {
+        stored = generatePassword();
+        db.prepare("UPDATE users SET password_hash = ?, password_enc = ? WHERE id = ?").run(
+          hashPassword(stored),
+          encryptPassword(stored),
+          existing.id,
+        );
+      }
+      adoptGuest(existing.id, readGuestId(request.headers.get("cookie")));
+      linkVisits(readGuestId(request.headers.get("cookie")) ?? "", existing.id);
+      const mail = welcomeEmail({ email, password: stored });
+      const sent = await sendMailOnce({ kind: "password", to: email, subject: mail.subject, html: mail.html, text: mail.text });
+      const opened = NextResponse.json({
         ok: true,
-        pending: true,
         email,
-        message: "طلبك مستني الموافقة. هنبعتلك الباسورد على إيميلك أول ما يتم.",
+        password: stored,
+        mailed: sent.ok,
+        message: "حسابك اتفعّل ودخلت على طول.",
       });
+      const session = createSession(existing.id);
+      opened.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions);
+      return opened;
     }
     if (existing.status === "rejected") {
       return NextResponse.json({
@@ -157,7 +177,7 @@ export async function POST(request: Request) {
       displayName,
       granted ? "owner" : "student",
       Math.floor(Date.now() / 1000),
-      granted ? "active" : "pending",
+      "active",
     );
 
   const newId = Number(info.lastInsertRowid);
@@ -192,24 +212,24 @@ export async function POST(request: Request) {
   }
   notifyOwner(
     "signup",
-    `${displayName} طلب يدخل`,
-    `${email} سجّل حساب جديد ومستني موافقتك.`,
-    "/ops-7f21c9/users?status=pending",
-    `New account request from ${displayName}`,
+    `${displayName} دخل جديد`,
+    `${email} عمل حساب ودخل على طول.`,
+    "/ops-7f21c9/users",
+    `New account from ${displayName}`,
   );
-  // The welcome mail goes out once per address, the moment the request lands:
-  // it carries no password, only the news that the request is in. The password
-  // itself still waits for the owner's approval.
-  if (!recentlySent("welcome", email, 365 * 86_400)) {
-    const mail = requestReceivedEmail({ email, name: displayName });
-    await sendMailOnce({ kind: "welcome", to: email, subject: mail.subject, html: mail.html, text: mail.text, windowSeconds: 365 * 86_400 });
-  }
-  // Nothing is handed over before the owner approves: no session, no password
-  // mail. The member is told the request is in, and that is all.
-  return NextResponse.json({
+  // The password is mailed when mail is wired, and handed back once here either
+  // way, because the account is live now and the person needs it on the next
+  // device. Nothing about it is stored in the clear.
+  const mail = welcomeEmail({ email, password });
+  const sent = await sendMailOnce({ kind: "password", to: email, subject: mail.subject, html: mail.html, text: mail.text });
+  const response = NextResponse.json({
     ok: true,
-    pending: true,
     email,
-    message: "طلبك وصل. هنبعتلك الباسورد على إيميلك أول ما يتم الموافقة عليه.",
+    password,
+    mailed: sent.ok,
+    message: "حسابك جاهز ودخلت على طول.",
   });
+  const session = createSession(newId);
+  response.cookies.set(SESSION_COOKIE, session.token, sessionCookieOptions);
+  return response;
 }

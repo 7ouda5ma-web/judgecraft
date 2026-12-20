@@ -13,6 +13,7 @@ import { watchUrl, youtubeIdFrom } from "@/lib/videos";
 import AutoDoneVideo from "@/components/AutoDoneVideo";
 import CommentsSection from "@/components/CommentsSection";
 import { problemsByMaterial } from "@/lib/lesson-problems";
+import { cfProblemsFor } from "@/lib/lesson-cf";
 import { topicAr } from "@/lib/topics-ar";
 
 export const dynamic = "force-dynamic";
@@ -67,6 +68,9 @@ export default async function MaterialPage({ params }: PageProps) {
       boxMaterials.map((row) => ({ id: row.id, title_ar: row.title_ar, kind: row.kind })),
     ).get(material.id) ?? [];
   const lessonOpen = done || (access?.percent ?? 0) >= LESSON_GATE_PCT;
+  // Practice on Codeforces for the same topic, so a lesson the bank has nothing
+  // for still has problems to solve.
+  const cfPractice = cfProblemsFor(material.box_slug, material.title_ar);
   const best = bestQuizScore(viewer.owner, material.id);
   // The answers this student already gave, read from the server, so a question
   // they solved shows as solved when they come back on any device.
@@ -154,39 +158,76 @@ export default async function MaterialPage({ params }: PageProps) {
       </article>
       )}
 
-      {lessonProblems.length > 0 ? (
+      {lessonProblems.length + cfPractice.items.length > 0 ? (
         <section className="card stack" style={{ gap: 10 }} aria-label="مسائل الدرس">
           <div className="row">
             <h2 className="h3" style={{ margin: 0 }}>
               مسائل الدرس
             </h2>
-            <span className="chip tiny">{lessonProblems.length}</span>
+            <span className="chip tiny">{lessonProblems.length + cfPractice.items.length}</span>
           </div>
-          {lessonOpen ? (
-            <div className="problem-table">
-              {lessonProblems.map((problem) => (
-                <Link key={problem.slug} href={`/problems/${problem.slug}`} className="problem-row">
-                  <span className="problem-num">#{problem.position + 1}</span>
-                  <div>
-                    <span className="problem-title">{problem.title_ar}</span>
-                    <div className="problem-topics">
-                      <span className="tiny muted" dir="ltr">{problem.title_en}</span>
-                      {problem.topics.slice(0, 3).map((topic) => (
-                        <span key={topic} className="chip tiny">{topicAr(topic)}</span>
-                      ))}
+          {lessonProblems.length > 0 ? (
+            lessonOpen ? (
+              <div className="problem-table">
+                {lessonProblems.map((problem) => (
+                  <Link key={problem.slug} href={`/problems/${problem.slug}`} className="problem-row">
+                    <span className="problem-num">#{problem.position + 1}</span>
+                    <div>
+                      <span className="problem-title">{problem.title_ar}</span>
+                      <div className="problem-topics">
+                        <span className="tiny muted" dir="ltr">{problem.title_en}</span>
+                        {problem.topics.slice(0, 3).map((topic) => (
+                          <span key={topic} className="chip tiny">{topicAr(topic)}</span>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                  <span className={`chip chip-${problem.difficulty}`}>
-                    {problem.difficulty === "easy" ? "سهل" : problem.difficulty === "medium" ? "متوسط" : "صعب"}
-                  </span>
-                </Link>
-              ))}
+                    <span className={`chip chip-${problem.difficulty}`}>
+                      {problem.difficulty === "easy" ? "سهل" : problem.difficulty === "medium" ? "متوسط" : "صعب"}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="small muted" style={{ margin: 0 }}>
+                مسائل الدرس بتفتح لما تخلّص الدرس (علامة «خلصت الدرس» أو {LESSON_GATE_PCT}% في الكويز).
+              </p>
+            )
+          ) : null}
+          {cfPractice.items.length > 0 ? (
+            <div className="stack" style={{ gap: 8 }}>
+              <div className="row" style={{ gap: 8, alignItems: "center" }}>
+                <span className="small muted">تدريب على Codeforces</span>
+                {cfPractice.generic ? <span className="chip tiny">تدريب عام</span> : null}
+              </div>
+              <div className="problem-table">
+                {cfPractice.items.map((problem) => (
+                  <a
+                    key={problem.url}
+                    href={problem.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="problem-row"
+                  >
+                    <span className="problem-num" dir="ltr">{problem.rating}</span>
+                    <div>
+                      <span className="problem-title" dir="ltr">{problem.title}</span>
+                      <div className="problem-topics">
+                        <span className="chip tiny">{topicAr(problem.topic)}</span>
+                        {problem.exact ? null : <span className="chip tiny">تدريب عام</span>}
+                        <span className="tiny muted" dir="ltr">
+                          Codeforces {problem.contestId}
+                          {problem.index}
+                        </span>
+                      </div>
+                    </div>
+                    <span className={`chip chip-${problem.difficulty}`}>
+                      {problem.difficulty === "easy" ? "سهل" : problem.difficulty === "medium" ? "متوسط" : "صعب"}
+                    </span>
+                  </a>
+                ))}
+              </div>
             </div>
-          ) : (
-            <p className="small muted" style={{ margin: 0 }}>
-              مسائل الدرس بتفتح لما تخلّص الدرس (علامة «خلصت الدرس» أو {LESSON_GATE_PCT}% في الكويز).
-            </p>
-          )}
+          ) : null}
         </section>
       ) : null}
 

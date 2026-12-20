@@ -44,8 +44,12 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
         return;
       }
       if (mode === "signup") {
-        // A new account waits for approval: no password leaves the platform
-        // until the owner says yes, so the form only confirms the request.
+        // Signup opens the account at once and signs the person in, so the
+        // password it was created with is shown here once, to keep.
+        if (data.password) {
+          setIssued({ email: data.email ?? email, password: data.password, sent: false });
+          return;
+        }
         if (data.mailed) {
           setMode("login");
           setNotice(data.message ?? "بعتنالك باسوردك على إيميلك.");
@@ -121,7 +125,7 @@ export default function SignInForm({ googleEnabled = false }: { googleEnabled?: 
         <p className="tiny muted" style={{ margin: 0 }}>
           مش لاقي الرسالة؟ بص في مجلد الرسائل غير المرغوبة (Spam)، أو كلّم مسؤول المنصة يعملك كلمة سر جديدة.
         </p>
-        <button type="button" className="btn btn-gold" onClick={() => (window.location.href = "/ops-7f21c9/signin")}>
+        <button type="button" className="btn btn-gold" onClick={() => (window.location.href = "/ops-7f21c9")}>
           دخول
         </button>
       </div>
