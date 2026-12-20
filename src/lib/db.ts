@@ -791,7 +791,10 @@ export function listProblems(opts: { q?: string; difficulty?: string; topic?: st
   if (!q) return list;
   const everyTopic = [...new Set(list.flatMap((row) => row.topics))];
   const topics = matchingTopics(q, everyTopic);
+  const asNumber = Number(q.replace(/^#/, ""));
   return list.filter((row) => {
+    // "#12" or "12" finds the twelfth problem on the page.
+    if (Number.isFinite(asNumber) && asNumber > 0 && row.position + 1 === asNumber) return true;
     if (textMatches(q, [row.title_ar, row.title_en, row.slug])) return true;
     return row.topics.some((topic) => topics.includes(topic) || textMatches(q, [topic, ...(TOPIC_ALIASES[topic] ?? [])]));
   });

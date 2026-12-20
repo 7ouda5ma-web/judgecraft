@@ -5,6 +5,7 @@ import Link from "next/link";
 import { topicAr } from "@/lib/topics-ar";
 import ScrollToResults from "@/components/ScrollToResults";
 import TopicFilter from "@/components/TopicFilter";
+import ProblemSearch from "@/components/ProblemSearch";
 import { allTopics, difficultyCounts, listProblems, solvedSlugsForOwner } from "@/lib/db";
 import { currentViewer } from "@/lib/viewer";
 
@@ -70,22 +71,7 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
       </header>
 
       <section className="card filters">
-        <form action="/problems" method="get" className="row" style={{ gap: 8 }}>
-          <input
-            className="search-input"
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="ابحث بالاسم أو الموضوع: ماث، مصفوفات، dp…"
-            aria-label="ابحث في المسائل"
-            style={{ flex: 1, minWidth: 200 }}
-          />
-          {difficulty ? <input type="hidden" name="difficulty" value={difficulty} /> : null}
-          {topic ? <input type="hidden" name="topic" value={topic} /> : null}
-          <button className="btn btn-gold" type="submit">
-            بحث
-          </button>
-        </form>
+        <ProblemSearch q={q} difficulty={difficulty} topic={topic} />
 
         <div className="row" style={{ gap: 10 }}>
           <span className="tiny muted">الصعوبة</span>
