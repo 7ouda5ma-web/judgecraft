@@ -16,8 +16,8 @@ const SHOTS = [
 ];
 
 /** مدة اللفة الواحدة على CSS، ولحظة وصول الإطار لأقصى زاوية فيها. */
-const CYCLE_MS = 6000;
-const SWAP_AT_MS = 4900;
+const CYCLE_MS = 12000;
+const SWAP_AT_MS = 9800;
 
 export default function PreviewFlip() {
   const [step, setStep] = useState(0);
