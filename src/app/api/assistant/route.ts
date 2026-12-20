@@ -22,6 +22,19 @@ function pageLine(page: string | undefined): string {
   return `الصفحة الحالية: ${path}.`;
 }
 
+/** A model that runs out of budget stops mid-word: end the sentence we have. */
+function tidyReply(text: string): string {
+  const trimmed = text.trim();
+  if (!trimmed || /[.!?؟…:)]$/.test(trimmed)) return trimmed;
+  const cut = Math.max(
+    trimmed.lastIndexOf("."),
+    trimmed.lastIndexOf("؟"),
+    trimmed.lastIndexOf("!"),
+    trimmed.lastIndexOf("\n"),
+  );
+  return cut > 60 ? trimmed.slice(0, cut + 1).trim() : trimmed;
+}
+
 /** The general helper: explains ideas and reviews code, without the coach's guard. */
 export async function POST(request: Request) {
   const ip = clientIp(request);
@@ -69,15 +82,17 @@ export async function POST(request: Request) {
         .map((turn) => ({ role: turn.role, content: turn.content.slice(0, 1500) }))
     : [];
 
+  // The instructions belong in a system message, not in an assistant turn: a
+  // model that sees them as its own earlier reply drifts off the question.
+  const context = [pageLine(body.page), codeLine].filter(Boolean).join("\n");
   const { text } = await askModel(
     [
-      { role: "assistant", content: ASSISTANT_SYSTEM_PROMPT },
-      { role: "assistant", content: pageLine(body.page) },
-      ...(codeLine ? [{ role: "assistant" as const, content: codeLine }] : []),
+      { role: "system", content: ASSISTANT_SYSTEM_PROMPT },
+      { role: "system", content: context },
       ...history,
       { role: "user", content: question },
     ],
-    400,
+    700,
   );
 
   if (!text) {
@@ -86,5 +101,5 @@ export async function POST(request: Request) {
       { headers },
     );
   }
-  return NextResponse.json({ reply: text, mode: "model" }, { headers });
+  return NextResponse.json({ reply: tidyReply(text), mode: "model" }, { headers });
 }

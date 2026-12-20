@@ -1388,3 +1388,54 @@ html[data-theme="light"] .code-gutter-inner { color: #64748b; }
    three column problem list, and here it pushed the rating onto its own line. */
 .board-row { grid-template-columns: 44px 1fr 64px 96px; cursor: default; }
 .board-row .board-rating { font-variant-numeric: tabular-nums; }
+
+/* ---------- QA pass: reading direction, folded filters, a settled dock ---------- */
+
+/* Code, bounds and sample data are left-to-right even on an RTL page, and they
+   are isolated so the Arabic around them keeps its own order. */
+.statement code, .bubble code, .pill-en { direction: ltr; unicode-bidi: isolate; }
+.statement pre, .statement pre code, .sample pre, pre.mono { direction: ltr; unicode-bidi: isolate; text-align: left; }
+.ltr-auto { unicode-bidi: plaintext; text-align: start; }
+
+/* A lesson's YouTube address is a button, not a raw link wrapped over three lines. */
+a.yt-link {
+  display: inline-flex; align-items: center; gap: 8px; margin: 8px 0; padding: 9px 15px;
+  border-radius: 11px; font-size: 13px; font-weight: 800; text-decoration: none;
+  color: rgb(var(--primary-rgb));
+  background: linear-gradient(180deg, rgb(var(--accent-soft-rgb)), rgb(var(--accent-rgb)));
+  box-shadow: 0 12px 26px -18px rgb(var(--accent-rgb) / 0.9);
+}
+a.yt-link .yt-play { font-size: 11px; line-height: 1; }
+a.yt-link:hover { filter: brightness(1.05); }
+
+/* The topic filter keeps one row's worth of chips and puts the rest behind a button. */
+.filter-more { font-family: inherit; background: rgb(var(--surface2-rgb) / 0.6); border-style: dashed; }
+.topic-filter { align-content: flex-start; }
+
+/* The dock's empty state offers the same shortcuts the quick-help panel used to. */
+.dock-shortcuts { display: flex; flex-wrap: wrap; gap: 6px; }
+.dock-shortcuts .filter-chip { font-size: 12px; padding: 5px 10px; text-decoration: none; }
+
+/* Cards on a phone: bigger covers and a readable title, and a shelf that never
+   squeezes five books into a phone-width column. */
+.shelf { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+@media (max-width: 640px) {
+  .book { padding: 16px; gap: 14px; }
+  .book-cover { width: 104px; }
+  .book-title { font-size: 15px; }
+  .book-sub { font-size: 11px; }
+}
+
+/* Room under the content so the floating assistant never sits on the last row
+   or on the page's own buttons, on phones and on small tablets. */
+@media (max-width: 900px) { body { padding-bottom: 96px; } }
+
+/* The header on a narrow phone: fewer pieces in the row, nothing squeezed. */
+@media (max-width: 430px) {
+  .header-inner { gap: 6px; }
+  .header-cta { display: none; }
+  .brand-name { font-size: 14px; }
+  .brand-mark { width: 24px; height: 24px; }
+  .header-icons { gap: 2px; }
+  .icon-btn { width: 28px; height: 28px; }
+}

@@ -19,7 +19,8 @@ export interface Provider {
 }
 
 export interface ChatTurn {
-  role: "user" | "assistant";
+  /** `system` carries the instructions; they are not a turn the reader wrote. */
+  role: "user" | "assistant" | "system";
   content: string;
 }
 
@@ -34,7 +35,9 @@ function providerFromEnv(prefix: "" | "FALLBACK_"): Provider | null {
     baseUrl: baseUrl.replace(/\/+$/, ""),
     model,
     label: process.env[`MODEL_${prefix}LABEL`] || (prefix === "" ? "primary" : "fallback"),
-    timeoutMs: Number(process.env[`MODEL_${prefix}TIMEOUT_S`] || 20) * 1000,
+    // A person is watching the panel while this runs, so a slow provider is
+    // given up on quickly instead of leaving the box spinning for half a minute.
+    timeoutMs: Number(process.env[`MODEL_${prefix}TIMEOUT_S`] || (prefix === "" ? 9 : 8)) * 1000,
   };
 }
 
@@ -84,13 +87,51 @@ export interface AskResult {
   provider?: string;
 }
 
-/** Walks the provider chain and returns the first usable answer. */
+/**
+ * Answers from the fastest provider that works.
+ *
+ * The first provider starts at once; the next one is started after a short
+ * hedge delay, so a provider that is merely slow costs the reader a couple of
+ * seconds instead of the full timeout. A hard deadline closes the call either
+ * way, and the caller always gets a result it can act on.
+ */
+const HEDGE_MS = Math.max(500, Number(process.env.MODEL_HEDGE_MS || 3500));
+const HARD_MS = Math.max(HEDGE_MS + 1000, Number(process.env.MODEL_HARD_MS || 14000));
+
 export async function askModel(messages: ChatTurn[], maxTokens = 180): Promise<{ text: string | null; provider?: string }> {
-  for (const provider of providerChain()) {
-    const text = await callProvider(provider, messages, maxTokens);
-    if (text) return { text, provider: provider.label };
-  }
-  return { text: null };
+  const chain = providerChain();
+  if (chain.length === 0) return { text: null };
+  return new Promise<{ text: string | null; provider?: string }>((resolve) => {
+    let settled = false;
+    let pending = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const finish = (result: { text: string | null; provider?: string }) => {
+      if (settled) return;
+      settled = true;
+      timers.forEach((timer) => clearTimeout(timer));
+      resolve(result);
+    };
+    const launch = (provider: (typeof chain)[number]) => {
+      if (settled) return;
+      pending += 1;
+      callProvider(provider, messages, maxTokens)
+        .then((text) => {
+          pending -= 1;
+          if (settled) return;
+          if (text) finish({ text, provider: provider.label });
+          else if (pending === 0) finish({ text: null });
+        })
+        .catch(() => {
+          pending -= 1;
+          if (!settled && pending === 0) finish({ text: null });
+        });
+    };
+    chain.forEach((provider, index) => {
+      if (index === 0) launch(provider);
+      else timers.push(setTimeout(() => launch(provider), HEDGE_MS * index));
+    });
+    timers.push(setTimeout(() => finish({ text: null }), HARD_MS));
+  });
 }
 
 /* ------------------------------- the guard ------------------------------- */
@@ -114,27 +155,41 @@ const FALLBACK_QUESTIONS: Record<string, string[]> = {
     "ماذا يطبع كودك على هذا الاختبار بالضبط، وهل هذا ما توقعتَه؟",
     "لو نفّذت هذا الاختبار على ورقة، أي قيمة تتغيّر أولًا؟",
     "ما أصغر مدخل يمكن أن يفشل فيه كودك، وهل جرّبته؟",
+    "أي جزء من كودك يقرأ هذا الاختبار بطريقة مختلفة عن فهمك له؟",
+    "لو طُبع كل متغيّر عند لحظة المقارنة، أيهم سيفاجئك؟",
+    "هل جرّبت اختبارًا أصغر من هذا على الورق، وماذا أعطى؟",
+    "أين تتوقع أن يختلف ناتجك عن المتوقع: في البداية أم في نهاية المعالجة؟",
   ],
   TLE: [
     "كم عملية تقريبًا ينفّذ كودك عندما يكبر المدخل، وأي جزء يتكرّر أكثر من غيره؟",
     "هل هناك جزء في كودك يعيد نفس الحساب أكثر من مرة؟",
+    "لو ضاعفت حجم المدخل، كم يتضاعف عدد الخطوات عندك؟",
+    "أي حلقة عندك تعمل على كل عنصر، وهل تحتاجها فعلًا في كل مرة؟",
   ],
   RTE: [
     "ما أصغر مدخل ممكن، وهل يصل كودك فيه إلى كل سطر بلا انهيار؟",
     "هل يمكن أن يصل كودك إلى موضع غير موجود في المصفوفة؟",
+    "أي قيمة تظن أنها تصبح صفرًا أو سالبة قبل أن تُستخدم؟",
+    "هل يوجد مكان في كودك تقرأ فيه من مصفوفة قبل أن تمتلئ؟",
   ],
   CE: [
     "أي سطر تشير إليه رسالة المترجم أولًا؟",
     "هل كل المتغيّرات التي يستخدمها كودك معرّفة قبل استخدامها؟",
+    "هل تطابق أقواسك وتُغلق كل كتلة بشكل صحيح؟",
+    "هل نوع البيانات الذي أعلنته يطابق القيمة التي تُسنِدها إليه؟",
   ],
   OLE: [
     "ماذا يطبع كودك في كل دورة، وهل تحتاج كل هذه المطبوعات؟",
+    "هل توجد طباعة داخل حلقة لا تحتاج أن تكون داخلها؟",
   ],
   AC: [
     "نجح الحل. لو ضاعفنا حجم المدخل، هل سيبقى داخل الحد الزمني؟",
+    "نجح الحل. هل هناك حالة حدّية لم تجرّبها بعد؟",
   ],
   DEFAULT: [
     "ما أول خطوة في كودك تظن أنها لا تفعل ما تقصده؟",
+    "ماذا تتوقع أن يطبع كودك، وماذا يطبع فعلًا؟",
+    "لو شرحت خطتك بصوت عالٍ خطوة خطوة، أين تتوقف؟",
   ],
 };
 
@@ -247,7 +302,8 @@ export function buildCoachMessages(context: CoachContext, history: ChatTurn[], q
     .join("\n");
 
   return [
-    { role: "assistant", content: `${COACH_SYSTEM_PROMPT}\n\n--- سياق خاص لا يظهر للمتدرّب ---\n${privateBlock}` },
+    { role: "system", content: COACH_SYSTEM_PROMPT },
+    { role: "system", content: `--- سياق خاص لا يظهر للمتدرّب ---\n${privateBlock}` },
     ...history.slice(-8),
     { role: "user", content: question },
   ];

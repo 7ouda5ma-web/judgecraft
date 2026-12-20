@@ -8,11 +8,39 @@ function escapeHtml(input: string): string {
     .replace(/'/g, "&#39;");
 }
 
+/** The 11-character id of a YouTube link, whichever shape it was pasted in. */
+function youtubeId(url: string): string | null {
+  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  return match ? match[1] : null;
+}
+
+/** A lesson's video is a button, not a long raw address on a phone screen. */
+function linkHtml(url: string, label: string): string {
+  const id = youtubeId(url);
+  if (id) {
+    return `<a class="yt-link" href="${url}" target="_blank" rel="noreferrer"><span class="yt-play" aria-hidden="true">▶</span>${label}</a>`;
+  }
+  return `<a href="${url}" target="_blank" rel="noreferrer">${label}</a>`;
+}
+
 function inline(text: string): string {
   let out = escapeHtml(text);
-  out = out.replace(/`([^`]+)`/g, (_m, code: string) => `<code>${code}</code>`);
+  // Markdown links first, parked behind placeholders so the bare-URL pass below
+  // cannot reach inside the href it just produced.
+  const parked: string[] = [];
+  out = out.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (_m, label: string, url: string) => {
+    parked.push(linkHtml(url, label));
+    return `\u0000${parked.length - 1}\u0000`;
+  });
+  out = out.replace(/`([^`]+)`/g, (_m, code: string) => `<code dir="ltr">${code}</code>`);
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+  out = out.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (_m, before: string, url: string) => {
+    const clean = url.replace(/[.,،؛]+$/, "");
+    const tail = url.slice(clean.length);
+    return before + linkHtml(clean, youtubeId(clean) ? "شاهد الفيديو على يوتيوب" : clean) + tail;
+  });
+  out = out.replace(/\u0000(\d+)\u0000/g, (_m, index: string) => parked[Number(index)] ?? "");
   return out;
 }
 
@@ -39,7 +67,7 @@ export function renderMarkdown(source: string): string {
     const line = raw.replace(/\s+$/g, "");
     if (fence) {
       if (line.startsWith("```")) {
-        html.push(`<pre><code>${escapeHtml(fence.lines.join("\n"))}</code></pre>`);
+        html.push(`<pre><code dir="ltr">${escapeHtml(fence.lines.join("\n"))}</code></pre>`);
         fence = null;
       } else {
         fence.lines.push(raw);
@@ -89,7 +117,7 @@ export function renderMarkdown(source: string): string {
     }
     paragraph.push(line.trim());
   }
-  if (fence) html.push(`<pre><code>${escapeHtml(fence.lines.join("\n"))}</code></pre>`);
+  if (fence) html.push(`<pre><code dir="ltr">${escapeHtml(fence.lines.join("\n"))}</code></pre>`);
   flushParagraph();
   closeList();
   return html.join("\n");

@@ -8,14 +8,27 @@ interface Turn {
   content: string;
 }
 
-/** The floating helper from the original platform: one button, one panel. */
+/**
+ * One floating helper: one button, one panel, one shape.
+ *
+ * The panel is the same whether the student opened it from the button or from
+ * the statement's selection menu, and it never turns into a different box when
+ * it is closed and opened again.
+ */
+const SHORTCUTS = [
+  { href: "/problems", label: "بنك المسائل" },
+  { href: "/boxes", label: "المواد" },
+  { href: "/exams", label: "الامتحانات" },
+  { href: "/weakness", label: "خريطة أخطائي" },
+  { href: "/contests", label: "المسابقات" },
+];
+
 export default function AssistantDock() {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [help, setHelp] = useState(false);
   const pending = useRef<string | null>(null);
 
   // The conversation survives a refresh: it is the student's own thread, kept on
@@ -49,7 +62,6 @@ export default function AssistantDock() {
       const text = detail?.text?.trim();
       if (!text) return;
       setOpen(true);
-      setHelp(false);
       setDraft(text);
       pending.current = text;
     }
@@ -58,22 +70,19 @@ export default function AssistantDock() {
   }, []);
 
   // A panel stays open until it is dismissed on purpose: the ✕ button, a click
-  // outside the dock, Escape, or the trigger button again. Moving the mouse away
-  // never closes it, so a student can read the help and still use the page.
+  // outside the dock, Escape, or the trigger button again.
   const dockRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
-    if (!open && !help) return;
+    if (!open) return;
     function onPointerDown(event: MouseEvent | TouchEvent) {
       const target = event.target as Node | null;
       if (!target || !dockRef.current) return;
       if (dockRef.current.contains(target)) return;
       setOpen(false);
-      setHelp(false);
     }
     function onKey(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       setOpen(false);
-      setHelp(false);
     }
     document.addEventListener("mousedown", onPointerDown);
     document.addEventListener("touchstart", onPointerDown);
@@ -83,7 +92,7 @@ export default function AssistantDock() {
       document.removeEventListener("touchstart", onPointerDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, help]);
+  }, [open]);
 
   async function send() {
     const question = draft.trim();
@@ -126,39 +135,6 @@ export default function AssistantDock() {
 
   return (
     <div className="dock" ref={dockRef}>
-      <button
-        type="button"
-        className="btn btn-sm btn-ghost"
-        style={{ marginInlineEnd: 8 }}
-        onClick={() => {
-          setHelp((value) => !value);
-          setOpen(false);
-        }}
-        aria-expanded={help}
-      >
-        مساعدة
-      </button>
-      {help ? (
-        <div className="dock-panel">
-          <div className="row">
-            <strong className="gold small">مساعدة سريعة</strong>
-            <span className="spacer" />
-            <button className="btn btn-sm btn-ghost" type="button" onClick={() => setHelp(false)} aria-label="إغلاق">
-              ✕
-            </button>
-          </div>
-          <div className="stack small" style={{ gap: 6 }}>
-            <a href="/problems">بنك المسائل والتحكيم الفوري</a>
-            <a href="/boxes">المواد والكتب المنهجية</a>
-            <a href="/exams">الامتحانات القصيرة</a>
-            <a href="/weakness">خريطة أخطائي</a>
-            <a href="/contests">المسابقات والترتيب</a>
-            <p className="tiny muted" style={{ margin: 0 }}>
-              لو محتاج شرح فكرة، افتح «المساعد» واسأل. ولو محتاج تفهم غلطة إرسال، افتح «سقراط» جوه صفحة المسألة.
-            </p>
-          </div>
-        </div>
-      ) : null}
       {open ? (
         <div className="dock-panel">
           <div className="row">
@@ -170,7 +146,18 @@ export default function AssistantDock() {
           </div>
           <div className="dock-log">
             {turns.length === 0 ? (
-              <div className="bubble bubble-coach">اسأل عن فكرة، أو اطلب مراجعة كود قصير.</div>
+              <>
+                <div className="bubble bubble-coach">
+                  اسأل عن فكرة، أو اطلب مراجعة كود قصير. ولو محتاج تفهم غلطة إرسال، افتح «سقراط» جوه صفحة المسألة.
+                </div>
+                <div className="dock-shortcuts">
+                  {SHORTCUTS.map((item) => (
+                    <a key={item.href} href={item.href} className="filter-chip">
+                      {item.label}
+                    </a>
+                  ))}
+                </div>
+              </>
             ) : null}
             {turns.map((turn, index) => (
               <div
