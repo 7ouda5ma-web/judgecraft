@@ -164,7 +164,7 @@ export default function LanguageToggle({ initialLang = "en" }: { initialLang?: "
       // arrived is used.
       const askChunk = async (chunk: string[]) => {
         const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 8000);
+        const timer = window.setTimeout(() => controller.abort(), 5000);
         try {
           const response = await fetch("/api/translate/batch", {
             method: "POST",
@@ -204,7 +204,7 @@ export default function LanguageToggle({ initialLang = "en" }: { initialLang?: "
       )].slice(0, 20);
       if (leftovers.length > 0) {
         const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 7000);
+        const timer = window.setTimeout(() => controller.abort(), 4000);
         try {
           const response = await fetch("/api/translate/batch", {
             method: "POST",

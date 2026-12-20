@@ -55,6 +55,16 @@ export default function PreviewFlip() {
                 SHOTS.map((item) => {
                   const id = `${entry}-${item.key}`;
                   const active = id === current;
+                  // Only the shot on screen and the two after it are fetched:
+                  // the rest are a frame away and would otherwise cost a
+                  // megabyte and a half of images on the first paint.
+                  const order = PALETTES.flatMap((palette) => SHOTS.map((shot) => `${palette}-${shot.key}`));
+                  const index = order.indexOf(id);
+                  const here = order.indexOf(current);
+                  const distance = (index - here + order.length) % order.length;
+                  if (distance > 2) {
+                    return <img key={id} alt="" aria-hidden className="is-off" width={1000} height={563} />;
+                  }
                   return (
                     <img
                       key={id}
