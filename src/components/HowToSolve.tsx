@@ -12,7 +12,7 @@ export default function HowToSolve() {
 
   useEffect(() => {
     try {
-      setEnglish(window.localStorage.getItem("jc_lang") === "en");
+      setEnglish(window.localStorage.getItem("jc_lang") !== "ar");
     } catch {
       /* storage can be unavailable */
     }

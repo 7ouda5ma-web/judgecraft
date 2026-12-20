@@ -24,7 +24,8 @@ const EN_NIGHT = ["Good evening", "Good to see you — take a problem"];
 /** True when the visitor switched the interface to English. */
 function englishMode(): boolean {
   try {
-    return window.localStorage.getItem("jc_lang") === "en";
+    // English is the default: only an explicit switch to Arabic turns it off.
+    return window.localStorage.getItem("jc_lang") !== "ar";
   } catch {
     return false;
   }

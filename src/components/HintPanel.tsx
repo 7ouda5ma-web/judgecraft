@@ -22,7 +22,7 @@ export default function HintPanel({
 
   useEffect(() => {
     try {
-      setEnglish(window.localStorage.getItem("jc_lang") === "en");
+      setEnglish(window.localStorage.getItem("jc_lang") !== "ar");
       const saved = Number(window.sessionStorage.getItem(`jc_hint:${slug}`) ?? "0");
       if (saved === 1 || saved === 2) setLevel(saved);
     } catch {

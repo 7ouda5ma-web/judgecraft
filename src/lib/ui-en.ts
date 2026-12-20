@@ -47,6 +47,14 @@ export const UI_EN: Record<string, string> = {
   "الأمن السيبراني والمهارات العملية": "Cybersecurity & Practical Skills",
   "المسارات والامتحانات والشارات": "Career Paths, Exams & Badges",
   "محتوى الفصل": "Chapter content",
+  "محاولة حتى الآن": "attempts so far",
+  "JudgeCraft | منصة تدريب للمسابقات البرمجية": "JudgeCraft | A training platform for programming competitions",
+  "BATU ICPC Community · جامعة برج العرب التكنولوجية": "BATU ICPC Community · Borg El Arab Technological University",
+  "سجّل دخولك، أو اعمل حساب بإيميلك في ثانية.": "Sign in, or make an account with your email in a second.",
+  "واقف؟ خد تلميح": "Stuck? Take a hint",
+  "تلميح ١ — الفكرة": "Hint 1 — the idea",
+  "تلميح ٢ — أقرب للخطوة": "Hint 2 — closer",
+  "كيف تكتب حل؟": "How do I write a solution?",
   "تدريب على Codeforces": "Practice on Codeforces",
   "تدريب عام": "General practice",
   "سهل": "Easy",
@@ -641,6 +649,10 @@ export function translateUiText(raw: string): string | null {
   if (!text) return null;
   const exact = UI_EN[text];
   if (exact) return exact;
+  const greeting = text.match(/^(?:أهلاً بيك يا|يلا نبدأ يا|نوّرت يا|صباح الخير يا|مساء الخير يا) ([^،]+)/);
+  if (greeting) return `Welcome, ${greeting[1].trim()}`;
+  const ofTotal = text.match(/^من ([٠-٩0-9]+)$/);
+  if (ofTotal) return `of ${Number(latinDigits(ofTotal[1]))}`;
   const lockedLesson = text.match(/^الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة ([٠-٩0-9]+)% على الأقل\.$/);
   if (lockedLesson) {
     return `This lesson is locked until you finish the lesson before it with at least ${Number(latinDigits(lockedLesson[1]))}%.`;
