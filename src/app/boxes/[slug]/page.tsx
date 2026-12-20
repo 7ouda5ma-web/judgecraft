@@ -128,7 +128,7 @@ export default async function BoxPage({ params }: PageProps) {
                 </div>
                 {locked ? (
                   <span className="tiny muted">
-                    مقفول — خلّص «{previous?.title_ar ?? "الدرس السابق"}» بنسبة {LESSON_GATE_PCT}% الأول
+                    {`مقفول — خلّص «${previous?.title_ar ?? "الدرس السابق"}» بنسبة ${LESSON_GATE_PCT}% الأول`}
                   </span>
                 ) : (
                   <span className="tiny muted">{material.body_md ? "محتوى كامل" : "—"}</span>
