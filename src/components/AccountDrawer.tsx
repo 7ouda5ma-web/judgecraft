@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * The account drawer: it slides in from the side, the way a settings panel does
@@ -27,6 +28,10 @@ export default function AccountDrawer({
 }) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  // The header sits inside a blurred bar, and a fixed panel inside one is
+  // positioned against that bar: the drawer is rendered on the body instead.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const panelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -69,7 +74,8 @@ export default function AccountDrawer({
         </svg>
       </button>
 
-      {open ? (
+      {open && mounted
+        ? createPortal(
         <div className="drawer-backdrop" onClick={() => setOpen(false)}>
           <aside
             className="drawer"
@@ -123,8 +129,10 @@ export default function AccountDrawer({
               ))}
             </nav>
           </aside>
-        </div>
-      ) : null}
+        </div>,
+        document.body,
+      )
+        : null}
     </>
   );
 }
