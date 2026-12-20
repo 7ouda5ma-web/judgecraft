@@ -4,6 +4,7 @@ import ViewControls from "@/components/ViewControls";
 import HeaderMenu from "@/components/HeaderMenu";
 import JsonLd from "@/components/JsonLd";
 import AssistantDock from "@/components/AssistantDock";
+import AccountDrawer from "@/components/AccountDrawer";
 import VisitBeacon from "@/components/VisitBeacon";
 import "./globals.css";
 import { headers } from "next/headers";
@@ -285,6 +286,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
                 <ViewControls />
                 <LanguageToggle />
+                <AccountDrawer
+                  name={user?.display_name || guestName || "زائر"}
+                  role={user ? (user.role === "owner" ? "owner" : "student") : "guest"}
+                  signedIn={Boolean(user)}
+                />
                 {user && user.role === "owner" ? (
                   <Link href="/ops-7f21c9" className="icon-btn" aria-label="لوحة التحكم" title="لوحة التحكم">
                     <NavIcon name="gear" />

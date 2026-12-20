@@ -5,6 +5,7 @@ import Workspace from "@/components/Workspace";
 import { getProblem, getTests, listProblems, solvedSlugsForOwner } from "@/lib/db";
 import { renderMarkdown } from "@/lib/markdown";
 import StatementText from "@/components/StatementText";
+import CommentsSection from "@/components/CommentsSection";
 import { currentViewer } from "@/lib/viewer";
 import HintPanel from "@/components/HintPanel";
 import HowToSolve from "@/components/HowToSolve";
@@ -150,6 +151,8 @@ export default async function ProblemPage({ params }: PageProps) {
           testCount={tests.length}
         />
       </div>
+
+      <CommentsSection kind="problem" target={problem.slug} />
 
       <nav className="row" style={{ justifyContent: "space-between" }}>
         {prev ? (

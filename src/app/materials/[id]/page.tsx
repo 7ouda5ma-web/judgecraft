@@ -11,6 +11,7 @@ import { bestQuizScore, isMaterialDone, savedQuizAnswers, touchActivity } from "
 import { renderMarkdown } from "@/lib/markdown";
 import { watchUrl, youtubeIdFrom } from "@/lib/videos";
 import VideoFacade from "@/components/VideoFacade";
+import CommentsSection from "@/components/CommentsSection";
 
 export const dynamic = "force-dynamic";
 
@@ -109,6 +110,8 @@ export default async function MaterialPage({ params }: PageProps) {
           </div>
         ) : null}
       </article>
+
+      <CommentsSection kind="material" target={String(material.id)} />
 
       {quiz ? (
         <article id="quiz" className="card stack" style={{ gap: 14 }}>
