@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     template: "%s | JudgeCraft",
   },
   description:
-    "منصة تدريب عربية للبرمجة التنافسية: مسائل مصحّحة آليًا بخمس لغات: بايثون وC++ وC وجافا وجافاسكريبت، ومدرب ذكي اسمه سقراط يرشدك إلى خطئك دون أن يعطيك الحل.",
+    "منصة تدريب للبرمجة التنافسية بواجهة إنجليزية افتراضيًا وعربية كاملة بمفتاح واحد: مسائل مصحّحة آليًا بخمس لغات: بايثون وC++ وC وجافا وجافاسكريبت، ومدرب ذكي اسمه سقراط يرشدك إلى خطئك دون أن يعطيك الحل.",
   applicationName: "JudgeCraft",
   alternates: { canonical: "/" },
   openGraph: {
@@ -246,7 +246,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 name: "JudgeCraft",
                 url: "https://thejudgecraft.xyz",
                 inLanguage: "ar",
-                description: "منصة تدريب عربية للبرمجة التنافسية مع مصحّح آلي بخمس لغات ومدرب ذكي.",
+                description: "منصة تدريب للبرمجة التنافسية بواجهة إنجليزية افتراضيًا وعربية كاملة، مع مصحّح آلي بخمس لغات ومدرب ذكي.",
                 potentialAction: {
                   "@type": "SearchAction",
                   target: "https://thejudgecraft.xyz/problems?q={search_term_string}",

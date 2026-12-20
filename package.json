@@ -24,7 +24,7 @@
     "@types/web-push": "^3.6.4",
     "typescript": "5.7.3"
   },
-  "description": "JudgeCraft — Arabic-first ICPC training platform with a real judge, guided hints and a no-solution coach",
+  "description": "JudgeCraft — bilingual ICPC training platform with a real judge, guided hints and a no-solution coach",
   "repository": {
     "type": "git",
     "url": "https://github.com/7ouda5ma-web/judgecraft"

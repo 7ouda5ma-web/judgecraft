@@ -47,7 +47,7 @@ export default function GuidePage() {
         <h1 className="h2">شرح المنصة</h1>
       </div>
       <p className="muted small" style={{ margin: 0 }}>
-        JudgeCraft منصة تدريب عربية للبرمجة التنافسية: مسائل بمصحّح آلي بخمس لغات، ومدرب ذكي اسمه سقراط
+        JudgeCraft منصة تدريب للبرمجة التنافسية: مسائل بمصحّح آلي بخمس لغات، ومدرب ذكي اسمه سقراط
         بيوصّلك للخطأ من غير ما يديك الحل.
       </p>
 

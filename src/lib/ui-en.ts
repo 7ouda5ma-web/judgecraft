@@ -105,7 +105,7 @@ export const UI_EN: Record<string, string> = {
   "القراءة للجميع، والكتابة للطلاب المسجّلين.": "Everyone can read; registered students can write.",
   "لسه مفيش أفكار مكتوبة. كن أول واحد.": "No ideas yet. Be the first.",
   "سجّل دخول واكتب فكرتك.": "Sign in and write your idea.",
-  "JudgeCraft منصة تدريب عربية للبرمجة التنافسية: مسائل بمصحّح آلي بخمس لغات، ومدرب ذكي اسمه سقراط بيوصّلك للخطأ من غير ما يديك الحل.": "JudgeCraft is an Arabic-first competitive programming trainer: problems judged automatically in five languages, and an AI coach called Socrates that leads you to your mistake without handing you the solution.",
+  "JudgeCraft منصة تدريب عربية للبرمجة التنافسية: مسائل بمصحّح آلي بخمس لغات، ومدرب ذكي اسمه سقراط بيوصّلك للخطأ من غير ما يديك الحل.": "JudgeCraft is a bilingual competitive programming trainer: problems judged automatically in five languages, with an English interface by default and a full Arabic one a click away, and an AI coach called Socrates that leads you to your mistake without handing you the solution.",
   "محناج حساب؟": "Need an account?",
   "محتاج حساب؟": "Need an account?",
   "تقدر تحل وتتدرّب من غير حساب، وتقدمك بيتحفظ على المتصفح. الحساب بيخلّي تقدمك وكومنتاتك معاك على أي جهاز، والحساب الجديد بيستنى موافقة فريق المنصة.": "You can solve and practise without an account, and your progress stays in this browser. An account carries your progress and comments to any device; a new account waits for the team to approve it.",
