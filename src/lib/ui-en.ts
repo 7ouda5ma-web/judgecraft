@@ -4,6 +4,34 @@
  * reads them before it ever asks a translation service. Long prose (a problem
  * statement) is the only thing that goes out for translation.
  */
+import { TOPIC_AR } from "./topics-ar";
+
+/** Arabic topic name → the English the reader sees in a chip. */
+const TOPIC_EN: Record<string, string> = {
+  مصفوفات: "Arrays", "مصفوفات ثنائية": "2D matrices", رياضيات: "Math", نصوص: "Strings",
+  تنفيذ: "Implementation", ترتيب: "Sorting", جشع: "Greedy", "رسوم بيانية": "Graphs",
+  تجزئة: "Hashing", "برمجة ديناميكية": "Dynamic programming", حلقات: "Loops",
+  "نظرية الأعداد": "Number theory", مؤشران: "Two pointers", "معالجة البتات": "Bit manipulation",
+  "مجاميع بادئة": "Prefix sums", "بحث ثنائي": "Binary search", مكدس: "Stack",
+  "نافذة منزلقة": "Sliding window", توافيق: "Combinatorics", "بحث بالعرض": "BFS",
+  شبكات: "Grids", فترات: "Intervals", "تعامل مع الأرقام": "Digit manipulation",
+  "اتحاد وبحث": "DSU", "بحث بالعمق": "DFS", شروط: "Conditionals", "عدّ": "Counting",
+  "جدول تجزئة": "Hash table", كومة: "Heap", أساسيات: "Basics", غربال: "Sieve",
+  محاكاة: "Simulation", تكرار: "Recursion", "ترتيب طوبولوجي": "Topological sort",
+  "شجرة المقاطع": "Segment tree", ديكسترا: "Dijkstra", "أقصر مسار": "Shortest path",
+  "جدول متفرق": "Sparse table", تري: "Trie", "استعلامات نطاق": "Range queries",
+  "شجرة فينويك": "Fenwick tree", أشجار: "Trees", "حساب الباقي": "Modular arithmetic",
+  هندسة: "Geometry", "مصفوفة الفروق": "Difference array", طابور: "Queue",
+  "فرّق تسُد": "Divide and conquer", "تتبّع رجعي": "Backtracking", "خط المسح": "Sweep line",
+  "طابور أولوية": "Priority queue", "تضمين واستبعاد": "Inclusion-exclusion",
+  "ترتيب بالصبر": "Patience sorting", "إحصاءات الرتبة": "Order statistics",
+  "قناع بتات": "Bitmask", إسناد: "Assignment", "خوارزمية KMP": "KMP",
+  "مطابقة النصوص": "String matching", مجموعة: "Set", "مكدس رتيب": "Monotonic stack",
+  "بحث ثنائي على الإجابة": "Binary search on the answer", "رفع ثنائي": "Binary lifting",
+  حقيبة: "Knapsack", "طابور مزدوج": "Deque", "طابور رتيب": "Monotonic queue",
+  "عمليات بتية": "Bitwise",
+};
+
 export const UI_EN: Record<string, string> = {
   "حسابي والقائمة": "My account and menu",
   "زائر": "Guest",
@@ -602,6 +630,11 @@ export function translateUiText(raw: string): string | null {
   const lockedRow = text.match(/^مقفول — خلّص «(.+)» بنسبة ([٠-٩0-9]+)% الأول$/);
   if (lockedRow) {
     return `Closed — finish «${lockedRow[1]}» with at least ${Number(latinDigits(lockedRow[2]))}% first`;
+  }
+  const chip = text.match(/^(.+?) · ([٠-٩0-9]+)$/);
+  if (chip) {
+    const label = UI_EN[chip[1]] ?? TOPIC_EN[chip[1]] ?? TOPIC_EN[TOPIC_AR[chip[1]] ?? ""];
+    if (label) return `${label} · ${Number(latinDigits(chip[2]))}`;
   }
   const topics = text.match(/^كل المواضيع \(([٠-٩0-9]+)\)$/);
   if (topics) return `All topics (${Number(latinDigits(topics[1]))})`;
