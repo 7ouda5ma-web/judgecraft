@@ -89,8 +89,8 @@ export default async function MaterialPage({ params }: PageProps) {
             {material.title_ar}
           </h1>
           <p className="small" style={{ margin: 0 }}>
-            الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة {LESSON_GATE_PCT}% على الأقل
-            {access?.hasQuiz ? " (أو تجيب ٧٠٪ في الكويز بتاعه)" : " (علامة «خلصت الدرس»)"}.
+            الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة {LESSON_GATE_PCT}% على الأقل.
+            {access?.hasQuiz ? " الكويز هو اللي بيتقاس، فمحتاج تجيب النسبة دي فيه." : " علامة «خلصت الدرس» هي اللي بتفتح اللي بعده."}
           </p>
           <div className="row" style={{ gap: 8 }}>
             {previousMaterial ? (

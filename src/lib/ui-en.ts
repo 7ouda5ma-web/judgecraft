@@ -595,6 +595,14 @@ export function translateUiText(raw: string): string | null {
   if (!text) return null;
   const exact = UI_EN[text];
   if (exact) return exact;
+  const lockedLesson = text.match(/^الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة ([٠-٩0-9]+)% على الأقل\.$/);
+  if (lockedLesson) {
+    return `This lesson is locked until you finish the lesson before it with at least ${Number(latinDigits(lockedLesson[1]))}%.`;
+  }
+  const lockedRow = text.match(/^مقفول — خلّص «(.+)» بنسبة ([٠-٩0-9]+)% الأول$/);
+  if (lockedRow) {
+    return `Locked — finish “${lockedRow[1]}” (${Number(latinDigits(lockedRow[2]))}%) first`;
+  }
   const topics = text.match(/^كل المواضيع \(([٠-٩0-9]+)\)$/);
   if (topics) return `All topics (${Number(latinDigits(topics[1]))})`;
   const partial = text.match(/^نجح في ([٠-٩0-9]+) من ([٠-٩0-9]+) اختبار$/);

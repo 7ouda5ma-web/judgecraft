@@ -41,7 +41,7 @@ export default function BoxesPage() {
               <span className="spacer" />
               <span className="chip tiny">{box.material_count} مادة</span>
             </div>
-            {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{tidyText(box.subtitle_ar)}</p> : null}
+            {box.subtitle_ar ? <p className="tiny muted" style={{ margin: 0 }}>{tidyText(box.subtitle_ar)}</p> : null}
             {box.description_ar ? (
               <div className="statement small" dangerouslySetInnerHTML={{ __html: renderMarkdown(box.description_ar) }} />
             ) : null}

@@ -65,9 +65,9 @@ export default async function BoxPage({ params }: PageProps) {
           <span className="chip chip-gold">{materials.length} مادة</span>
           {user ? <span className="chip tiny">خلصت {progress.done} من {progress.total}</span> : null}
         </div>
-        {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{tidyText(box.subtitle_ar)}</p> : null}
+        {box.subtitle_ar ? <p className="tiny muted" style={{ margin: 0 }}>{tidyText(box.subtitle_ar)}</p> : null}
         {box.description_ar ? (
-          <div className="statement" dangerouslySetInnerHTML={{ __html: renderMarkdown(box.description_ar) }} />
+          <div className="statement" dangerouslySetInnerHTML={{ __html: renderMarkdown(tidyText(box.description_ar)) }} />
         ) : null}
         {user && progress.total > 0 ? (
           <div className="progress-track" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="تقدّمك في المسار">
