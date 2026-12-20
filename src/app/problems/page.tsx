@@ -4,6 +4,7 @@ import { collectionJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { topicAr } from "@/lib/topics-ar";
 import ScrollToResults from "@/components/ScrollToResults";
+import TopicFilter from "@/components/TopicFilter";
 import { allTopics, difficultyCounts, listProblems, solvedSlugsForOwner } from "@/lib/db";
 import { currentViewer } from "@/lib/viewer";
 
@@ -109,20 +110,16 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
           <span className="tiny muted" style={{ paddingTop: 6 }}>
             الموضوع
           </span>
-          <div className="filter-group">
-            <Link href={buildHref({ q, difficulty })} className="filter-chip" data-on={!topic}>
-              الكل
-            </Link>
-            {topics.map((item) => (
-              <Link
-                key={item.topic}
-                href={buildHref({ q, difficulty, topic: item.topic })}
-                className="filter-chip"
-                data-on={topic === item.topic}
-              >
-                {topicAr(item.topic)} · {item.count}
-              </Link>
-            ))}
+          <div className="stack" style={{ gap: 6, flex: 1, minWidth: 0 }}>
+            <TopicFilter
+              items={topics.map((item) => ({ topic: item.topic, label: topicAr(item.topic), count: item.count }))}
+              active={topic}
+              q={q}
+              difficulty={difficulty}
+            />
+            <span className="tiny muted">
+              المسألة قد تنتمي لأكثر من موضوع، فمجموع أرقام المواضيع أكبر من عدد المسائل.
+            </span>
           </div>
         </div>
       </section>
@@ -147,7 +144,7 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
                 <div>
                   <span className="problem-title">{problem.title_ar}</span>
                   <div className="problem-topics">
-                    <span className="tiny muted">{problem.title_en}</span>
+                    <span className="tiny muted" dir="ltr">{problem.title_en}</span>
                     {problem.topics.map((item) => (
                       <span key={item} className="chip tiny">
                         {topicAr(item)}

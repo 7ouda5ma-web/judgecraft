@@ -7,6 +7,7 @@ import { watchUrl } from "@/lib/videos";
 import VideoFacade from "@/components/VideoFacade";
 import { currentViewer } from "@/lib/viewer";
 import { boxProgress, doneMaterialIds } from "@/lib/progress";
+import { tidyText } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
@@ -56,12 +57,12 @@ export default async function BoxPage({ params }: PageProps) {
       <section className="card card-gold stack" style={{ gap: 8 }}>
         <div className="row">
           <h1 className="h2" style={{ margin: 0 }}>
-            {box.title_ar}
+            {tidyText(box.title_ar)}
           </h1>
           <span className="chip chip-gold">{materials.length} مادة</span>
           {user ? <span className="chip tiny">خلصت {progress.done} من {progress.total}</span> : null}
         </div>
-        {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{box.subtitle_ar}</p> : null}
+        {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{tidyText(box.subtitle_ar)}</p> : null}
         {box.description_ar ? (
           <div className="statement" dangerouslySetInnerHTML={{ __html: renderMarkdown(box.description_ar) }} />
         ) : null}

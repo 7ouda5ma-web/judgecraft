@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { listQuizzes } from "@/lib/db";
+import { tidyText } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,7 @@ export default function ExamsPage() {
             <div className="row">
               <h2 className="h3" style={{ margin: 0 }}>
                 <Link href={`/boxes/${group.slug}`} className="gold">
-                  {group.title}
+                  {tidyText(group.title)}
                 </Link>
               </h2>
               <span className="spacer" />

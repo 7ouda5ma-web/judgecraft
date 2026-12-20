@@ -83,11 +83,15 @@ export default async function ProblemPage({ params }: PageProps) {
             {solvedHere ? <span className="chip chip-easy" title="عندك حل مقبول على حسابك">✓ محلولة</span> : null}
           </div>
           <div className="row" style={{ gap: 6 }}>
-            <span className="chip tiny">حد زمني {problem.time_limit_ms} م.ث</span>
-            <span className="chip tiny">ذاكرة {problem.memory_limit_mb} ميجابايت</span>
+            <span className="chip tiny">
+              حد زمني <span dir="ltr">{problem.time_limit_ms}</span> م.ث
+            </span>
+            <span className="chip tiny">
+              ذاكرة <span dir="ltr">{problem.memory_limit_mb}</span> ميجابايت
+            </span>
             <span className="chip tiny">{tests.length} اختبار</span>
             <span className="chip tiny" title="Python 3 · C++ 17 · C 17 · Java · JavaScript">
-              5 لغات: Python · C++ · C · Java · JS
+              5 لغات: <span dir="ltr">Python · C++ · C · Java · JS</span>
             </span>
             {problem.topics.map((topic) => (
               <span key={topic} className="chip tiny">
@@ -101,7 +105,9 @@ export default async function ProblemPage({ params }: PageProps) {
           {problem.constraints_ar ? (
             <>
               <h2 className="h3 gold">القيود</h2>
-              <p className="soft" style={{ margin: 0 }}>
+              {/* Bounds are written with C++ symbols: read them left to right
+                  and keep them isolated from the Arabic around them. */}
+              <p className="soft ltr-auto" dir="auto" style={{ margin: 0 }}>
                 {problem.constraints_ar}
               </p>
             </>

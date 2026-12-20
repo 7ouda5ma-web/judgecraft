@@ -3,6 +3,7 @@ import JsonLd from "@/components/JsonLd";
 import { collectionJsonLd, pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { listBoxes } from "@/lib/db";
+import { tidyText } from "@/lib/text";
 import { renderMarkdown } from "@/lib/markdown";
 
 export const dynamic = "force-dynamic";
@@ -34,13 +35,13 @@ export default function BoxesPage() {
               <span className="book-tag">المادة {index + 1}</span>
               <h2 className="h3" style={{ margin: 0 }}>
                 <Link href={`/boxes/${box.slug}`} className="gold">
-                  {box.title_ar}
+                  {tidyText(box.title_ar)}
                 </Link>
               </h2>
               <span className="spacer" />
               <span className="chip tiny">{box.material_count} مادة</span>
             </div>
-            {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{box.subtitle_ar}</p> : null}
+            {box.subtitle_ar ? <p className="tiny muted mono" style={{ margin: 0 }}>{tidyText(box.subtitle_ar)}</p> : null}
             {box.description_ar ? (
               <div className="statement small" dangerouslySetInnerHTML={{ __html: renderMarkdown(box.description_ar) }} />
             ) : null}

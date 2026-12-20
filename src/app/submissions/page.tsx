@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { submissionsForOwner } from "@/lib/db";
+import { solvedSlugsForOwner, submissionsForOwner } from "@/lib/db";
 import { currentViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
@@ -40,6 +40,10 @@ export default async function SubmissionsPage({ searchParams }: PageProps) {
   // Read by account, so the list is the same on every device the student signs
   // in from; a visitor sees the attempts made in this browser until they sign up.
   const rows = submissionsForOwner(viewer.owner, filter);
+  // A problem can be solved on one attempt and wrong on another: the list says
+  // which problems are already solved so a 2/5 row is not read as a failure of
+  // the problem itself.
+  const solved = solvedSlugsForOwner(viewer.owner);
 
   return (
     <div className="stack" style={{ gap: 18 }}>
@@ -85,8 +89,12 @@ export default async function SubmissionsPage({ searchParams }: PageProps) {
                       {new Date(row.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })}
                     </span>
                     <span className="tiny muted">
-                      {row.passed}/{row.total} اختبار · {row.runtime_ms} م.ث
+                      {row.verdict === "AC"
+                        ? `نجح في كل الاختبارات (${row.total}/${row.total})`
+                        : `نجح في ${row.passed} من ${row.total} اختبار`}{" "}
+                      · {row.runtime_ms} م.ث
                     </span>
+                    {solved.has(row.slug) ? <span className="chip tiny chip-easy">✓ محلولة</span> : null}
                   </div>
                 </div>
                 <span className={`chip ${row.verdict === "AC" ? "chip-easy" : row.verdict === "WA" ? "chip-hard" : "chip-medium"}`}>

@@ -6,6 +6,7 @@
  */
 export const TOPIC_AR: Record<string, string> = {
   arrays: "مصفوفات",
+  basics: "أساسيات",
   assignment: "إسناد",
   backtracking: "تتبّع رجعي",
   bfs: "بحث بالعرض",
@@ -72,8 +73,27 @@ export const TOPIC_AR: Record<string, string> = {
   "two-pointers": "مؤشران",
 };
 
+/**
+ * Slugs that mean the same topic. The bank was written in two passes, so the
+ * same subject arrives as `dp` and as `dynamic-programming`; one topic with one
+ * number is what a reader expects in the filter.
+ */
+export const TOPIC_CANONICAL: Record<string, string> = {
+  dp: "dynamic-programming",
+};
+
+export function canonicalTopic(slug: string): string {
+  return TOPIC_CANONICAL[slug] ?? slug;
+}
+
+/** Every slug that should answer when this topic is chosen. */
+export function topicSlugs(slug: string): string[] {
+  const canonical = canonicalTopic(slug);
+  return [canonical, ...Object.keys(TOPIC_CANONICAL).filter((key) => TOPIC_CANONICAL[key] === canonical)];
+}
+
 /** The topic as it should read on the page; an unknown slug is shown as it is. */
 export function topicAr(slug: string): string {
   if (!slug || slug === "general") return "بدون موضوع";
-  return TOPIC_AR[slug] ?? slug;
+  return TOPIC_AR[canonicalTopic(slug)] ?? slug;
 }
