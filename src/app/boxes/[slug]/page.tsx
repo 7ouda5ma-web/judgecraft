@@ -6,7 +6,7 @@ import { renderMarkdown } from "@/lib/markdown";
 import { watchUrl } from "@/lib/videos";
 import VideoFacade from "@/components/VideoFacade";
 import { currentViewer } from "@/lib/viewer";
-import { boxProgress, doneMaterialIds } from "@/lib/progress";
+import { LESSON_GATE_PCT, boxProgress, doneMaterialIds, lessonAccess } from "@/lib/progress";
 import { tidyText } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
@@ -44,6 +44,9 @@ export default async function BoxPage({ params }: PageProps) {
   const user = viewer.user;
   const progress = boxProgress(viewer.owner, box.id);
   const finished = doneMaterialIds(viewer.owner, box.id);
+  // A lesson opens once the one before it reaches the gate; the rest stay
+  // visible but not clickable, with the reason written on them.
+  const access = lessonAccess(viewer.owner, box.id);
   const pct = progress.total > 0 ? Math.round((progress.done / progress.total) * 100) : 0;
 
   return (
@@ -95,22 +98,44 @@ export default async function BoxPage({ params }: PageProps) {
             </section>
           ) : null}
 
-          {materials.map((material, index) => (
-            <div key={material.id} className="problem-row">
-              <span className="problem-num">{finished.has(material.id) ? "✓" : index + 1}</span>
-              <div>
-                <Link href={`/materials/${material.id}`} className="problem-title">
-                  {material.title_ar}
-                </Link>
-                <div className="problem-topics">
-                  <span className="chip tiny">{KIND_LABEL[material.kind] ?? material.kind}</span>
-                  {material.problem_slug ? <span className="chip tiny">مسألة مرتبطة</span> : null}
-                  {finished.has(material.id) ? <span className="chip tiny chip-gold">خلصتها</span> : null}
+          {materials.map((material, index) => {
+            const state = access.get(material.id);
+            const locked = state ? !state.unlocked : false;
+            const previous = index > 0 ? materials[index - 1] : null;
+            return (
+              <div key={material.id} className={`problem-row${locked ? " row-locked" : ""}`}>
+                <span className="problem-num">
+                  {locked ? "🔒" : finished.has(material.id) ? "✓" : index + 1}
+                </span>
+                <div>
+                  {locked ? (
+                    <span className="problem-title locked-title" aria-disabled="true">
+                      {material.title_ar}
+                    </span>
+                  ) : (
+                    <Link href={`/materials/${material.id}`} className="problem-title">
+                      {material.title_ar}
+                    </Link>
+                  )}
+                  <div className="problem-topics">
+                    <span className="chip tiny">{KIND_LABEL[material.kind] ?? material.kind}</span>
+                    {material.problem_slug ? <span className="chip tiny">مسألة مرتبطة</span> : null}
+                    {finished.has(material.id) ? <span className="chip tiny chip-gold">خلصتها</span> : null}
+                    {state?.hasQuiz && state.percent > 0 ? (
+                      <span className="chip tiny">{state.percent}% في الكويز</span>
+                    ) : null}
+                  </div>
                 </div>
+                {locked ? (
+                  <span className="tiny muted">
+                    مقفول — خلّص «{previous?.title_ar ?? "الدرس السابق"}» بنسبة {LESSON_GATE_PCT}% الأول
+                  </span>
+                ) : (
+                  <span className="tiny muted">{material.body_md ? "محتوى كامل" : "—"}</span>
+                )}
               </div>
-              <span className="tiny muted">{material.body_md ? "محتوى كامل" : "—"}</span>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

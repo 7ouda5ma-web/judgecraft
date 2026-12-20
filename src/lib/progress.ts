@@ -60,6 +60,65 @@ export function doneMaterialIds(owner: string, boxId: number): Set<number> {
   return new Set(rows.map((row) => row.id));
 }
 
+/** A lesson opens only when the one before it reached this share of its work. */
+export const LESSON_GATE_PCT = 70;
+
+export interface LessonAccess {
+  unlocked: boolean;
+  /** 0-100: the quiz score when the lesson has a quiz, otherwise done/not done. */
+  percent: number;
+  hasQuiz: boolean;
+}
+
+/** Best quiz score per material in one box, in a single query. */
+function bestQuizScores(owner: string, boxId: number): Map<number, number> {
+  if (!owner) return new Map();
+  const rows = getDb()
+    .prepare(
+      `SELECT a.material_id AS id, MAX(a.score_pct) AS best
+       FROM quiz_attempts a JOIN materials m ON m.id = a.material_id
+       WHERE a.owner = ? AND m.box_id = ? GROUP BY a.material_id`,
+    )
+    .all(owner, boxId) as { id: number; best: number }[];
+  return new Map(rows.map((row) => [row.id, row.best]));
+}
+
+/**
+ * The order a student walks a track in.
+ *
+ * A lesson with a quiz is measured by the best score on that quiz; a lesson
+ * with nothing to measure (a reading page, a video, a file) is measured by its
+ * own "خلصتها" mark. The first lesson of every track is always open, so a new
+ * visitor is never locked out of a track they have not started.
+ */
+export function lessonAccess(owner: string, boxId: number): Map<number, LessonAccess> {
+  ensureProgressTables();
+  const db = getDb();
+  const rows = db.prepare("SELECT id FROM materials WHERE box_id = ? ORDER BY position ASC").all(boxId) as {
+    id: number;
+  }[];
+  const withQuiz = new Set(
+    (
+      db
+        .prepare(
+          "SELECT q.material_id AS id FROM quizzes q JOIN materials m ON m.id = q.material_id WHERE m.box_id = ?",
+        )
+        .all(boxId) as { id: number }[]
+    ).map((row) => row.id),
+  );
+  const done = doneMaterialIds(owner, boxId);
+  const best = bestQuizScores(owner, boxId);
+  const access = new Map<number, LessonAccess>();
+  let previousPercent = 100; // the first lesson is open
+  for (const row of rows) {
+    const hasQuiz = withQuiz.has(row.id);
+    const percent = hasQuiz ? best.get(row.id) ?? 0 : done.has(row.id) ? 100 : 0;
+    access.set(row.id, { unlocked: previousPercent >= LESSON_GATE_PCT, percent, hasQuiz });
+    previousPercent = percent;
+  }
+  return access;
+}
+
 export function boxProgress(owner: string, boxId: number): { done: number; total: number } {
   ensureProgressTables();
   const total = (

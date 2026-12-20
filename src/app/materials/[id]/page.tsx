@@ -3,11 +3,11 @@ import { OG_IMAGE } from "@/lib/seo";
 import JsonLd from "@/components/JsonLd";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getMaterial, getQuizForMaterial, getUpload } from "@/lib/db";
+import { getMaterial, getQuizForMaterial, getUpload, listMaterials } from "@/lib/db";
 import QuizRunner from "@/components/QuizRunner";
 import MaterialDone from "@/components/MaterialDone";
 import { currentViewer } from "@/lib/viewer";
-import { bestQuizScore, isMaterialDone, savedQuizAnswers, touchActivity } from "@/lib/progress";
+import { LESSON_GATE_PCT, bestQuizScore, isMaterialDone, lessonAccess, savedQuizAnswers, touchActivity } from "@/lib/progress";
 import { renderMarkdown } from "@/lib/markdown";
 import { watchUrl, youtubeIdFrom } from "@/lib/videos";
 import VideoFacade from "@/components/VideoFacade";
@@ -50,6 +50,11 @@ export default async function MaterialPage({ params }: PageProps) {
   const upload = material.upload_id ? getUpload(Number(material.upload_id)) : null;
   const videoId = material.kind === "video" ? youtubeIdFrom(material.body_md || "") : null;
   const viewer = await currentViewer();
+  const access = lessonAccess(viewer.owner, material.box_id).get(material.id);
+  const locked = access ? !access.unlocked : false;
+  const previousMaterial = locked
+    ? listMaterials(material.box_id).filter((row) => row.position < material.position).slice(-1)[0] ?? null
+    : null;
   const done = isMaterialDone(viewer.owner, material.id);
   const best = bestQuizScore(viewer.owner, material.id);
   // The answers this student already gave, read from the server, so a question
@@ -78,6 +83,27 @@ export default async function MaterialPage({ params }: PageProps) {
         <span className="gold">{material.title_ar}</span>
       </nav>
 
+      {locked ? (
+        <article className="card stack locked-card" style={{ gap: 10 }}>
+          <h1 className="h2" style={{ margin: 0 }}>
+            {material.title_ar}
+          </h1>
+          <p className="small" style={{ margin: 0 }}>
+            الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة {LESSON_GATE_PCT}% على الأقل
+            {access?.hasQuiz ? " (أو تجيب ٧٠٪ في الكويز بتاعه)" : " (علامة «خلصت الدرس»)"}.
+          </p>
+          <div className="row" style={{ gap: 8 }}>
+            {previousMaterial ? (
+              <Link href={`/materials/${previousMaterial.id}`} className="btn btn-gold btn-sm">
+                اذهب للدرس السابق: {previousMaterial.title_ar}
+              </Link>
+            ) : null}
+            <Link href={`/boxes/${material.box_slug}`} className="btn btn-sm btn-ghost">
+              رجوع للمسار
+            </Link>
+          </div>
+        </article>
+      ) : (
       <article className="card statement stack" style={{ gap: 10 }}>
         <h1 className="h2" style={{ margin: 0 }}>
           {material.title_ar}
@@ -110,6 +136,7 @@ export default async function MaterialPage({ params }: PageProps) {
           </div>
         ) : null}
       </article>
+      )}
 
       <CommentsSection kind="material" target={String(material.id)} />
 
