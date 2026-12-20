@@ -338,11 +338,86 @@ function open(): Database.Database {
   db.exec(SCHEMA);
   ensureColumns(db);
   ensureOwnedTables(db);
+  purgeGuestIdentities(db);
   syncContent(db);
   scrubLegacyCredits(db);
   syncTrackVideos(db, TRACK_VIDEOS);
   openPendingAccounts(db);
   return db;
+}
+
+/**
+ * A first visit creates a row of its own so the site can greet the person and
+ * carry their work until they sign up. Those rows are not accounts, and the
+ * boards must only ever name accounts: this deletes every one of them, once,
+ * along with everything recorded under the visitor key, so nothing is left
+ * behind as an orphan row. It records itself in `meta` and never runs again.
+ */
+function purgeGuestIdentities(db: Database.Database): void {
+  const done = db.prepare("SELECT value FROM meta WHERE key = 'guest_identities_purged'").get() as
+    | { value: string }
+    | undefined;
+  if (done) return;
+  const exists = (table: string): boolean =>
+    Boolean(db.prepare("SELECT 1 AS yes FROM sqlite_master WHERE type = 'table' AND name = ?").get(table));
+  const columns = (table: string): string[] =>
+    (db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).map((row) => row.name);
+  // A delete this wide is worth one copy of the database first, kept beside it
+  // on the volume in case anything ever has to be looked at again.
+  try {
+    db.prepare("VACUUM INTO ?").run(path.join(path.dirname(db.name), "judgecraft.before-guest-purge.db"));
+  } catch {
+    /* the cleanup still goes ahead when a copy cannot be written */
+  }
+  const removed = db.transaction(() => {
+    const guests = db.prepare("SELECT id, guest_id FROM users WHERE role = 'guest'").all() as {
+      id: number;
+      guest_id: string | null;
+    }[];
+    const ids = guests.map((row) => row.id);
+    // Everything a visitor did is stamped with the visitor key, so the key is
+    // enough to find it even when the row itself went away long ago.
+    for (const table of [
+      "ratings",
+      "submissions",
+      "mistakes",
+      "coach_messages",
+      "rating_history",
+      "playground_runs",
+      "quiz_attempts",
+      "quiz_answers",
+      "daily_activity",
+      "daily_answers",
+      "contest_participants",
+      "material_progress",
+      "user_activity",
+      "comments",
+    ]) {
+      if (!exists(table) || !columns(table).includes("owner")) continue;
+      db.prepare(`DELETE FROM ${table} WHERE owner LIKE 'g:%'`).run();
+    }
+    if (exists("submission_flags")) {
+      db.prepare("DELETE FROM submission_flags WHERE submission_id NOT IN (SELECT id FROM submissions)").run();
+    }
+    if (ids.length) {
+      const marks = ids.map(() => "?").join(",");
+      for (const table of ["notifications", "push_subscriptions", "visits"]) {
+        if (!exists(table) || !columns(table).includes("user_id")) continue;
+        db.prepare(`DELETE FROM ${table} WHERE user_id IN (${marks})`).run(...ids);
+      }
+    }
+    // The name a visitor typed belongs to that visitor and goes with them; a
+    // name already carried onto an account stays on the account.
+    if (exists("guest_names")) {
+      db.prepare(
+        "DELETE FROM guest_names WHERE guest_id NOT IN (SELECT guest_id FROM users WHERE role <> 'guest' AND guest_id IS NOT NULL)",
+      ).run();
+    }
+    db.prepare("DELETE FROM users WHERE role = 'guest'").run();
+    db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('guest_identities_purged', ?)").run(String(ids.length));
+    return ids.length;
+  })();
+  console.log(`[judgecraft] visitor identities removed: ${removed}`);
 }
 
 /**
@@ -1223,8 +1298,11 @@ export function topRatings(limit = 25): RatingRow[] {
     .prepare(
       // The owner's own account is not part of any public ranking: it stays in
       // the database, it just never appears on a board.
+      // A board names accounts only: the owner's own account and the rows a
+      // first visit creates are both kept out of it.
       `SELECT owner, rating, peak, solved, attempts, updated_at FROM ratings r
-       WHERE NOT EXISTS (SELECT 1 FROM users u WHERE u.role = 'owner' AND r.owner = 'u:' || u.id)
+       WHERE r.owner LIKE 'u:%'
+         AND NOT EXISTS (SELECT 1 FROM users u WHERE r.owner = 'u:' || u.id AND u.role IN ('owner', 'guest'))
        ORDER BY rating DESC, solved DESC, updated_at ASC LIMIT ?`,
     )
     .all(limit) as RatingRow[]);

@@ -43,8 +43,9 @@ export default async function AdminUsers({
     params.push(role);
   }
   const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
-  // The owner's own account is kept out of every list, this one included.
-  const withoutOwner = where ? `${where} AND u.role <> 'owner'` : "WHERE u.role <> 'owner'";
+  // Only accounts are listed here: the owner's own account and the rows a
+  // first visit creates are both kept out of this table.
+  const withoutOwner = where ? `${where} AND u.role NOT IN ('owner', 'guest')` : "WHERE u.role NOT IN ('owner', 'guest')";
   const rows = getDb()
     .prepare(
       `SELECT u.id, u.email, u.display_name, u.role, u.rating, u.created_at, COALESCE(u.active, 1) AS active, COALESCE(u.status, 'active') AS status,
@@ -53,7 +54,7 @@ export default async function AdminUsers({
        FROM users u ${withoutOwner} ORDER BY u.id ASC LIMIT 400`,
     )
     .all(...params) as Row[];
-  const total = (getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE role <> 'owner'").get() as { n: number }).n;
+  const total = (getDb().prepare("SELECT COUNT(*) AS n FROM users WHERE role NOT IN ('owner', 'guest')").get() as { n: number }).n;
   const guestRows = rows.filter((row) => row.role === "guest");
   const accountRows = rows.filter((row) => row.role !== "guest");
 
