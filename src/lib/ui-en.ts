@@ -38,6 +38,8 @@ export const UI_EN: Record<string, string> = {
   "الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة 70% على الأقل.":
     "This lesson is locked until you finish the previous lesson at 70% or more.",
   "عشان تكتب.": "to write.",
+  "علامة «خلصت الدرس» هي اللي بتفتح اللي بعده.": "The \"Lesson done\" mark is what opens the next one.",
+  "الكويز هو اللي بيتقاس، فمحتاج تجيب النسبة دي فيه.": "The quiz is what counts, so you need that score there.",
   // --- track titles, which the breadcrumb and the home page show ---
   "أساسيات البرمجة و++C": "Programming Basics & C++",
   "الحلقات والدوال والمصفوفات": "Loops, Functions & Arrays",
