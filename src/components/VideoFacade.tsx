@@ -61,10 +61,10 @@ export default function VideoFacade({
       <div className="video-frame">
         <iframe
           ref={frame}
-          src={`${embedUrl(id)}?enablejsapi=1&rel=0`}
+          src={`${embedUrl(id)}?autoplay=1&enablejsapi=1&rel=0`}
           title={title}
           loading="lazy"
-          allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
+          allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
           referrerPolicy="strict-origin-when-cross-origin"
           allowFullScreen
         />
