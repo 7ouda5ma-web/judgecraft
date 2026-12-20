@@ -114,7 +114,6 @@ const ICON = {
 
 const NAV = [
   { href: "/", label: "الرئيسية", icon: "home" },
-  { href: "/problems", label: "المسائل", icon: "problems" },
   { href: "/contests", label: "المسابقات", icon: "contests" },
   { href: "/submissions", label: "محاولاتي", icon: "attempts" },
   { href: "/leaderboard", label: "المتصدرون", icon: "board" },

@@ -12,6 +12,8 @@ import { renderMarkdown } from "@/lib/markdown";
 import { watchUrl, youtubeIdFrom } from "@/lib/videos";
 import AutoDoneVideo from "@/components/AutoDoneVideo";
 import CommentsSection from "@/components/CommentsSection";
+import { problemsByMaterial } from "@/lib/lesson-problems";
+import { topicAr } from "@/lib/topics-ar";
 
 export const dynamic = "force-dynamic";
 
@@ -56,6 +58,15 @@ export default async function MaterialPage({ params }: PageProps) {
     ? listMaterials(material.box_id).filter((row) => row.position < material.position).slice(-1)[0] ?? null
     : null;
   const done = isMaterialDone(viewer.owner, material.id);
+  // The problems that belong to this lesson, from the same bank the problems
+  // page uses; they open once the lesson itself is finished.
+  const boxMaterials = listMaterials(material.box_id);
+  const lessonProblems =
+    problemsByMaterial(
+      material.box_slug,
+      boxMaterials.map((row) => ({ id: row.id, title_ar: row.title_ar, kind: row.kind })),
+    ).get(material.id) ?? [];
+  const lessonOpen = done || (access?.percent ?? 0) >= LESSON_GATE_PCT;
   const best = bestQuizScore(viewer.owner, material.id);
   // The answers this student already gave, read from the server, so a question
   // they solved shows as solved when they come back on any device.
@@ -142,6 +153,42 @@ export default async function MaterialPage({ params }: PageProps) {
         ) : null}
       </article>
       )}
+
+      {lessonProblems.length > 0 ? (
+        <section className="card stack" style={{ gap: 10 }} aria-label="مسائل الدرس">
+          <div className="row">
+            <h2 className="h3" style={{ margin: 0 }}>
+              مسائل الدرس
+            </h2>
+            <span className="chip tiny">{lessonProblems.length}</span>
+          </div>
+          {lessonOpen ? (
+            <div className="problem-table">
+              {lessonProblems.map((problem) => (
+                <Link key={problem.slug} href={`/problems/${problem.slug}`} className="problem-row">
+                  <span className="problem-num">#{problem.position + 1}</span>
+                  <div>
+                    <span className="problem-title">{problem.title_ar}</span>
+                    <div className="problem-topics">
+                      <span className="tiny muted" dir="ltr">{problem.title_en}</span>
+                      {problem.topics.slice(0, 3).map((topic) => (
+                        <span key={topic} className="chip tiny">{topicAr(topic)}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <span className={`chip chip-${problem.difficulty}`}>
+                    {problem.difficulty === "easy" ? "سهل" : problem.difficulty === "medium" ? "متوسط" : "صعب"}
+                  </span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="small muted" style={{ margin: 0 }}>
+              مسائل الدرس بتفتح لما تخلّص الدرس (علامة «خلصت الدرس» أو {LESSON_GATE_PCT}% في الكويز).
+            </p>
+          )}
+        </section>
+      ) : null}
 
       <CommentsSection kind="material" target={String(material.id)} />
 
