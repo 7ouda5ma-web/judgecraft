@@ -70,7 +70,7 @@ export default async function PlaygroundPage() {
                 {Math.round(row.runtime_ms)} ms
               </span>
               <span className="tiny muted" dir="ltr">
-                {new Date(row.created_at * 1000).toLocaleString("ar-EG")}
+                {new Date(row.created_at * 1000).toLocaleString("en-GB")}
               </span>
               <span className="spacer" />
               <code className="tiny muted" dir="ltr" style={{ maxWidth: 420, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>

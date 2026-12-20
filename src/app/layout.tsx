@@ -134,12 +134,17 @@ function NavIcon({ name }: { name: keyof typeof ICON }) {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // The owner's accent colour is applied as the site-wide CSS variable, so one
   // setting changes the whole palette instead of a preview that goes nowhere.
+  // The language is read from a cookie so the server can render the page in the
+  // right direction on the first byte: English (left to right) for a new
+  // visitor, Arabic only for someone who asked for it.
+  const cookieStore = await cookies();
+  const lang: "en" | "ar" = cookieStore.get("jc_lang")?.value === "ar" ? "ar" : "en";
   const settings = getSettings();
   const tokens = tokensFromSettings(settings);
   const head = await headers();
   // A guest who typed their name keeps it on their own row, so the admin table
   // shows the person. The cookie is the source; the row follows it.
-  const guestNameRaw = (await cookies()).get("jc_guest_name")?.value ?? "";
+  const guestNameRaw = cookieStore.get("jc_guest_name")?.value ?? "";
   let guestName: string | undefined;
   try {
     // An older build wrote the name encoded twice, so keep decoding while it
@@ -211,7 +216,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const chosenMode = tokens.mode;
   const palette = tokens;
   return (
-    <html lang="ar" dir="rtl" data-theme={chosenMode} style={{ colorScheme: chosenMode }}>
+    <html
+      lang={lang}
+      dir={lang === "en" ? "ltr" : "rtl"}
+      data-lang={lang}
+      data-theme={chosenMode}
+      style={{ colorScheme: chosenMode }}
+    >
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss(palette) }} />
       </head>
@@ -285,7 +296,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 {user ? <NotificationVoice /> : null}
                 <HeaderMenu items={NAV.map((item) => ({ href: item.href, label: item.label }))} />
                 <ViewControls />
-                <LanguageToggle />
+                <LanguageToggle initialLang={lang} />
                 <AccountDrawer
                   name={user?.display_name || guestName || "زائر"}
                   role={user ? (user.role === "owner" ? "owner" : "student") : "guest"}

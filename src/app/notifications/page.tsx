@@ -25,7 +25,7 @@ function when(seconds: number): string {
   if (diff < 3600) return `من ${Math.floor(diff / 60)} دقيقة`;
   if (diff < 86_400) return `من ${Math.floor(diff / 3600)} ساعة`;
   if (diff < 604_800) return `من ${Math.floor(diff / 86_400)} يوم`;
-  return new Date(seconds * 1000).toLocaleDateString("ar-EG", { day: "numeric", month: "long" });
+  return new Date(seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "long" });
 }
 
 export default async function NotificationsPage() {
@@ -77,7 +77,7 @@ export default async function NotificationsPage() {
                 <div className="row" style={{ justifyContent: "space-between", gap: 10 }}>
                   <span className="notif-title">{release.title_ar}</span>
                   <span className="tiny muted">
-                    {new Date(release.created_at * 1000).toLocaleDateString("ar-EG", {
+                    {new Date(release.created_at * 1000).toLocaleDateString("en-GB", {
                       day: "numeric",
                       month: "long",
                       timeZone: "Africa/Cairo",

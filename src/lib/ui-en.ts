@@ -5,6 +5,53 @@
  * statement) is the only thing that goes out for translation.
  */
 export const UI_EN: Record<string, string> = {
+  "حسابي والقائمة": "My account and menu",
+  "زائر": "Guest",
+  "طالب": "Student",
+  "صاحب المنصة": "Platform owner",
+  "تسجيل خروج": "Sign out",
+  "تسجيل دخول": "Sign in",
+  "بيخرج…": "Signing out…",
+  "كومنتاتي": "My comments",
+  "كل اللي كتبته على المسائل والدروس": "Everything you wrote on problems and lessons",
+  "أفكار": "Ideas",
+  "اقتراحات للطلاب، ولكتابة فكرتك": "Suggestions from students, and a place for yours",
+  "شرح المنصة": "How the platform works",
+  "إيه اللي تعمله من أول ما تدخل": "What to do from the moment you arrive",
+  "المواد المنهجية": "The curriculum",
+  "المسارات مرتبة من الأساسيات": "Tracks ordered from the basics",
+  "الامتحانات": "Exams",
+  "امتحان قصير بعد كل درس": "A short exam after every lesson",
+  "أقسام الحساب": "Account sections",
+  "الكومنتات": "Comments",
+  "كومنت": "comment",
+  "أضف الكومنت": "Post the comment",
+  "بيحفظ…": "Saving…",
+  "اكتب كومنتك…": "Write your comment…",
+  "كومنتك": "Your comment",
+  "الكومنتات متاحة للقراءة للجميع، والكتابة للطلاب المسجّلين.": "Comments are open to read for everyone, and to write for registered students.",
+  "لسه مفيش كومنتات هنا. كن أول واحد يكتب.": "No comments here yet. Be the first to write one.",
+  "لسه مفيش كومنتات": "No comments yet",
+  "الكومنتات مرتبطة بحسابك، فتظهر على أي جهاز تدخل منه.": "Comments belong to your account, so they follow you to any device.",
+  "افتح أي مسألة أو درس، واكتب أول كومنت تحت الشرح.": "Open any problem or lesson and write your first comment under it.",
+  "ابدأ من المسائل": "Start with the problems",
+  "سجّل دخول عشان تشوف كومنتاتك": "Sign in to see your comments",
+  "فكرة": "idea",
+  "درس": "lesson",
+  "المسألة قد تنتمي لأكثر من موضوع، فمجموع أرقام المواضيع أكبر من عدد المسائل.": "A problem can belong to more than one topic, so the topic counts add up to more than the number of problems.",
+  "أقل": "Fewer",
+  "✓ محلولة": "✓ Solved",
+  "لو عندك فكرة تخلّي المنصة أحسن — مسألة ناقصة، شرح أوضح، أو حاجة نفسك تشوفها — اكتبها هنا. الأفكار بتوصل لفريق المنصة.": "If you have an idea that makes the platform better — a missing problem, a clearer explanation, something you want to see — write it here. Ideas reach the team.",
+  "القراءة للجميع، والكتابة للطلاب المسجّلين.": "Everyone can read; registered students can write.",
+  "لسه مفيش أفكار مكتوبة. كن أول واحد.": "No ideas yet. Be the first.",
+  "سجّل دخول واكتب فكرتك.": "Sign in and write your idea.",
+  "JudgeCraft منصة تدريب عربية للبرمجة التنافسية: مسائل بمصحّح آلي بخمس لغات، ومدرب ذكي اسمه سقراط بيوصّلك للخطأ من غير ما يديك الحل.": "JudgeCraft is an Arabic-first competitive programming trainer: problems judged automatically in five languages, and an AI coach called Socrates that leads you to your mistake without handing you the solution.",
+  "محناج حساب؟": "Need an account?",
+  "محتاج حساب؟": "Need an account?",
+  "تقدر تحل وتتدرّب من غير حساب، وتقدمك بيتحفظ على المتصفح. الحساب بيخلّي تقدمك وكومنتاتك معاك على أي جهاز، والحساب الجديد بيستنى موافقة فريق المنصة.": "You can solve and practise without an account, and your progress stays in this browser. An account carries your progress and comments to any device; a new account waits for the team to approve it.",
+  "اقترح فكرة": "Suggest an idea",
+  "كل الكومنتات اللي كتبتها على مسائل المنصة ودروسها.": "Every comment you wrote on the platform's problems and lessons.",
+
   "منصة سقراط الذكي": "Socratic training platform",
   "لقطة من منصة JudgeCraft داخل حاسوب محمول": "A screenshot of JudgeCraft inside a laptop",
   "تمثال سقراط": "The Socrates statue",
@@ -58,7 +105,6 @@ export const UI_EN: Record<string, string> = {
   "المسابقات": "Contests",
   "محاولاتي": "My attempts",
   "المتصدرين": "Leaderboards",
-  "الامتحانات": "Exams",
   "خريطة أخطائي": "My mistakes map",
   "ابدأ التدريب": "Start training",
   "التفاصيل": "The details",
@@ -67,7 +113,6 @@ export const UI_EN: Record<string, string> = {
   "مساعدة": "Help",
   "المساعد": "Assistant",
   "لوحة التحكم": "Admin panel",
-  "تسجيل خروج": "Sign out",
   "الإشعارات": "Notifications",
   "لغة البرمجة": "Language",
   "إرسال الحل": "Submit solution",
@@ -158,7 +203,6 @@ export const UI_EN: Record<string, string> = {
   "الموضوعات": "Topics",
   "جامعة برج العرب التكنولوجية": "Borg El Arab Technological University",
   "المدرب الذكي": "Socratic coach",
-  "المواد المنهجية": "Study tracks",
   "أساسيات البرمجة التأسيسية": "Programming fundamentals",
   "الخوارزميات والمهارات البرمجية": "Algorithms and problem-solving",
   "هيكل البيانات المتقدم": "Advanced data structures",
@@ -226,7 +270,6 @@ export const UI_EN: Record<string, string> = {
   "الطلاب والزائرين": "Students and visitors",
   "المشرفون": "Admins",
   "المالك": "Owner",
-  "زائر": "Guest",
   "أضف": "Add",
   "احذف": "Delete",
   "تعديل": "Edit",
@@ -552,6 +595,16 @@ export function translateUiText(raw: string): string | null {
   if (!text) return null;
   const exact = UI_EN[text];
   if (exact) return exact;
+  const topics = text.match(/^كل المواضيع \(([٠-٩0-9]+)\)$/);
+  if (topics) return `All topics (${Number(latinDigits(topics[1]))})`;
+  const partial = text.match(/^نجح في ([٠-٩0-9]+) من ([٠-٩0-9]+) اختبار$/);
+  if (partial) {
+    const done = Number(latinDigits(partial[1]));
+    const total = Number(latinDigits(partial[2]));
+    return `passed ${done} of ${total} ${total === 1 ? "test" : "tests"}`;
+  }
+  const allTests = text.match(/^نجح في كل الاختبارات \(([٠-٩0-9]+)\/([٠-٩0-9]+)\)$/);
+  if (allTests) return `passed all ${Number(latinDigits(allTests[2]))} tests`;
   const ratio = text.match(/^([٠-٩0-9]+)\s*من\s*([٠-٩0-9]+)$/);
   if (ratio) return `${Number(latinDigits(ratio[1]))} of ${Number(latinDigits(ratio[2]))}`;
   const counter =

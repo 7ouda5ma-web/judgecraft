@@ -65,7 +65,7 @@ export default async function AdminAdmins({ searchParams }: { searchParams: Prom
                 <div dir="ltr">{row.email}</div>
                 <div className="tiny muted">{row.display_name || "بدون اسم"}</div>
               </div>
-              <span className="tiny muted">{new Date(row.created_at).toLocaleDateString("ar-EG")}</span>
+              <span className="tiny muted">{new Date(row.created_at).toLocaleDateString("en-GB")}</span>
               <span>
                 {row.id === user.id ? (
                   <span className="tiny muted">أنت</span>

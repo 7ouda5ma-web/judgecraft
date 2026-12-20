@@ -18,7 +18,7 @@ function toLocalInput(seconds: number): string {
 }
 
 function when(seconds: number): string {
-  return new Date(seconds * 1000).toLocaleString("ar-EG", {
+  return new Date(seconds * 1000).toLocaleString("en-GB", {
     dateStyle: "short",
     timeStyle: "short",
     timeZone: "Africa/Cairo",

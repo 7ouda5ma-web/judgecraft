@@ -22,7 +22,7 @@ export default async function DailyPage() {
   const problem = problemOfDay(day);
   const questions = dailyQuestions(viewer.guestId || null, day);
   const streak = streakFor(viewer.owner, day);
-  const prettyDay = new Intl.DateTimeFormat("ar-EG", { timeZone: "Africa/Cairo", dateStyle: "full" }).format(new Date());
+  const prettyDay = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", dateStyle: "full" }).format(new Date());
 
   return (
     <div className="stack" style={{ gap: 18 }}>

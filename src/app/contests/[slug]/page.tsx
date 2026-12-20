@@ -31,7 +31,7 @@ const STATE_LABEL: Record<string, string> = {
 };
 
 function formatDate(seconds: number): string {
-  return new Date(seconds * 1000).toLocaleString("ar-EG", {
+  return new Date(seconds * 1000).toLocaleString("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Africa/Cairo",
@@ -185,7 +185,7 @@ export default async function ContestPage({ params }: PageProps) {
                 <span className="mono">{row.points}</span>
                 <span>{row.penalty}</span>
                 <span className="tiny muted">
-                  {row.lastAcceptedAt ? new Date(row.lastAcceptedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" }) : "—"}
+                  {row.lastAcceptedAt ? new Date(row.lastAcceptedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Cairo" }) : "—"}
                 </span>
                 <span className="mono">{row.rating}</span>
               </div>

@@ -40,8 +40,21 @@ function insideCode(node: Node): boolean {
  * memory with no request at all. Code blocks, inputs and anything marked
  * data-no-translate are never touched, and the choice is kept in localStorage.
  */
-export default function LanguageToggle() {
-  const [on, setOn] = useState(false);
+const COOKIE = "jc_lang";
+
+function rememberLang(value: "en" | "ar") {
+  try {
+    window.localStorage.setItem(FLAG, value);
+  } catch {
+    /* a private window can refuse storage */
+  }
+  // The cookie is what the server reads on the next request, so the page comes
+  // back in the chosen language and direction without a flash.
+  document.cookie = `${COOKIE}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
+}
+
+export default function LanguageToggle({ initialLang = "en" }: { initialLang?: "en" | "ar" }) {
+  const [on, setOn] = useState(initialLang === "en");
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const texts = useRef<SavedText[]>([]);
@@ -262,41 +275,31 @@ export default function LanguageToggle() {
    */
   const isolate = (text: string) => `\u2066${text}\u2069`;
 
+  const setDirection = (value: "en" | "ar") => {
+    const html = document.documentElement;
+    html.lang = value;
+    html.dir = value === "en" ? "ltr" : "rtl";
+    html.dataset.lang = value;
+  };
+
   const toggle = useCallback(() => {
     if (on) {
       restore();
-      document.documentElement.dataset.lang = "ar";
-      document.documentElement.lang = "ar";
+      setDirection("ar");
       setOn(false);
-      try {
-        window.localStorage.setItem(FLAG, "ar");
-      } catch {
-        /* ignore */
-      }
+      rememberLang("ar");
       return;
     }
     setOn(true);
-    document.documentElement.dataset.lang = "en";
-    document.documentElement.lang = "en";
-    try {
-      window.localStorage.setItem(FLAG, "en");
-    } catch {
-      /* ignore */
-    }
+    setDirection("en");
+    rememberLang("en");
     void translatePage();
   }, [on, restore, translatePage]);
 
+  // English is the default, so a page that arrived in English is translated
+  // once on mount; the server already rendered it left to right.
   useEffect(() => {
-    let wanted = false;
-    try {
-      wanted = window.localStorage.getItem(FLAG) === "en";
-    } catch {
-      /* ignore */
-    }
-    if (!wanted) return;
-    setOn(true);
-    document.documentElement.dataset.lang = "en";
-    document.documentElement.lang = "en";
+    if (initialLang !== "en") return;
     const timer = window.setTimeout(() => void translatePage(), 250);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps

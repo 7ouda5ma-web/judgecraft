@@ -54,7 +54,7 @@ export default async function MyCommentsPage() {
                 </Link>
                 <span className="spacer" />
                 <span className="tiny muted">
-                  {new Date(comment.created_at * 1000).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })}
+                  {new Date(comment.created_at * 1000).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}
                 </span>
               </div>
               <p className="small" style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>

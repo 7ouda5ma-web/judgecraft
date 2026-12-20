@@ -44,7 +44,7 @@ export default async function CommentsSection({ kind, target }: { kind: "problem
               <div className="row" style={{ gap: 8 }}>
                 <strong className="small">{comment.author_name}</strong>
                 <span className="tiny muted">
-                  {new Date(comment.created_at * 1000).toLocaleString("ar-EG", {
+                  {new Date(comment.created_at * 1000).toLocaleString("en-GB", {
                     dateStyle: "short",
                     timeStyle: "short",
                   })}

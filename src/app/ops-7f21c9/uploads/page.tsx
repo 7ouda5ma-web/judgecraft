@@ -41,7 +41,7 @@ export default async function AdminUploads() {
               <a className="gold small" href={`/api/uploads/${row.id}`}>{row.filename}</a>
               <span className="chip tiny" dir="ltr">{row.mime_type}</span>
               <span className="tiny muted">{size(row.byte_size)}</span>
-              <span className="tiny muted">{new Date(row.created_at).toLocaleDateString("ar-EG")}</span>
+              <span className="tiny muted">{new Date(row.created_at).toLocaleDateString("en-GB")}</span>
               <span className="spacer" />
               <form action={deleteUpload}>
                 <input type="hidden" name="id" value={row.id} />

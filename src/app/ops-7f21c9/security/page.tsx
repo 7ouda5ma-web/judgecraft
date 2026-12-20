@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "الأمان — لوحة التحكم", robots: { index: false, follow: false } };
 
 function when(ms: number): string {
-  return new Date(ms).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" });
+  return new Date(ms).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" });
 }
 
 export default async function AdminSecurity() {

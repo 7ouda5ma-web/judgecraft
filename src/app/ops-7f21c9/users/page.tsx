@@ -133,7 +133,7 @@ export default async function AdminUsers({
                   {row.status === "pending" ? <span className="chip tiny chip-gold">بانتظار الموافقة</span> : null}
                   {row.status === "rejected" ? <span className="chip tiny">مرفوض</span> : null}
                   <span className="spacer" />
-                  <span className="tiny muted">تقييم {row.rating} · {row.attempts} محاولة · {new Date(row.created_at * 1000).toLocaleDateString("ar-EG")}</span>
+                  <span className="tiny muted">تقييم {row.rating} · {row.attempts} محاولة · {new Date(row.created_at * 1000).toLocaleDateString("en-GB")}</span>
                 </div>
 
                 {isSelf ? (

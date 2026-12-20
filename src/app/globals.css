@@ -343,7 +343,7 @@ html[data-lang="en"] .nav svg { display: none; }
 .book-tag { display: inline-block; align-self: flex-start; padding: 1px 7px; border-radius: 6px; font-size: 10px; font-weight: 800;
   color: rgb(var(--accent-soft-rgb)); border: 1px solid rgb(var(--accent-rgb) / 0.45); background: rgb(var(--primary-rgb) / 0.8); }
 .book-title { font-size: 13px; font-weight: 800; line-height: 1.55; }
-.book-sub { font-size: 10px; color: rgb(var(--muted-rgb)); direction: ltr; text-align: right; line-height: 1.7; font-family: "JetBrains Mono", monospace; }
+.book-sub { font-size: 10px; color: rgb(var(--muted-rgb)); direction: ltr; text-align: start; line-height: 1.7; font-family: "JetBrains Mono", monospace; }
 .book-link { position: absolute; inset: 0; border-radius: 16px; }
 
 /* ---------- feature cards ---------- */

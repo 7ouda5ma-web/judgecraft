@@ -20,7 +20,7 @@ const KIND_LABEL: Record<string, string> = {
 
 function when(ts: number): string {
   if (!ts) return "—";
-  return new Intl.DateTimeFormat("ar-EG", {
+  return new Intl.DateTimeFormat("en-GB", {
     timeZone: "Africa/Cairo",
     dateStyle: "short",
     timeStyle: "short",

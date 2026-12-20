@@ -70,7 +70,7 @@ export default async function AdminReleases() {
                 <div className="row" style={{ justifyContent: "space-between", gap: 10 }}>
                   <span className="notif-title">{release.title_ar}</span>
                   <span className="tiny muted">
-                    {new Date(release.created_at * 1000).toLocaleString("ar-EG", {
+                    {new Date(release.created_at * 1000).toLocaleString("en-GB", {
                       day: "numeric",
                       month: "long",
                       hour: "2-digit",

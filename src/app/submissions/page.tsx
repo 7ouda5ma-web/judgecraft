@@ -86,7 +86,7 @@ export default async function SubmissionsPage({ searchParams }: PageProps) {
                   </Link>
                   <div className="problem-topics">
                     <span className="tiny muted">
-                      {new Date(row.created_at).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })}
+                      {new Date(row.created_at).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}
                     </span>
                     <span className="tiny muted">
                       {row.verdict === "AC"

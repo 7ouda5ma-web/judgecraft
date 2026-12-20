@@ -19,7 +19,7 @@ const STATE_LABEL: Record<string, string> = {
 };
 
 function formatDate(seconds: number): string {
-  return new Date(seconds * 1000).toLocaleString("ar-EG", {
+  return new Date(seconds * 1000).toLocaleString("en-GB", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "Africa/Cairo",

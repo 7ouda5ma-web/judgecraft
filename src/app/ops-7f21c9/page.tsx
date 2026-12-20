@@ -226,7 +226,7 @@ export default async function AdminDashboard() {
               <span className="tiny">
                 {row.display_name} · {row.title_ar} ·{" "}
                 <span className="muted">
-                  {new Date(row.created_at).toLocaleString("ar-EG", {
+                  {new Date(row.created_at).toLocaleString("en-GB", {
                     timeZone: "Africa/Cairo",
                     dateStyle: "short",
                     timeStyle: "short",

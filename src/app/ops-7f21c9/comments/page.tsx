@@ -48,7 +48,7 @@ export default async function AdminCommentsPage() {
                 <strong className="small">{comment.author_name}</strong>
                 <span className="spacer" />
                 <span className="tiny muted">
-                  {new Date(comment.created_at * 1000).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })}
+                  {new Date(comment.created_at * 1000).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}
                 </span>
                 {comment.hidden ? (
                   <span className="chip tiny">محذوف</span>

@@ -51,7 +51,7 @@ export default async function IdeasPage() {
                 <div className="row" style={{ gap: 8 }}>
                   <strong className="small">{idea.author_name}</strong>
                   <span className="tiny muted">
-                    {new Date(idea.created_at * 1000).toLocaleString("ar-EG", { dateStyle: "short", timeStyle: "short" })}
+                    {new Date(idea.created_at * 1000).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}
                   </span>
                 </div>
                 <p className="small" style={{ margin: "4px 0 0", whiteSpace: "pre-wrap" }}>
