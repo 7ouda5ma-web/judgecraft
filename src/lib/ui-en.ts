@@ -55,6 +55,9 @@ export const UI_EN: Record<string, string> = {
   "تلميح ١ — الفكرة": "Hint 1 — the idea",
   "تلميح ٢ — أقرب للخطوة": "Hint 2 — closer",
   "كيف تكتب حل؟": "How do I write a solution?",
+  "اذهب للدرس السابق": "Go to the previous lesson",
+  "رجوع للمسار": "Back to the track",
+  "المادة": "Track",
   "تدريب على Codeforces": "Practice on Codeforces",
   "تدريب عام": "General practice",
   "سهل": "Easy",
@@ -651,6 +654,10 @@ export function translateUiText(raw: string): string | null {
   if (exact) return exact;
   const greeting = text.match(/^(?:أهلاً بيك يا|يلا نبدأ يا|نوّرت يا|صباح الخير يا|مساء الخير يا) ([^،]+)/);
   if (greeting) return `Welcome, ${greeting[1].trim()}`;
+  const trackNumber = text.match(/^المادة ([٠-٩0-9]+)$/);
+  if (trackNumber) return `Track ${Number(latinDigits(trackNumber[1]))}`;
+  const materialCount = text.match(/^([٠-٩0-9]+) مادة$/);
+  if (materialCount) return `${Number(latinDigits(materialCount[1]))} materials`;
   const ofTotal = text.match(/^من ([٠-٩0-9]+)$/);
   if (ofTotal) return `of ${Number(latinDigits(ofTotal[1]))}`;
   const lockedLesson = text.match(/^الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة ([٠-٩0-9]+)% على الأقل\.$/);
