@@ -35,8 +35,6 @@ const TOPIC_EN: Record<string, string> = {
 export const UI_EN: Record<string, string> = {
   "مسائل الدرس": "Lesson problems",
   "مسائل الدرس بتفتح لما تخلّص الدرس (علامة «خلصت الدرس» أو 70% في الكويز).": "This lesson's problems open once you finish the lesson (the “Lesson done” mark, or 70% on its quiz).",
-  "مسائل الدرس بتفتح لما تخلّص الدرس (علامة «خلصت الدرس» أو 70% في الكويز).":
-    "Lesson problems open once you finish the lesson: the \"Done\" mark, or 70% in the quiz.",
   "الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة 70% على الأقل.":
     "This lesson is locked until you finish the previous lesson at 70% or more.",
   "عشان تكتب.": "to write.",
