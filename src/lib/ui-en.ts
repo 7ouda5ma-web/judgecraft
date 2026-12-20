@@ -601,7 +601,7 @@ export function translateUiText(raw: string): string | null {
   }
   const lockedRow = text.match(/^مقفول — خلّص «(.+)» بنسبة ([٠-٩0-9]+)% الأول$/);
   if (lockedRow) {
-    return `Locked — finish “${lockedRow[1]}” (${Number(latinDigits(lockedRow[2]))}%) first`;
+    return `Closed — finish «${lockedRow[1]}» with at least ${Number(latinDigits(lockedRow[2]))}% first`;
   }
   const topics = text.match(/^كل المواضيع \(([٠-٩0-9]+)\)$/);
   if (topics) return `All topics (${Number(latinDigits(topics[1]))})`;
