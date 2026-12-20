@@ -1232,9 +1232,10 @@ html[data-theme="light"] .code-gutter-inner { color: #64748b; }
 .preview-turn-frame {
   transform-style: preserve-3d;
   transform-origin: 50% 50%;
-  /* A full 360-degree revolution every six seconds, in the last 2.6s of the
-     window, so the frame comes back to face front every time. */
-  animation: previewFrameTurn 6s ease-in-out infinite;
+  /* A full 360-degree revolution every twelve seconds, in the last 5.3s of
+     the window, so the frame comes back to face front every time. Half the
+     old speed: the turn reads as a page settling, not a flick. */
+  animation: previewFrameTurn 12s ease-in-out infinite;
   will-change: transform;
 }
 .preview-clip {
