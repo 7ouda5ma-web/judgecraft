@@ -258,6 +258,7 @@ export default function Workspace(props: Props) {
             </p>
             {result.compileOutput ? (
               <pre
+                aria-label="تفاصيل تقنية"
                 className="mono"
                 style={{
                   margin: 0,

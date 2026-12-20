@@ -19,6 +19,7 @@ type Result = {
   stderr: string;
   runtimeMs: number;
   compileOutput?: string;
+  messageAr?: string;
   savedId?: number | null;
   signedIn?: boolean;
 };
@@ -129,9 +130,10 @@ export default function PlaygroundEditor() {
               {Math.round(result.runtimeMs)} ms
             </span>
           </div>
+          {result.messageAr ? <p className="small" style={{ margin: 0 }}>{result.messageAr}</p> : null}
           {result.compileOutput ? (
             <div className="stack" style={{ gap: 4 }}>
-              <span className="small muted">مخرجات المترجم</span>
+              <span className="small muted">تفاصيل المترجم</span>
               <pre className="code-block" dir="ltr" style={{ margin: 0, whiteSpace: "pre-wrap" }}>
                 {result.compileOutput}
               </pre>

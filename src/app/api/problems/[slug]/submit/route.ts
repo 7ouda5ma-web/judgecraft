@@ -79,7 +79,12 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
   const submissionId = randomUUID();
   const startedAt = Date.now();
   try {
-    const tests = getTests(problem.id).map((test) => ({ idx: test.idx, input: test.input, expected: test.expected }));
+    const tests = getTests(problem.id).map((test) => ({
+      idx: test.idx,
+      input: test.input,
+      expected: test.expected,
+      visible: test.visible,
+    }));
     const result = await judgeSubmission({
       language: language as Language,
       code,

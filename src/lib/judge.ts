@@ -3,6 +3,7 @@ import { mkdtemp, rm, writeFile, access, chmod } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { compileMessage, limitMessage, runtimeMessage, sanitizeTechnical, wrongAnswerMessage } from "./judge-messages";
 
 export type Verdict = "AC" | "WA" | "TLE" | "RTE" | "CE" | "OLE";
 export type Language = "python" | "cpp" | "c" | "java" | "js";
@@ -11,6 +12,8 @@ export interface TestCase {
   idx: number;
   input: string;
   expected: string;
+  /** 1 when the student can see this test as an example on the problem page. */
+  visible?: number;
 }
 
 export interface TestOutcome {
@@ -34,6 +37,11 @@ const MAX_OUTPUT_BYTES = Number(process.env.JUDGE_MAX_OUTPUT_BYTES || 1_048_576)
 const COMPILE_TIMEOUT_MS = Number(process.env.JUDGE_COMPILE_TIMEOUT_S || 10) * 1000;
 const MAX_CONCURRENT = Math.max(1, Number(process.env.JUDGE_MAX_CONCURRENT || 3));
 const RUNNER_BIN = process.env.JUDGE_RUNNER_BIN || "/usr/local/bin/jcrun";
+
+/** Marks a compile step whose toolchain was not there at all. */
+const COMPILER_UNAVAILABLE = "\u0000compiler-unavailable";
+const COMPILER_UNAVAILABLE_AR =
+  "مش قادرين نشغّل مترجم اللغة دي دلوقتي. جرّب لغة تانية، أو أعد المحاولة بعد شوية.";
 
 /**
  * The single switch that stops every public code execution. Default is on, so
@@ -67,6 +75,8 @@ interface RunResult {
   timeMs: number;
   timedOut: boolean;
   overflow: boolean;
+  /** The tool itself could not be started (a missing compiler, a bad image). */
+  spawnFailed?: boolean;
 }
 
 function spawnCollect(command: string, args: string[], opts: RunOptions): Promise<RunResult> {
@@ -77,6 +87,7 @@ function spawnCollect(command: string, args: string[], opts: RunOptions): Promis
     let stderr = "";
     let overflow = false;
     let timedOut = false;
+    let spawnFailed = false;
     let settled = false;
 
     // A deliberately minimal environment: the judge must never hand the model key,
@@ -104,6 +115,7 @@ function spawnCollect(command: string, args: string[], opts: RunOptions): Promis
         timeMs: Math.round(performance.now() - started),
         timedOut,
         overflow,
+        spawnFailed,
       });
     };
 
@@ -123,7 +135,10 @@ function spawnCollect(command: string, args: string[], opts: RunOptions): Promis
     child.stderr.on("data", (chunk: Buffer) => {
       if (stderr.length < 8192) stderr += chunk.toString("utf8");
     });
-    child.on("error", () => finish(null));
+    child.on("error", () => {
+      spawnFailed = true;
+      finish(null);
+    });
     child.on("close", (code) => finish(code));
     child.stdin.on("error", () => {
       /* the child may exit before reading all of its input */
@@ -197,6 +212,8 @@ async function compileSource(
   }
   const run = async (cmd: string, args: string[]) => {
     const compile = await spawnCollect(cmd, args, { cwd: dir, input: "", timeoutMs: COMPILE_TIMEOUT_MS, maxBytes: 65_536 });
+    // A compiler that could not start is not the student's syntax error.
+    if (compile.spawnFailed) return COMPILER_UNAVAILABLE;
     return compile.code === 0 ? null : (compile.stderr || compile.stdout).slice(0, 4000);
   };
   if (language === "c") {
@@ -294,13 +311,18 @@ export async function judgeSubmission(params: {
   try {
     const built = await compileSource(language, code, dir);
     if (built.error) {
-      return bail("CE", "لم يُترجم الكود. راجع رسالة المترجم بالأسفل.", { compileOutput: built.error.output });
+      if (built.error.output === COMPILER_UNAVAILABLE) return bail("CE", COMPILER_UNAVAILABLE_AR);
+      // The compiler's words, with the server's paths taken out of them.
+      const message = compileMessage(built.error.output, dir);
+      return bail("CE", message.detailAr, { compileOutput: message.text });
     }
     const execPath = built.execPath as string;
 
     const outcomes: TestOutcome[] = [];
     let passed = 0;
     let firstFailure: { idx: number; verdict: Verdict } | null = null;
+    let failingTest: TestCase | null = null;
+    let failureRun: RunResult | null = null;
     let worstRuntime = 0;
 
     for (const test of tests) {
@@ -326,6 +348,8 @@ export async function judgeSubmission(params: {
         continue;
       }
       firstFailure = { idx: test.idx, verdict };
+      failingTest = test;
+      failureRun = result;
       break;
     }
 
@@ -341,20 +365,34 @@ export async function judgeSubmission(params: {
       };
     }
 
-    const detailByVerdict: Record<string, string> = {
-      WA: `الإجابة لا تطابق المتوقع في الاختبار رقم ${firstFailure.idx + 1}.`,
-      TLE: `الكود تجاوز الحد الزمني في الاختبار رقم ${firstFailure.idx + 1}.`,
-      RTE: `الكود توقف بخطأ أثناء التشغيل في الاختبار رقم ${firstFailure.idx + 1}.`,
-      OLE: `الكود طبع مخرجًا أكبر من المسموح في الاختبار رقم ${firstFailure.idx + 1}.`,
-    };
+    // Every failure is explained in Arabic, and the technical text that goes
+    // with it is cleaned of server paths and sandbox names first.
+    const testNumber = firstFailure.idx + 1;
+    let detailAr: string;
+    let technical: string | undefined;
+    if (firstFailure.verdict === "RTE") {
+      const message = runtimeMessage(failureRun?.stderr ?? "", language, dir);
+      detailAr = `${message.detailAr} (الاختبار رقم ${testNumber}).`;
+      technical = message.text;
+    } else if (firstFailure.verdict === "TLE" || firstFailure.verdict === "OLE") {
+      detailAr = limitMessage(firstFailure.verdict, testNumber, timeLimitMs);
+    } else if (firstFailure.verdict === "WA") {
+      // The expected output is only ever repeated for a test the problem page
+      // already shows as an example.
+      const visible = failingTest?.visible === 1;
+      detailAr = wrongAnswerMessage(testNumber, visible ? failingTest?.expected : undefined, visible ? failureRun?.stdout : undefined);
+    } else {
+      detailAr = `الكود وقف في الاختبار رقم ${testNumber}. راجع آخر خطوة قبل الوقوف.`;
+    }
     return {
       verdict: firstFailure.verdict,
       passed,
       total,
       runtimeMs: worstRuntime,
       failedIdx: firstFailure.idx,
-      detailAr: detailByVerdict[firstFailure.verdict] ?? "فشل الاختبار.",
+      detailAr,
       tests: outcomes,
+      compileOutput: technical,
     };
   } finally {
     await rm(dir, { recursive: true, force: true });
@@ -444,7 +482,7 @@ export async function runCustom(params: {
   input: string;
   timeLimitMs: number;
   memoryMb: number;
-}): Promise<{ verdict: Verdict; stdout: string; stderr: string; runtimeMs: number; compileOutput?: string }> {
+}): Promise<{ verdict: Verdict; stdout: string; stderr: string; runtimeMs: number; compileOutput?: string; messageAr?: string }> {
   const { language, code, input, timeLimitMs, memoryMb } = params;
   if (!code.trim()) return { verdict: "CE", stdout: "", stderr: "", runtimeMs: 0 };
   if (executionPaused()) return { verdict: "CE", stdout: "", stderr: EXECUTION_PAUSED_AR, runtimeMs: 0 };
@@ -457,7 +495,11 @@ export async function runCustom(params: {
   try {
     const built = await compileSource(language, code, dir);
     if (built.error) {
-      return { verdict: "CE", stdout: "", stderr: "", runtimeMs: 0, compileOutput: built.error.output };
+      if (built.error.output === COMPILER_UNAVAILABLE) {
+        return { verdict: "CE", stdout: "", stderr: "", runtimeMs: 0, messageAr: COMPILER_UNAVAILABLE_AR };
+      }
+      const message = compileMessage(built.error.output, dir);
+      return { verdict: "CE", stdout: "", stderr: "", runtimeMs: 0, compileOutput: message.text, messageAr: message.detailAr };
     }
     const execPath = built.execPath as string;
     const effectiveMemory = effectiveMemoryMb(language, memoryMb);
@@ -470,11 +512,20 @@ export async function runCustom(params: {
         : result.code !== 0
           ? "RTE"
           : "AC";
+    const messageAr =
+      verdict === "RTE"
+        ? runtimeMessage(result.stderr, language, dir).detailAr
+        : verdict === "TLE"
+          ? limitMessage("TLE", 1, timeLimitMs)
+          : verdict === "OLE"
+            ? limitMessage("OLE", 1, timeLimitMs)
+            : "";
     return {
       verdict,
       stdout: result.stdout.slice(0, 20_000),
-      stderr: result.stderr.slice(0, 4000),
+      stderr: sanitizeTechnical(result.stderr, dir).slice(0, 4000),
       runtimeMs: result.timeMs,
+      messageAr,
     };
   } finally {
     await rm(dir, { recursive: true, force: true });
