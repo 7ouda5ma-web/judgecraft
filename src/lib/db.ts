@@ -1,6 +1,7 @@
 import Database from "better-sqlite3";
 import { TOPIC_ALIASES, matchingTopics, textMatches } from "./search";
 import { TRACK_VIDEOS } from "./videos";
+import { canonicalTopic, topicSlugs } from "./topics-ar";
 import { ensureOwnedTables } from "./ownership";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
@@ -775,8 +776,13 @@ export function listProblems(opts: { q?: string; difficulty?: string; topic?: st
     params.difficulty = opts.difficulty;
   }
   if (opts.topic) {
-    where.push("p.topics LIKE @topic");
-    params.topic = `%"${opts.topic}"%`;
+    // A topic the bank spells two ways matches under either spelling.
+    const slugs = topicSlugs(opts.topic);
+    const clauses = slugs.map((slug, index) => {
+      params[`topic${index}`] = `%"${slug}"%`;
+      return `p.topics LIKE @topic${index}`;
+    });
+    where.push(`(${clauses.join(" OR ")})`);
   }
   const sql = `${summarySelect} ${where.length ? `WHERE ${where.join(" AND ")}` : ""} ORDER BY p.position ASC`;
   const rows = getDb().prepare(sql).all(params) as (Omit<ProblemSummary, "topics"> & { topics: string })[];
@@ -794,7 +800,17 @@ export function listProblems(opts: { q?: string; difficulty?: string; topic?: st
 export function allTopics(): { topic: string; count: number }[] {
   const rows = getDb().prepare("SELECT topics FROM problems").all() as { topics: string }[];
   const counter = new Map<string, number>();
-  for (const row of rows) for (const t of JSON.parse(row.topics) as string[]) counter.set(t, (counter.get(t) ?? 0) + 1);
+  for (const row of rows) {
+    const seen = new Set<string>();
+    for (const raw of JSON.parse(row.topics) as string[]) {
+      const topic = canonicalTopic(raw);
+      // "No topic" is not something a reader can pick, and one problem counts
+      // once per topic even when the bank spells that topic two ways.
+      if (!topic || topic === "general" || seen.has(topic)) continue;
+      seen.add(topic);
+      counter.set(topic, (counter.get(topic) ?? 0) + 1);
+    }
+  }
   return [...counter.entries()].map(([topic, count]) => ({ topic, count })).sort((a, b) => b.count - a.count);
 }
 
@@ -1723,6 +1739,9 @@ export function syncTrackVideos(
      ON CONFLICT(box_slug, youtube_id) DO UPDATE SET title = excluded.title, channel = excluded.channel, position = excluded.position`,
   );
   const run = db.transaction(() => {
+    // The list below is the whole truth: a video removed from it must leave the
+    // track too, otherwise a replaced lesson stays on the page forever.
+    db.prepare("DELETE FROM track_videos").run();
     list.forEach((video, index) => insert.run(video.boxSlug, video.youtubeId, video.title, video.channel, index));
   });
   run();
