@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { embedUrl } from "@/lib/videos";
 
 /**
@@ -10,15 +10,58 @@ import { embedUrl } from "@/lib/videos";
  * black rectangle. Pressing it swaps in the player, so the page stays light
  * until the visitor asks for the video.
  */
-export default function VideoFacade({ id, title }: { id: string; title: string }) {
+export default function VideoFacade({
+  id,
+  title,
+  onEnded,
+}: {
+  id: string;
+  title: string;
+  /** Called once the player reports the video reached its end. */
+  onEnded?: () => void;
+}) {
   const [playing, setPlaying] = useState(false);
   const [thumb, setThumb] = useState(true);
+  const frame = useRef<HTMLIFrameElement | null>(null);
+  const ended = useRef(false);
+
+  // YouTube's player talks to the page through postMessage: the page says it is
+  // listening, and the player answers with state changes. State 0 is "ended",
+  // which is the moment the lesson counts as watched.
+  useEffect(() => {
+    if (!playing || !onEnded) return;
+    const onMessage = (event: MessageEvent) => {
+      if (!frame.current || event.source !== frame.current.contentWindow) return;
+      let data: { event?: string; info?: number } | null = null;
+      try {
+        data = typeof event.data === "string" ? JSON.parse(event.data) : event.data;
+      } catch {
+        return;
+      }
+      if (!data || data.event !== "onStateChange") return;
+      if (data.info !== 0 || ended.current) return;
+      ended.current = true;
+      onEnded();
+    };
+    window.addEventListener("message", onMessage);
+    const ping = window.setInterval(() => {
+      frame.current?.contentWindow?.postMessage(
+        JSON.stringify({ event: "listening", id: "jc-player", channel: "widget" }),
+        "*",
+      );
+    }, 1200);
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearInterval(ping);
+    };
+  }, [playing, onEnded]);
 
   if (playing) {
     return (
       <div className="video-frame">
         <iframe
-          src={embedUrl(id)}
+          ref={frame}
+          src={`${embedUrl(id)}?enablejsapi=1&rel=0`}
           title={title}
           loading="lazy"
           allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"

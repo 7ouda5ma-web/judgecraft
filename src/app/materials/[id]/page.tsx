@@ -10,7 +10,7 @@ import { currentViewer } from "@/lib/viewer";
 import { LESSON_GATE_PCT, bestQuizScore, isMaterialDone, lessonAccess, savedQuizAnswers, touchActivity } from "@/lib/progress";
 import { renderMarkdown } from "@/lib/markdown";
 import { watchUrl, youtubeIdFrom } from "@/lib/videos";
-import VideoFacade from "@/components/VideoFacade";
+import AutoDoneVideo from "@/components/AutoDoneVideo";
 import CommentsSection from "@/components/CommentsSection";
 
 export const dynamic = "force-dynamic";
@@ -110,7 +110,12 @@ export default async function MaterialPage({ params }: PageProps) {
         </h1>
         {videoId ? (
           <div className="stack" style={{ gap: 8 }}>
-            <VideoFacade id={videoId} title={material.title_ar} />
+            <AutoDoneVideo
+              id={videoId}
+              title={material.title_ar}
+              materialId={material.id}
+              initialDone={done}
+            />
             <a className="btn btn-sm btn-ghost" href={watchUrl(videoId)} target="_blank" rel="noreferrer">
               افتح الفيديو على يوتيوب
             </a>
