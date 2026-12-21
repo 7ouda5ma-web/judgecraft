@@ -97,9 +97,17 @@ function bestQuizScores(owner: string, boxId: number): Map<number, number> {
 export function lessonAccess(owner: string, boxId: number): Map<number, LessonAccess> {
   ensureProgressTables();
   const db = getDb();
-  const rows = db.prepare("SELECT id FROM materials WHERE box_id = ? ORDER BY position ASC").all(boxId) as {
+  const rows = db.prepare("SELECT id, kind FROM materials WHERE box_id = ? ORDER BY position ASC").all(boxId) as {
     id: number;
+    kind: string;
   }[];
+  // The sample is three real lessons, not the intro video and chapter page that
+  // happen to sit first: those open anyway, and three lessons is what a visitor
+  // can judge the track by.
+  const sampleLessons = new Set<number>();
+  for (const row of rows) {
+    if (row.kind === "lesson" && sampleLessons.size < OPEN_LESSONS) sampleLessons.add(row.id);
+  }
   const withQuiz = new Set(
     (
       db
@@ -117,7 +125,11 @@ export function lessonAccess(owner: string, boxId: number): Map<number, LessonAc
   for (const row of rows) {
     const hasQuiz = withQuiz.has(row.id);
     const percent = hasQuiz ? best.get(row.id) ?? 0 : done.has(row.id) ? 100 : 0;
-    access.set(row.id, { unlocked: index < OPEN_LESSONS || previousPercent >= LESSON_GATE_PCT, percent, hasQuiz });
+    access.set(row.id, {
+      unlocked: index < OPEN_LESSONS || sampleLessons.has(row.id) || previousPercent >= LESSON_GATE_PCT,
+      percent,
+      hasQuiz,
+    });
     previousPercent = percent;
     index += 1;
   }
