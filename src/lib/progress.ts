@@ -62,6 +62,8 @@ export function doneMaterialIds(owner: string, boxId: number): Set<number> {
 
 /** A lesson opens only when the one before it reached this share of its work. */
 export const LESSON_GATE_PCT = 70;
+/** The first lessons of every track open for anyone: a visitor sees what a track is made of. */
+export const OPEN_LESSONS = 3;
 
 export interface LessonAccess {
   unlocked: boolean;
@@ -88,8 +90,9 @@ function bestQuizScores(owner: string, boxId: number): Map<number, number> {
  *
  * A lesson with a quiz is measured by the best score on that quiz; a lesson
  * with nothing to measure (a reading page, a video, a file) is measured by its
- * own "خلصتها" mark. The first lesson of every track is always open, so a new
- * visitor is never locked out of a track they have not started.
+ * own "خلصتها" mark. The first lessons of every track are always open, so a new
+ * visitor sees what a track holds before the sequence starts closing behind
+ * them; everything after that waits for the lesson before it.
  */
 export function lessonAccess(owner: string, boxId: number): Map<number, LessonAccess> {
   ensureProgressTables();
@@ -110,11 +113,13 @@ export function lessonAccess(owner: string, boxId: number): Map<number, LessonAc
   const best = bestQuizScores(owner, boxId);
   const access = new Map<number, LessonAccess>();
   let previousPercent = 100; // the first lesson is open
+  let index = 0;
   for (const row of rows) {
     const hasQuiz = withQuiz.has(row.id);
     const percent = hasQuiz ? best.get(row.id) ?? 0 : done.has(row.id) ? 100 : 0;
-    access.set(row.id, { unlocked: previousPercent >= LESSON_GATE_PCT, percent, hasQuiz });
+    access.set(row.id, { unlocked: index < OPEN_LESSONS || previousPercent >= LESSON_GATE_PCT, percent, hasQuiz });
     previousPercent = percent;
+    index += 1;
   }
   return access;
 }
