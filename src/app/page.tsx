@@ -177,7 +177,7 @@ export default async function HomePage() {
                 <span className="book-sub" dir="auto">{tidyText(book.subtitle_ar)}</span>
                 <span className="tiny muted">{book.material_count} مادة</span>
               </div>
-              <Link href={`/boxes/${book.slug}`} className="book-link" aria-label={book.title_ar} />
+              <Link href={`/boxes/${book.slug}`} className="book-link" aria-label={tidyText(book.title_ar)} />
             </article>
           ))}
         </div>
