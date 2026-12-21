@@ -16,10 +16,15 @@ function youtubeId(url: string): string | null {
   return match ? match[1] : null;
 }
 
+/** A playlist or a channel is a YouTube link too: it gets the same button. */
+function isYouTube(url: string): boolean {
+  return /^https?:\/\/(?:www\.|m\.)?(?:youtube\.com|youtu\.be)\//i.test(url);
+}
+
 /** A lesson's video is a button, not a long raw address on a phone screen. */
 function linkHtml(url: string, label: string): string {
   const id = youtubeId(url);
-  if (id) {
+  if (id || isYouTube(url)) {
     return `<a class="yt-link" href="${url}" target="_blank" rel="noreferrer"><span class="yt-play" aria-hidden="true">▶</span>${label}</a>`;
   }
   // A long address is not a label: the link reads as the site it opens.

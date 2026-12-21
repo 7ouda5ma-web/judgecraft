@@ -1408,6 +1408,9 @@ a.yt-link {
 }
 a.yt-link .yt-play { font-size: 11px; line-height: 1; }
 a.yt-link:hover { filter: brightness(1.05); }
+/* Any other address in a statement still reads as a link, not as body text. */
+.statement a:not(.yt-link) { color: rgb(var(--accent-rgb)); text-decoration: underline; text-underline-offset: 2px; }
+.statement a:not(.yt-link):hover { filter: brightness(1.1); }
 
 /* The topic filter keeps one row's worth of chips and puts the rest behind a button. */
 .filter-more { font-family: inherit; background: rgb(var(--surface2-rgb) / 0.6); border-style: dashed; }
