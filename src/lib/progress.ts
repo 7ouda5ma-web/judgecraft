@@ -62,8 +62,6 @@ export function doneMaterialIds(owner: string, boxId: number): Set<number> {
 
 /** A lesson opens only when the one before it reached this share of its work. */
 export const LESSON_GATE_PCT = 70;
-/** The first lessons of every track open for anyone: a visitor sees what a track is made of. */
-export const OPEN_LESSONS = 3;
 
 export interface LessonAccess {
   unlocked: boolean;
@@ -90,9 +88,10 @@ function bestQuizScores(owner: string, boxId: number): Map<number, number> {
  *
  * A lesson with a quiz is measured by the best score on that quiz; a lesson
  * with nothing to measure (a reading page, a video, a file) is measured by its
- * own "خلصتها" mark. The first lessons of every track are always open, so a new
- * visitor sees what a track holds before the sequence starts closing behind
- * them; everything after that waits for the lesson before it.
+ * own "خلصتها" mark. The first lesson of every track is always open, together
+ * with anything the list puts before it (the intro video, a chapter page), so a
+ * visitor can open a track and read one lesson; everything after that waits for
+ * the lesson before it.
  */
 export function lessonAccess(owner: string, boxId: number): Map<number, LessonAccess> {
   ensureProgressTables();
@@ -101,13 +100,12 @@ export function lessonAccess(owner: string, boxId: number): Map<number, LessonAc
     id: number;
     kind: string;
   }[];
-  // The sample is three real lessons, not the intro video and chapter page that
-  // happen to sit first: those open anyway, and three lessons is what a visitor
-  // can judge the track by.
-  const sampleLessons = new Set<number>();
-  for (const row of rows) {
-    if (row.kind === "lesson" && sampleLessons.size < OPEN_LESSONS) sampleLessons.add(row.id);
-  }
+  // One lesson is the sample. Everything listed above it opens with it, so the
+  // list never shows a locked row sitting above an open one.
+  let sampleEnd = -1;
+  rows.forEach((row, position) => {
+    if (sampleEnd < 0 && row.kind === "lesson") sampleEnd = position;
+  });
   const withQuiz = new Set(
     (
       db
@@ -126,7 +124,7 @@ export function lessonAccess(owner: string, boxId: number): Map<number, LessonAc
     const hasQuiz = withQuiz.has(row.id);
     const percent = hasQuiz ? best.get(row.id) ?? 0 : done.has(row.id) ? 100 : 0;
     access.set(row.id, {
-      unlocked: index < OPEN_LESSONS || sampleLessons.has(row.id) || previousPercent >= LESSON_GATE_PCT,
+      unlocked: index <= sampleEnd || previousPercent >= LESSON_GATE_PCT,
       percent,
       hasQuiz,
     });
