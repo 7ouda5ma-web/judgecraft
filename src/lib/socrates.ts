@@ -175,43 +175,65 @@ const FALLBACK_QUESTIONS: Record<string, string[]> = {
     "لو طُبع كل متغيّر عند لحظة المقارنة، أيهم سيفاجئك؟",
     "هل جرّبت اختبارًا أصغر من هذا على الورق، وماذا أعطى؟",
     "أين تتوقع أن يختلف ناتجك عن المتوقع: في البداية أم في نهاية المعالجة؟",
+    "لو كان المدخل رقمًا واحدًا فقط، هل سيخرج ناتجك كما تتوقع؟",
+    "هل هناك حالة حدّية في المسألة لم تدخلها في حسابك بعد؟",
+    "صف لي بجملة واحدة الخطوة التي تظن أنها تنتج الإجابة، ثم قل ما يحدث فيها بالضبط.",
   ],
   TLE: [
     "كم عملية تقريبًا ينفّذ كودك عندما يكبر المدخل، وأي جزء يتكرّر أكثر من غيره؟",
     "هل هناك جزء في كودك يعيد نفس الحساب أكثر من مرة؟",
     "لو ضاعفت حجم المدخل، كم يتضاعف عدد الخطوات عندك؟",
     "أي حلقة عندك تعمل على كل عنصر، وهل تحتاجها فعلًا في كل مرة؟",
+    "هل تبحث عن شيء في كل مرة من البداية، مع أن ترتيبه مسبقًا قد يوفّر عليك؟",
+    "ما أكبر مدخل ممكن حسب القيود، وكم مرة تمرّ حلقاتك عليه؟",
+    "هل تخزّن نتيجة حساب سابق وتعيد استخدامها، أم تعيد حسابه من جديد؟",
   ],
   RTE: [
     "ما أصغر مدخل ممكن، وهل يصل كودك فيه إلى كل سطر بلا انهيار؟",
     "هل يمكن أن يصل كودك إلى موضع غير موجود في المصفوفة؟",
     "أي قيمة تظن أنها تصبح صفرًا أو سالبة قبل أن تُستخدم؟",
     "هل يوجد مكان في كودك تقرأ فيه من مصفوفة قبل أن تمتلئ؟",
+    "لو كان المدخل فارغًا تمامًا، ماذا سيفعل كودك في أول سطر؟",
+    "هل هناك قسمة أو طرح يمكن أن يمرّ على قيمة حدّية في هذا الاختبار؟",
   ],
   CE: [
     "أي سطر تشير إليه رسالة المترجم أولًا؟",
     "هل كل المتغيّرات التي يستخدمها كودك معرّفة قبل استخدامها؟",
     "هل تطابق أقواسك وتُغلق كل كتلة بشكل صحيح؟",
     "هل نوع البيانات الذي أعلنته يطابق القيمة التي تُسنِدها إليه؟",
+    "هل ينتهي كل سطر من كودك بالشكل الذي تتوقعه اللغة؟",
+    "هل تستخدم دالة قبل تعريفها أو بعد استيرادها؟",
   ],
   OLE: [
     "ماذا يطبع كودك في كل دورة، وهل تحتاج كل هذه المطبوعات؟",
     "هل توجد طباعة داخل حلقة لا تحتاج أن تكون داخلها؟",
+    "هل تطبع شيئًا إضافيًا غير الإجابة المطلوبة، مثل نص توضيحي؟",
   ],
   AC: [
     "نجح الحل. لو ضاعفنا حجم المدخل، هل سيبقى داخل الحد الزمني؟",
     "نجح الحل. هل هناك حالة حدّية لم تجرّبها بعد؟",
+    "نجح الحل. لو أعدت كتابته من الذاكرة، هل ستصل لنفس الفكرة أسرع؟",
   ],
   DEFAULT: [
     "ما أول خطوة في كودك تظن أنها لا تفعل ما تقصده؟",
     "ماذا تتوقع أن يطبع كودك، وماذا يطبع فعلًا؟",
     "لو شرحت خطتك بصوت عالٍ خطوة خطوة، أين تتوقف؟",
+    "أي جزء من المسألة تحس أنك لم تغطّه في كودك بعد؟",
+    "لو جرّبت أصغر مثال ممكن، هل ستعرف من أين تبدأ المشكلة؟",
   ],
 };
 
-export function cannedQuestion(verdict: string, turn: number): string {
+/** A stable starting point per submission, so two students do not get the same first question. */
+export function questionSeed(key: string): number {
+  let seed = 0;
+  for (let i = 0; i < key.length; i += 1) seed = (seed * 31 + key.charCodeAt(i)) % 9973;
+  return seed;
+}
+
+export function cannedQuestion(verdict: string, turn: number, seed = 0): string {
   const ladder = FALLBACK_QUESTIONS[verdict] ?? FALLBACK_QUESTIONS.DEFAULT;
-  return ladder[turn % ladder.length];
+  const index = ((seed % ladder.length) + turn) % ladder.length;
+  return ladder[index];
 }
 
 export interface GuardResult {
@@ -221,20 +243,20 @@ export interface GuardResult {
 }
 
 /** Runs on every model reply, whatever provider produced it. */
-export function guardReply(reply: string, verdict: string, turn: number): GuardResult {
+export function guardReply(reply: string, verdict: string, turn: number, seed = 0): GuardResult {
   const text = reply.replace(/\s+/g, " ").trim();
-  if (!text) return { ok: false, reply: cannedQuestion(verdict, turn), reason: "empty" };
-  if (text.length > 340) return { ok: false, reply: cannedQuestion(verdict, turn), reason: "too long" };
+  if (!text) return { ok: false, reply: cannedQuestion(verdict, turn, seed), reason: "empty" };
+  if (text.length > 340) return { ok: false, reply: cannedQuestion(verdict, turn, seed), reason: "too long" };
 
   for (const rule of FORBIDDEN) {
     if (rule.pattern.test(text)) {
-      return { ok: false, reply: cannedQuestion(verdict, turn), reason: rule.why };
+      return { ok: false, reply: cannedQuestion(verdict, turn, seed), reason: rule.why };
     }
   }
 
   const questions = (text.match(/[?؟]/g) ?? []).length;
   if (questions !== 1) {
-    return { ok: false, reply: cannedQuestion(verdict, turn), reason: `questions=${questions}` };
+    return { ok: false, reply: cannedQuestion(verdict, turn, seed), reason: `questions=${questions}` };
   }
   return { ok: true, reply: text };
 }
@@ -250,6 +272,7 @@ export const COACH_SYSTEM_PROMPT = `أنت "سقراط"، مدرّب برمجة 
 3. ممنوع تمامًا: كتابة أي كود، أو ذكر أسماء المتغيّرات أو الدوال، أو ذكر رقم السطر، أو تسمية نوع الخطأ (فائض، حدّ، تعقيد، خارج الحدود) قبل أن يسمّيه المتدرّب، أو كشف المخرج المتوقّع.
 4. ممنوع أن تقول "الحل هو" أو "الخطأ في" أو أن تعطي أمرًا مباشرًا مثل "بدّل" أو "احذف".
 5. تتحرّك خطوة واحدة فقط في كل رد، من الأسهل إلى الأعمق.
+5ب. نوّع بداية كل رد: لا تبدأ بنفس الصيغة التي بدأت بها الرد السابق، وابدأ من ملاحظة مختلفة كل مرة.
 6. إذا طلب المتدرّب الحل أو الكود مباشرة، ارفض بسؤال قصير يعيده إلى التفكير.
 7. لا تستخدم أي رموز برمجية أو علامات اقتباس عكسية داخل ردك.
 

@@ -9,5 +9,9 @@ export function tidyText(text: string): string {
   if (!text) return text;
   return text
     .replace(/\+\+C(?![+\w])/g, "C++")
-    .replace(/\bC\s*\+\s*\+/g, "C++");
+    .replace(/\bC\s*\+\s*\+/g, "C++")
+    // One name for the verdict, whichever way it was written or translated:
+    // the judge calls a wrong output "Wrong answer".
+    .replace(/Wrong\s+output/gi, "Wrong answer")
+    .replace(/مخرج\s+خطأ/g, "إجابة خطأ");
 }

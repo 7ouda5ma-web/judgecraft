@@ -91,7 +91,9 @@ export default async function SubmissionsPage({ searchParams }: PageProps) {
                     <span className="tiny muted">
                       {row.verdict === "AC"
                         ? `نجح في كل الاختبارات (${row.total}/${row.total})`
-                        : `نجح في ${row.passed} من ${row.total} اختبار`}{" "}
+                        : row.failed_idx === null
+                          ? "التصحيح لم يبدأ"
+                          : `وقف عند الاختبار ${row.failed_idx + 1} من ${row.total}`}{" "}
                       · {row.runtime_ms} م.ث
                     </span>
                     {solved.has(row.slug) ? <span className="chip tiny chip-easy">✓ محلولة</span> : null}

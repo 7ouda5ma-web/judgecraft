@@ -109,12 +109,12 @@ export default async function BoxPage({ params }: PageProps) {
                 </span>
                 <div>
                   {locked ? (
-                    <span className="problem-title locked-title" aria-disabled="true">
-                      {material.title_ar}
+                    <span className="problem-title locked-title" aria-disabled="true" dir="auto">
+                      {tidyText(material.title_ar)}
                     </span>
                   ) : (
-                    <Link href={`/materials/${material.id}`} className="problem-title">
-                      {material.title_ar}
+                    <Link href={`/materials/${material.id}`} className="problem-title" dir="auto">
+                      {tidyText(material.title_ar)}
                     </Link>
                   )}
                   <div className="problem-topics">
@@ -128,7 +128,7 @@ export default async function BoxPage({ params }: PageProps) {
                 </div>
                 {locked ? (
                   <span className="tiny muted">
-                    {`مقفول — خلّص «${previous?.title_ar ?? "الدرس السابق"}» بنسبة ${LESSON_GATE_PCT}% الأول`}
+                    {`مقفول — خلّص «${tidyText(previous?.title_ar ?? "الدرس السابق")}» بنسبة ${LESSON_GATE_PCT}% الأول`}
                   </span>
                 ) : (
                   <span className="tiny muted">{material.body_md ? "محتوى كامل" : "—"}</span>

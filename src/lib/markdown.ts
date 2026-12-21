@@ -1,3 +1,5 @@
+import { tidyText } from "@/lib/text";
+
 /** Small, safe Markdown subset renderer for problem statements and lessons. */
 function escapeHtml(input: string): string {
   return input
@@ -20,7 +22,22 @@ function linkHtml(url: string, label: string): string {
   if (id) {
     return `<a class="yt-link" href="${url}" target="_blank" rel="noreferrer"><span class="yt-play" aria-hidden="true">▶</span>${label}</a>`;
   }
-  return `<a href="${url}" target="_blank" rel="noreferrer">${label}</a>`;
+  // A long address is not a label: the link reads as the site it opens.
+  const shown = label === url ? hostOf(url) : label;
+  return `<a href="${url}" target="_blank" rel="noreferrer">${shown}</a>`;
+}
+
+function hostOf(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url.length > 40 ? `${url.slice(0, 37)}…` : url;
+  }
+}
+
+/** Arabic text takes the paragraph direction; anything else is read left to right. */
+function dirAttr(text: string): string {
+  return /[\u0600-\u06FF]/.test(text) ? ' dir="auto"' : ' dir="ltr"';
 }
 
 function inline(text: string): string {
@@ -44,7 +61,10 @@ function inline(text: string): string {
   return out;
 }
 
-export function renderMarkdown(source: string): string {
+export function renderMarkdown(rawSource: string): string {
+  // The stored text is repaired on the way out, so a title typed "++C" reads
+  // "C++" on the page without touching the row it came from.
+  const source = tidyText(rawSource);
   const lines = source.replace(/\r\n/g, "\n").split("\n");
   const html: string[] = [];
   let listType: "ul" | "ol" | null = null;
@@ -53,7 +73,8 @@ export function renderMarkdown(source: string): string {
 
   const flushParagraph = () => {
     if (paragraph.length === 0) return;
-    html.push(`<p>${inline(paragraph.join(" "))}</p>`);
+    const body = paragraph.join(" ");
+    html.push(`<p${dirAttr(body)}>${inline(body)}</p>`);
     paragraph = [];
   };
   const closeList = () => {
@@ -90,7 +111,7 @@ export function renderMarkdown(source: string): string {
       flushParagraph();
       closeList();
       const level = Math.min(4, heading[1].length) + 1;
-      html.push(`<h${level}>${inline(heading[2])}</h${level}>`);
+      html.push(`<h${level}${dirAttr(heading[2])}>${inline(heading[2])}</h${level}>`);
       continue;
     }
     const bullet = /^\s*[-*]\s+(.*)$/.exec(line);
@@ -101,7 +122,7 @@ export function renderMarkdown(source: string): string {
         html.push("<ul>");
         listType = "ul";
       }
-      html.push(`<li>${inline(bullet[1])}</li>`);
+      html.push(`<li${dirAttr(bullet[1])}>${inline(bullet[1])}</li>`);
       continue;
     }
     const ordered = /^\s*\d+[.)]\s+(.*)$/.exec(line);
@@ -112,7 +133,7 @@ export function renderMarkdown(source: string): string {
         html.push("<ol>");
         listType = "ol";
       }
-      html.push(`<li>${inline(ordered[1])}</li>`);
+      html.push(`<li${dirAttr(ordered[1])}>${inline(ordered[1])}</li>`);
       continue;
     }
     paragraph.push(line.trim());

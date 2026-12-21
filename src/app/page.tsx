@@ -5,6 +5,7 @@ import InteractiveLaptop from "@/components/InteractiveLaptop";
 import PreviewFlip from "@/components/PreviewFlip";
 import { currentViewer } from "@/lib/viewer";
 import { lastActivity, progressOverview } from "@/lib/progress";
+import { tidyText } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
@@ -172,8 +173,8 @@ export default async function HomePage() {
               </div>
               <div className="book-body">
                 <span className="book-tag">المادة {index + 1}</span>
-                <span className="book-title">{book.title_ar}</span>
-                <span className="book-sub">{book.subtitle_ar}</span>
+                <span className="book-title" dir="auto">{tidyText(book.title_ar)}</span>
+                <span className="book-sub" dir="auto">{tidyText(book.subtitle_ar)}</span>
                 <span className="tiny muted">{book.material_count} مادة</span>
               </div>
               <Link href={`/boxes/${book.slug}`} className="book-link" aria-label={book.title_ar} />

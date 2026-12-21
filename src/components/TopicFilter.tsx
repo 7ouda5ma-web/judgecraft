@@ -55,7 +55,7 @@ export default function TopicFilter({
           className="filter-chip"
           data-on={active === item.topic}
         >
-          {item.label} · {item.count}
+          {item.label}
         </Link>
       ))}
       {items.length > FIRST_SCREEN ? (

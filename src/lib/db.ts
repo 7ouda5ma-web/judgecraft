@@ -2084,6 +2084,7 @@ export interface OwnerSubmissionRow {
   language: string;
   passed: number;
   total: number;
+  failed_idx: number | null;
   runtime_ms: number;
   created_at: number;
   title_ar: string;
@@ -2099,7 +2100,7 @@ export function submissionsForOwner(owner: string, verdict = "", limit = 100): O
   if (!owner) return [];
   return getDb()
     .prepare(
-      `SELECT s.id, s.verdict, s.language, s.passed, s.total, s.runtime_ms, s.created_at,
+      `SELECT s.id, s.verdict, s.language, s.passed, s.total, s.failed_idx, s.runtime_ms, s.created_at,
               p.title_ar, p.slug
        FROM submissions s JOIN problems p ON p.id = s.problem_id
        WHERE s.owner = ? AND (? = '' OR s.verdict = ?) ORDER BY s.created_at DESC LIMIT ?`,

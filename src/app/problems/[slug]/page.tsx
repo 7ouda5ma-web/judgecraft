@@ -10,6 +10,7 @@ import { currentViewer } from "@/lib/viewer";
 import HintPanel from "@/components/HintPanel";
 import HowToSolve from "@/components/HowToSolve";
 import { touchActivity } from "@/lib/progress";
+import { tidyText } from "@/lib/text";
 import { topicAr } from "@/lib/topics-ar";
 
 export const dynamic = "force-dynamic";
@@ -71,14 +72,14 @@ export default async function ProblemPage({ params }: PageProps) {
       <nav className="row small muted" aria-label="مسار التنقل">
         <Link href="/problems">المسائل</Link>
         <span>/</span>
-        <span className="gold">{problem.title_ar}</span>
+        <span className="gold" dir="auto">{tidyText(problem.title_ar)}</span>
       </nav>
 
       <div className="workspace">
         <section className="card statement stack" style={{ gap: 10 }}>
           <div className="row">
-            <h1 className="h2" style={{ margin: 0 }}>
-              {problem.title_ar}
+            <h1 className="h2" style={{ margin: 0 }} dir="auto">
+              {tidyText(problem.title_ar)}
             </h1>
             <span className={`chip chip-${problem.difficulty}`}>{DIFFICULTY_LABEL[problem.difficulty]}</span>
             {solvedHere ? <span className="chip chip-easy" title="عندك حل مقبول على حسابك">✓ محلولة</span> : null}
@@ -94,8 +95,8 @@ export default async function ProblemPage({ params }: PageProps) {
             <span className="chip tiny" title="Python 3 · C++ 17 · C 17 · Java · JavaScript">
               5 لغات: <span dir="ltr">Python · C++ · C · Java · JS</span>
             </span>
-            {problem.topics.map((topic) => (
-              <span key={topic} className="chip tiny">
+            {problem.topics.filter((topic) => topic && topic !== "general").map((topic) => (
+              <span key={topic} className="chip tiny" dir="auto">
                 {topicAr(topic)}
               </span>
             ))}
@@ -108,7 +109,7 @@ export default async function ProblemPage({ params }: PageProps) {
               <h2 className="h3 gold">القيود</h2>
               {/* Bounds are written with C++ symbols: read them left to right
                   and keep them isolated from the Arabic around them. */}
-              <p className="soft ltr-auto" dir="auto" style={{ margin: 0 }}>
+              <p className="soft ltr-auto" dir={/[\u0600-\u06FF]/.test(problem.constraints_ar) ? "auto" : "ltr"} style={{ margin: 0 }}>
                 {problem.constraints_ar}
               </p>
             </>
@@ -126,11 +127,11 @@ export default async function ProblemPage({ params }: PageProps) {
               <div key={sample.idx} className="sample">
                 <div className="sample-box">
                   <div className="tiny muted">المدخل</div>
-                  <pre className="mono">{sample.input.trimEnd()}</pre>
+                  <pre className="mono" dir="ltr">{sample.input.trimEnd()}</pre>
                 </div>
                 <div className="sample-box">
                   <div className="tiny muted">المخرج المتوقع</div>
-                  <pre className="mono">{sample.expected.trimEnd()}</pre>
+                  <pre className="mono" dir="ltr">{sample.expected.trimEnd()}</pre>
                 </div>
               </div>
             ))}

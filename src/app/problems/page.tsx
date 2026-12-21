@@ -7,6 +7,7 @@ import ScrollToResults from "@/components/ScrollToResults";
 import TopicFilter from "@/components/TopicFilter";
 import ProblemSearch from "@/components/ProblemSearch";
 import { allTopics, difficultyCounts, listProblems, solvedSlugsForOwner } from "@/lib/db";
+import { tidyText } from "@/lib/text";
 import { currentViewer } from "@/lib/viewer";
 
 export const dynamic = "force-dynamic";
@@ -103,9 +104,6 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
               q={q}
               difficulty={difficulty}
             />
-            <span className="tiny muted">
-              المسألة قد تنتمي لأكثر من موضوع، فمجموع أرقام المواضيع أكبر من عدد المسائل.
-            </span>
           </div>
         </div>
       </section>
@@ -128,10 +126,10 @@ export default async function ProblemsPage({ searchParams }: PageProps) {
               <Link key={problem.slug} href={`/problems/${problem.slug}`} className="problem-row">
                 <span className="problem-num">#{problem.position + 1}</span>
                 <div>
-                  <span className="problem-title">{problem.title_ar}</span>
+                  <span className="problem-title" dir="auto">{tidyText(problem.title_ar)}</span>
                   <div className="problem-topics">
                     <span className="tiny muted" dir="ltr">{problem.title_en}</span>
-                    {problem.topics.map((item) => (
+                    {problem.topics.filter((item) => item && item !== "general").map((item) => (
                       <span key={item} className="chip tiny">
                         {topicAr(item)}
                       </span>

@@ -9,6 +9,7 @@ import {
   buildCoachMessages,
   cannedQuestion,
   guardReply,
+  questionSeed,
   type ChatTurn,
   type CoachContext,
 } from "@/lib/socrates";
@@ -128,11 +129,14 @@ export async function POST(request: Request) {
 
   let reply: string;
   let mode: string;
+  // A different submission starts the ladder at a different question, so two
+  // students reading the coach do not see the same words every time.
+  const seed = submission ? questionSeed(submission.id) : 0;
   if (!text) {
-    reply = cannedQuestion(submission?.verdict ?? "DEFAULT", turnCount);
+    reply = cannedQuestion(submission?.verdict ?? "DEFAULT", turnCount, seed);
     mode = "stub";
   } else {
-    const guarded = guardReply(text, submission?.verdict ?? "DEFAULT", turnCount);
+    const guarded = guardReply(text, submission?.verdict ?? "DEFAULT", turnCount, seed);
     reply = guarded.reply;
     mode = guarded.ok ? "model" : "guard_fallback";
   }

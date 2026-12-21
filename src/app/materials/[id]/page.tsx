@@ -15,6 +15,7 @@ import CommentsSection from "@/components/CommentsSection";
 import { problemsByMaterial } from "@/lib/lesson-problems";
 import { cfProblemsFor } from "@/lib/lesson-cf";
 import { topicAr } from "@/lib/topics-ar";
+import { tidyText } from "@/lib/text";
 
 export const dynamic = "force-dynamic";
 
@@ -100,8 +101,8 @@ export default async function MaterialPage({ params }: PageProps) {
 
       {locked ? (
         <article className="card stack locked-card" style={{ gap: 10 }}>
-          <h1 className="h2" style={{ margin: 0 }}>
-            {material.title_ar}
+          <h1 className="h2" style={{ margin: 0 }} dir="auto">
+            {tidyText(material.title_ar)}
           </h1>
           <p className="small" style={{ margin: 0 }}>
             {`الدرس ده مقفول لحد ما تخلّص الدرس اللي قبله بنسبة ${LESSON_GATE_PCT}% على الأقل.`}
@@ -122,8 +123,8 @@ export default async function MaterialPage({ params }: PageProps) {
         </article>
       ) : (
       <article className="card statement stack" style={{ gap: 10 }}>
-        <h1 className="h2" style={{ margin: 0 }}>
-          {material.title_ar}
+        <h1 className="h2" style={{ margin: 0 }} dir="auto">
+          {tidyText(material.title_ar)}
         </h1>
         {videoId ? (
           <div className="stack" style={{ gap: 8 }}>
@@ -175,11 +176,11 @@ export default async function MaterialPage({ params }: PageProps) {
                   <Link key={problem.slug} href={`/problems/${problem.slug}`} className="problem-row">
                     <span className="problem-num">#{problem.position + 1}</span>
                     <div>
-                      <span className="problem-title">{problem.title_ar}</span>
+                      <span className="problem-title" dir="auto">{tidyText(problem.title_ar)}</span>
                       <div className="problem-topics">
                         <span className="tiny muted" dir="ltr">{problem.title_en}</span>
-                        {problem.topics.slice(0, 3).map((topic) => (
-                          <span key={topic} className="chip tiny">{topicAr(topic)}</span>
+                        {problem.topics.filter((topic) => topic && topic !== "general").slice(0, 3).map((topic) => (
+                          <span key={topic} className="chip tiny" dir="auto">{topicAr(topic)}</span>
                         ))}
                       </div>
                     </div>
