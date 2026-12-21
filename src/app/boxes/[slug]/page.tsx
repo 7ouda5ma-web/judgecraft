@@ -120,7 +120,7 @@ export default async function BoxPage({ params }: PageProps) {
                   <div className="problem-topics">
                     <span className="chip tiny">{KIND_LABEL[material.kind] ?? material.kind}</span>
                     {material.problem_slug ? <span className="chip tiny">مسألة مرتبطة</span> : null}
-                    {finished.has(material.id) ? <span className="chip tiny chip-gold">خلصتها</span> : null}
+                    {finished.has(material.id) ? <span className="chip tiny chip-gold">خلصته</span> : null}
                     {state?.hasQuiz && state.percent > 0 ? (
                       <span className="chip tiny">{state.percent}% في الكويز</span>
                     ) : null}

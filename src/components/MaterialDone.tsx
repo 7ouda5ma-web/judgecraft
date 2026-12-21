@@ -56,7 +56,7 @@ export default function MaterialDone({ materialId, initialDone, signedIn }: Prop
         className={done ? "btn btn-ghost btn-sm" : "btn btn-gold btn-sm"}
         aria-pressed={done}
       >
-        {busy ? "بيتحفظ…" : done ? "خلصتها ✓ (اضغط للتراجع)" : "خلصت الدرس ده"}
+        {busy ? "بيتحفظ…" : done ? "خلصته ✓ (اضغط للتراجع)" : "خلصت الدرس ده"}
       </button>
       {note ? <span className="tiny muted">{note}</span> : null}
     </div>

@@ -152,7 +152,7 @@ export const UI_EN: Record<string, string> = {
   "الشارات بتتحسب على حسابك، فسجّل دخولك الأول عشان تتحفظ وتفضل معاك على أي جهاز.":
     "Badges are counted on your account, so sign in first to keep them on any device.",
   "خلصت الدرس ده": "Finish this lesson",
-  "خلصتها ✓ (اضغط للتراجع)": "Done ✓ (press to undo)",
+  "خلصته ✓ (اضغط للتراجع)": "Done ✓ (press to undo)",
   "بيتحفظ…": "Saving…",
   "اتحفظت على حسابك ✓": "Saved to your account ✓",
   "سجّل دخولك الأول عشان تقدّمك يتحفظ على حسابك.":
@@ -417,7 +417,7 @@ export const UI_EN: Record<string, string> = {
   "اعرف نوع خطئك المتكرر": "Find your recurring mistake",
   "بتجمع أخطاءك على كل موضوع وتوريك أنهي نوع مسائل محتاج ترجع له.": "It collects your mistakes per topic and shows which kind of problem to go back to.",
   "تقدّمك في المسار": "Your progress on the track",
-  "خلصتها": "Done",
+  "خلصته": "Done",
   "أسطر": "Lines",
   "النسخ محتاج إذن من المتصفح.": "Copying needs permission from the browser.",
   "أجب عن سؤال واحد على الأقل قبل الإرسال.": "Answer at least one question before sending.",

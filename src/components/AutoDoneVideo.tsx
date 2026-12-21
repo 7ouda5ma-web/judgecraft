@@ -34,7 +34,7 @@ export default function AutoDoneVideo({
       });
       if (!response.ok) return;
       setDone(true);
-      setNote("خلصت الفيديو، والدرس اتعلّم «خلصتها» واللي بعده اتفتح.");
+      setNote("خلصت الفيديو، والدرس اتعلّم «خلصته» واللي بعده اتفتح.");
     } catch {
       /* the manual button still works */
     }
@@ -44,7 +44,7 @@ export default function AutoDoneVideo({
     <div className="stack" style={{ gap: 8 }}>
       <VideoFacade id={id} title={title} onEnded={markDone} />
       {note ? <p className="tiny muted" style={{ margin: 0 }}>{note}</p> : null}
-      {done ? <span className="chip tiny chip-gold">خلصتها ✓</span> : null}
+      {done ? <span className="chip tiny chip-gold">خلصته ✓</span> : null}
     </div>
   );
 }
