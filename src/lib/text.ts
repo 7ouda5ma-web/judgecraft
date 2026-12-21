@@ -7,9 +7,11 @@
  */
 export function tidyText(text: string): string {
   if (!text) return text;
+  // The name of the language is isolated from the Arabic around it: without the
+  // isolates an RTL paragraph prints it as "++C".
   return text
-    .replace(/\+\+C(?![+\w])/g, "C++")
-    .replace(/\bC\s*\+\s*\+/g, "C++")
+    .replace(/\+\+C(?![+\w])/g, "\u2066C++\u2069")
+    .replace(/\bC\s*\+\s*\+/g, "\u2066C++\u2069")
     // One name for the verdict, whichever way it was written or translated:
     // the judge calls a wrong output "Wrong answer".
     .replace(/Wrong\s+output/gi, "Wrong answer")
